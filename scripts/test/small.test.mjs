@@ -134,7 +134,12 @@ test('picture frame: loaded, loading, failed, refused and empty, with the ratio 
   assert.deepEqual(settled, ['loaded', 'loading', 'failed', 'refused', 'empty', 'loaded', 'loaded'], JSON.stringify(states));
   assert.ok(!requested.some((u) => /alert|javascript/.test(u)), 'a refused address is not requested');
   const failed = page.locator('#picture-frame figure[data-state="failed"]');
-  assert.match(await failed.locator('.fd-doc-frame-placeholder').innerText(), /didn.t load/);
+  const failedTile = failed.locator('.fd-doc-frame-placeholder');
+  assert.match(await failedTile.innerText(), /didn.t load/);
+  assert.deepEqual(await failedTile.evaluate((el) => {
+    const { position, inset, aspectRatio, minBlockSize } = getComputedStyle(el);
+    return { position, inset, aspectRatio, minBlockSize };
+  }), { position: 'absolute', inset: '0px', aspectRatio: 'auto', minBlockSize: '0px' });
   assert.match(await page.locator('#picture-frame figure[data-state="refused"] .fd-doc-frame-placeholder').innerText(), /isn.t allowed/);
   assert.match(await page.locator('#picture-frame figure[data-state="empty"] .fd-doc-frame-placeholder').innerText(), /No picture/);
   // the media keeps 16:9 in every state, so nothing moves
@@ -147,6 +152,42 @@ test('picture frame: loaded, loading, failed, refused and empty, with the ratio 
   await page.waitForSelector('dialog.fd-doc-zoom[open] img');
   await page.keyboard.press('Escape');
   await page.close();
+});
+
+test('doc frame placeholders fit tall cards and keep 16:9 for short content', { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await open(page, '/docs/documentation.html');
+    const { tall, short, cardHeight, padding } = await page.evaluate(() => {
+      const column = document.createElement('div');
+      column.className = 'fd-column';
+      column.dataset.size = 'sm';
+      const frame = (content) => `<figure class="fd-doc-frame"><div class="fd-doc-frame-media">
+        <div class="fd-doc-frame-placeholder">${content}</div>
+      </div></figure>`;
+      column.innerHTML = frame(`<div class="fd-card">
+        <div class="fd-card-head"><h3 class="fd-card-heading">Expenses</h3></div>
+        <div class="fd-card-body"><ul class="fd-list">
+          <li class="fd-list-row">Train</li><li class="fd-list-row">Hotel</li><li class="fd-list-row">Dinner</li>
+          <li class="fd-list-row">Taxi</li><li class="fd-list-row">Coffee</li>
+        </ul></div>
+      </div>`) + frame('<i class="fd-icon" data-icon="image" aria-hidden="true"></i><span>No picture</span>');
+      document.body.append(column);
+      const [tallTile, shortTile] = column.querySelectorAll('.fd-doc-frame-placeholder');
+      const size = (el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height };
+      };
+      const { paddingBlockStart, paddingBlockEnd } = getComputedStyle(tallTile);
+      return {
+        tall: size(tallTile), short: size(shortTile), cardHeight: size(tallTile.querySelector('.fd-card')).height,
+        padding: parseFloat(paddingBlockStart) + parseFloat(paddingBlockEnd),
+      };
+    });
+    assert.ok(cardHeight > tall.width * 9 / 16, 'the card is taller than the preferred ratio');
+    assert.ok(tall.height >= cardHeight + padding, `the ${tall.height}px tile fits the card and padding (${cardHeight + padding}px)`);
+    assert.ok(Math.abs(short.height - short.width * 9 / 16) <= 1, 'the short tile stays 16:9');
+  } finally { await page.close(); }
 });
 
 test('picture frame: setPicture moves a frame between states, fires fd:change and drops zoom when the picture goes', { skip }, async () => {

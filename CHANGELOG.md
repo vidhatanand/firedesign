@@ -4,16 +4,19 @@ What changed in each release, and what a product using Fire needs to do. Newest 
 
 ## 0.15.1 — 1 Dec 2026
 
-**Row confirmations stay in view when a table scrolls sideways.**
+**Row confirmations stay in view during sideways scrolling, stacked tables respect hidden cells, and doc frames fit tall content.**
 
 ### Fixed
 
-- **Row confirmations in wide tables.** The question and both buttons stay within the visible width as the table scrolls sideways.
+- **Row confirmations in wide tables (#24).** The question and both buttons stay within the visible width as the table scrolls sideways.
+- **Hidden cells in stacked tables (#25).** Cells marked `data-stack="hide"` disappear when the table stacks, and a hidden actions cell frees up space in the row title.
+- **Doc frames with tall content (#26).** Placeholders grow to fit tall content without clipping it.
 
 ### For products refreshing from 0.15.0
 
-- Refresh Fire's stylesheet. Nothing to change in markup.
-- If your slim bundle keeps tables or the row confirmation, build it again.
+- Refresh Fire's stylesheet.
+- Rebuild slim bundles that keep tables, the row confirmation, or the docs site parts.
+- An actions cell marked `data-stack="hide"` now disappears when the table stacks. To keep its actions available, show them in a `data-stack-only` line.
 
 ## 0.15.0 — 1 Dec 2026
 

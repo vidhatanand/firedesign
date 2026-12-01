@@ -151,6 +151,36 @@ test('stacked table: late rows and replacement bodies show their captions at 375
   } finally { await p.close(); }
 });
 
+test('stacked table: hidden action and select cells give way to the stacked-only actions at 390', async () => {
+  const { p } = await open('data.html', 390);
+  try {
+    await p.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend', `<div class="fd-table-wrap"><div class="fd-table-scroll">
+        <table class="fd-table" data-stack aria-label="Workspaces">
+          <thead><tr><th>Select</th><th>Workspace</th><th>Actions</th></tr></thead>
+          <tbody><tr>
+            <td data-select data-stack="hide"><input class="fd-table-check" type="checkbox" aria-label="Select Ember"></td>
+            <td data-stack-title>Ember<div data-stack-only><button class="fd-btn" type="button">Enable</button></div></td>
+            <td data-actions data-stack="hide"><button class="fd-btn" type="button">Enable</button></td>
+          </tr></tbody>
+        </table>
+      </div></div>`);
+    });
+    const table = p.locator('table[aria-label="Workspaces"]');
+    const actions = table.locator('td[data-actions]');
+    const title = table.locator('td[data-stack-title]');
+    const titleEndPadding = () => title.evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineEnd));
+    assert.equal(await actions.isVisible(), false);
+    assert.equal(await table.locator('td[data-select]').isVisible(), false);
+    assert.equal(await title.locator('[data-stack-only]').isVisible(), true);
+    assert.equal(await titleEndPadding(), 0);
+
+    await actions.evaluate((el) => el.removeAttribute('data-stack'));
+    assert.equal(await actions.isVisible(), true);
+    assert.ok(await titleEndPadding() > 0, 'pinned actions still have room beside the title');
+  } finally { await p.close(); }
+});
+
 test('stacked table: an expandable row keeps its toggle and its detail inside its card', async () => {
   for (const width of [375, 320]) {
     const { p, errors } = await open('data.html', width);

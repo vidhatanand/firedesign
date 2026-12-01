@@ -641,6 +641,9 @@ th[aria-sort="descending"] .fd-th-sort {
   .fd-table[data-stack] > tbody > tr > td[data-select] {
     position: absolute; inset-block-start: var(--fd-space-3-5); inset-inline-start: var(--fd-row-px); display: block; width: auto;
   }
+  /* data-stack="hide" wins over the pinned actions and select cells above. */
+  .fd-table[data-stack] > tbody > tr > td:is([data-actions], [data-select])[data-stack="hide"] { display: none; }
+  .fd-table[data-stack] > tbody > tr:has(> td[data-actions][data-stack="hide"]) > td[data-stack-title] { padding-inline-end: 0; }
   .fd-table[data-stack] > tbody > tr:has(> td[data-select]) { padding-inline-start: calc(var(--fd-row-px) + var(--fd-data-stack-select)); }
   .fd-table[data-stack] > tbody > tr.fd-table-state { display: block; padding: 0; }
   .fd-table[data-stack] > tbody > .fd-table-state > td { display: block; }

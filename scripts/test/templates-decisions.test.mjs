@@ -80,6 +80,37 @@ test('decisions: ?case= opens that case; page states come from ?state=', async (
   }
 });
 
+test('decisions: empty states and loading skeletons fill the queue', async () => {
+  const { page } = await open('templates/decisions.html?state=empty', { width: 1440 });
+  try {
+    const band = page.locator('#dq-states > [data-when="empty"]');
+    const empty = band.locator(':scope > .fd-empty');
+    await empty.waitFor();
+    await band.evaluate((el) => {
+      const queue = document.createElement('div');
+      queue.className = 'fd-queue';
+      queue.append(el.querySelector('.fd-empty').cloneNode(true));
+      const loading = document.createElement('div');
+      loading.className = 'fd-queue';
+      loading.append(document.querySelector('.fd-queue-list > .fd-skeleton-list').cloneNode(true));
+      el.append(queue, loading);
+    });
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const part of [empty, band.locator('.fd-queue > .fd-empty'), band.locator('.fd-queue > .fd-skeleton-list')]) {
+        const offsets = await part.evaluate((el) => {
+          const center = (rect) => (rect.left + rect.right) / 2;
+          const parent = el.parentElement.getBoundingClientRect();
+          const child = el.getBoundingClientRect();
+          const title = el.querySelector('.fd-empty-title');
+          return [child.width - parent.width, title ? center(title.getBoundingClientRect()) - center(parent) : 0];
+        });
+        assert.ok(offsets.every((offset) => Math.abs(offset) < 1), `${width}: ${offsets}`);
+      }
+    }
+  } finally { await page.close(); }
+});
+
 test('decision-case: the preview fills the reach for the scope chosen, and a change makes it stale', async () => {
   const { page, errors } = await open('templates/decision-case.html');
   await page.waitForFunction(() => document.getElementById('dc-states').dataset.state === 'ready');

@@ -595,6 +595,8 @@ export interface FireCloseDetail {
  *  content: a preview gone stale ("stale"). */
 export interface ValueChangeDetail {
   value: string | number | boolean | null | string[] | File[] | Record<string, string> | Array<Record<string, unknown>>;
+  /** Dropzones and file lists send a relative path for each File in value, or the name for a loose file. */
+  paths?: string[];
 }
 /** nav (tabs, segmented, chip nav, subnav, toc: string; steps: index) and docsite setup card. */
 export interface ItemChangeDetail {
@@ -836,7 +838,7 @@ export interface FireEventMap {
   /** A chat block or message action (cancelable), or an agent message action. */
   'fd:action': CustomEvent<FireActionDetail>;
   /** A dropzone accepted files (cancel to run your own upload and drive setFileProgress). */
-  'fd:files': CustomEvent<{ files: File[]; rows: HTMLElement[] }>;
+  'fd:files': CustomEvent<{ files: File[]; rows: HTMLElement[]; paths: string[] }>;
   /** form[data-fd-dirty] became dirty or clean. */
   'fd:dirty': CustomEvent<{ dirty: boolean }>;
   /** form[data-fd-validate] failed validation on submit. */

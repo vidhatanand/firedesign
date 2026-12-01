@@ -105,6 +105,13 @@ test('Fire loaded by a script tag alone: the markup decides, and the report name
   assert.deepEqual(r.loadedBy, { by: 'path', specifiers: ['../fire/fire.js'], tags: [{ at: 'tag-only.html:9', src: '../fire/fire.js' }], unresolved: [] });
 });
 
+test('slim keeps the new-tab note and icon styles for an inline link', async () => {
+  const r = await product({ 'p.html': '<a class="fd-link" href="https://example.com/" target="_blank" rel="noopener">Open<i data-icon="arrow-up-right"></i></a>' });
+  assert.match(r.js, /label\(link, 'link\.new-tab'/);
+  assert.match(r.css, /\.fd-link \.fd-icon\s*\{/);
+  assert.match(r.css, /\.fd-sr-only\s*\{/);
+});
+
 test('loadedBy says package, path or both; package imports are read exactly as before', async () => {
   const pkg = await product({ 'a.ts': "import { overlays } from 'fire-design';\nimport * as F from 'fire-design';\nregister(F);" });
   assert.deepEqual(pkg.report.loadedBy, { by: 'package', specifiers: ['fire-design'], tags: [], unresolved: [] });

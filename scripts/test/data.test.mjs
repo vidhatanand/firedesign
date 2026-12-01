@@ -39,6 +39,41 @@ async function open(page, width = 1440) {
   return { p, errors };
 }
 
+test('meter: zero caps, overruns and custom wording keep the numeric value in range', async () => {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`${base}/docs/data.html#meter-budget`);
+    const meter = p.getByRole('group', { name: 'Monthly crawl budget' }).locator('.fd-meter').last();
+    const track = meter.getByRole('meter', { name: 'Scheduled exports' });
+    await track.waitFor();
+    for (const [value, max, override, text, now, fill, level] of [
+      [0, 0, null, '0 of 0 credits, none allowed', 0, '0', null],
+      [3, 0, null, '3 of 0 credits, 3 over', 0, '100', 'danger'],
+      [1620, 1500, null, '1,620 of 1,500 credits, 120 over', 1500, '100', 'danger'],
+      [1620, 1500, 'Budget exceeded', 'Budget exceeded', 1500, '100', 'danger'],
+      [50, null, null, '50 of 100 credits', 50, '50', null],
+    ]) {
+      await meter.evaluate((el, { value, max, override }) => {
+        el.dataset.value = value;
+        el.dataset.unit = 'credits';
+        el.dataset.danger = '110';
+        delete el.dataset.tone;
+        if (max === null) delete el.dataset.max; else el.dataset.max = max;
+        if (override === null) delete el.dataset.valueText; else el.dataset.valueText = override;
+      }, { value, max, override });
+      assert.equal(await meter.locator('.fd-meter-figure').textContent(), text);
+      assert.equal(await track.getAttribute('aria-valuetext'), text);
+      assert.equal(await track.getAttribute('aria-valuenow'), String(now));
+      assert.equal(await track.getAttribute('aria-valuemax'), String(max ?? 100));
+      assert.equal(await meter.getAttribute('data-level'), level);
+      assert.equal(await meter.evaluate((el) => el.style.getPropertyValue('--_d-p')), fill);
+    }
+    await meter.evaluate((el) => { el.dataset.value = '101'; el.dataset.tone = 'neutral'; });
+    assert.equal(await meter.getAttribute('data-level'), null);
+    assert.equal(await track.getAttribute('aria-valuenow'), '100');
+  } finally { await p.close(); }
+});
+
 test('table groups: toggles, sort within groups, selection, labelling, filtering', async () => {
   const { p, errors } = await open('data.html');
   const t = p.locator('#groups table[aria-label="API keys by environment"]');
@@ -85,6 +120,35 @@ test('table groups: toggles, sort within groups, selection, labelling, filtering
   assert.equal(await f.locator('.fd-table-group-count').first().textContent(), '2');
   assert.deepEqual(errors, []);
   await p.close();
+});
+
+test('stacked table: late rows and replacement bodies show their captions at 375', async () => {
+  const p = await browser.newPage({ viewport: { width: 375, height: 900 } });
+  try {
+    await p.goto(`${base}/docs/data.html#stacked`);
+    await p.locator('html[data-fd-ready]').waitFor({ state: 'attached' });
+    const table = p.locator('#stacked table');
+    await table.locator('tbody td').first().evaluate((cell) => cell.removeAttribute('data-label'));
+    for (const phase of ['append', 'replace-row', 'replace-body']) {
+      await table.evaluate((el, phase) => {
+        const body = document.createElement('tbody');
+        const row = body.insertRow();
+        row.dataset.value = phase;
+        row.insertCell().textContent = 'Just now';
+        const endpoint = row.insertCell();
+        endpoint.dataset.label = 'Product route';
+        endpoint.textContent = '/extract';
+        if (phase === 'append') el.tBodies[0].append(row);
+        if (phase === 'replace-row') el.tBodies[0].rows[el.tBodies[0].rows.length - 1].replaceWith(row);
+        if (phase === 'replace-body') el.tBodies[0].replaceWith(body);
+      }, phase);
+      const row = table.locator(`tbody tr[data-value="${phase}"]`);
+      await row.locator('td[data-label="Time"]').waitFor();
+      assert.equal(await row.evaluate((el) => getComputedStyle(el).display), 'grid');
+      assert.deepEqual(await row.locator('td').evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell, '::before').content)), ['"Time"', '"Product route"']);
+      if (phase !== 'replace-body') assert.equal(await table.locator('tbody td').first().getAttribute('data-label'), null);
+    }
+  } finally { await p.close(); }
 });
 
 test('stacked table: an expandable row keeps its toggle and its detail inside its card', async () => {
@@ -272,6 +336,56 @@ test('steps: setStep keeps skipped steps; the tracker turns vertical when narrow
   assert.equal(await p.locator('#steps-live .fd-step[aria-current="step"]').first().getAttribute('data-state'), 'running');
   assert.deepEqual(errors, []);
   await p.close();
+});
+
+test('horizontal steps: five titles wrap and descriptions follow the steps width', async () => {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await p.goto(`${base}/docs/navigation.html`);
+    await p.locator('html[data-fd-ready]').waitFor({ state: 'attached' });
+    await p.evaluate(async () => {
+      const column = document.createElement('div');
+      column.className = 'fd-column';
+      column.dataset.size = 'lg';
+      column.innerHTML = `<ol class="fd-steps" aria-label="Setup">${Array.from({ length: 5 }, (_, i) =>
+        `<li class="fd-step"><span class="fd-step-marker"></span><span class="fd-step-body"><span class="fd-step-title">${i === 4 ? 'Check your account setup' : 'Review setup details'}</span><span class="fd-step-desc">Step ${i + 1} covers ownership and app access.</span></span></li>`).join('')}</ol>`;
+      column.querySelector('.fd-step:last-child').setAttribute('aria-current', 'step');
+      document.querySelector('main').prepend(column);
+      await document.fonts.ready;
+    });
+    const steps = p.getByRole('list', { name: 'Setup' });
+    const lineCount = (part) => part.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    // Shown whole: no ellipsis, nothing clipped, at most two lines (one where the words fit).
+    const whole = (part) => part.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1);
+    const description = steps.locator('.fd-step-desc').first();
+    for (const title of await steps.locator('.fd-step-title').all()) {
+      assert.ok(await whole(title), await title.textContent());
+      assert.ok(await lineCount(title) <= 2, await title.textContent());
+    }
+    // Five steps keep their descriptions while the steps are at least 50rem wide (10rem a step), and only then.
+    const expectDescription = async () => {
+      const [width, rem] = await steps.evaluate((el) => [el.getBoundingClientRect().width, parseFloat(getComputedStyle(document.documentElement).fontSize)]);
+      const clip = await description.evaluate((el) => getComputedStyle(el).clipPath);
+      assert.equal(clip, width < 50 * rem ? 'inset(50%)' : 'none', `steps ${width}px wide`);
+      if (clip === 'none') { assert.ok(await whole(description)); assert.ok(await lineCount(description) <= 2); }
+    };
+    await expectDescription();
+    await steps.evaluate((el) => { el.parentElement.dataset.size = 'sm'; });
+    await expectDescription();
+    await steps.evaluate((el) => { el.parentElement.dataset.size = 'xl'; });
+    await expectDescription();
+    // Out of the column, the page's main column is wide enough: the descriptions show.
+    await steps.evaluate((el) => { el.parentElement.classList.remove('fd-column'); });
+    await expectDescription();
+    assert.equal(await description.evaluate((el) => getComputedStyle(el).clipPath), 'none');
+
+    await p.setViewportSize({ width: 375, height: 900 });
+    assert.equal(await description.evaluate((el) => getComputedStyle(el).clipPath), 'inset(50%)');
+    assert.ok(await whole(steps.locator('.fd-step-title').last()));
+    assert.ok(await lineCount(steps.locator('.fd-step-title').last()) <= 2);
+    const tree = await steps.ariaSnapshot();
+    for (let i = 1; i <= 5; i++) assert.match(tree, new RegExp(`Step ${i} covers ownership`));
+  } finally { await p.close(); }
 });
 
 test('log: line anchors, the linked line, first error, keyboard', async () => {

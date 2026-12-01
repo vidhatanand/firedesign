@@ -1,7 +1,7 @@
 // node --test scripts/test/review.test.mjs: fire review (scripts/review.mjs).
 //   The bad fixture app (scripts/test/fixtures/review/bad, valid markup composed badly) yields exactly the expected
-//   rule on each page and the good one none; Fire's templates yield nothing but the known defects below (twelve
-//   templates and every ?state= their cards name by default; all 42 with FIRE_REVIEW_ALL=1); the gallery lists every
+//   rule on each page and the good one none; Fire's templates yield nothing but the known defects below
+//   (thirteen templates and their states by default; all with FIRE_REVIEW_ALL=1); the gallery lists every
 //   screen with no inline style or script; --json has its documented shape; the DOM serialiser and the mapping of
 //   structural findings, against a fake checkTree (scripts/lib/structure.mjs is another package).
 import { test } from 'node:test';
@@ -61,15 +61,15 @@ test('the good app: no findings', async () => {
   assert.equal(result.screens, 20);
 });
 
-test(`Fire's templates: no findings (${process.env.FIRE_REVIEW_ALL ? 'all 42' : 'twelve'}, every ?state= their cards name)`, async () => {
+test(`Fire's templates: no findings (${process.env.FIRE_REVIEW_ALL ? 'all templates' : 'thirteen templates'}, every ?state= their cards name)`, async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'contract/catalog.json'), 'utf8'));
-  const DOZEN = ['overview', 'logs', 'settings', 'form', 'playground', 'provider', 'status', 'auth', 'support', 'docs-api', 'site-home', 'site-pricing'];
+  const sample = ['overview', 'logs', 'settings', 'sessions', 'form', 'playground', 'provider', 'status', 'auth', 'support', 'docs-api', 'site-home', 'site-pricing'];
   const routes = catalog.templates.map((t) => {
     const id = path.basename(t.path, '.html');
     const card = JSON.parse(fs.readFileSync(path.join(ROOT, 'contract/cards/templates', `${id}.json`), 'utf8'));
     const states = [...new Set(card.states.flatMap((s) => [...(s.how ?? '').matchAll(/\?state=([a-z0-9-]+)/g)].map((m) => m[1])))];
     return { path: `/${t.path}`, name: id, states };
-  }).filter((r) => process.env.FIRE_REVIEW_ALL || DOZEN.includes(r.name));
+  }).filter((r) => process.env.FIRE_REVIEW_ALL || sample.includes(r.name));
   const result = await run(routes, { name: 'templates', states: true, jobs: 8 });
   const key = (name, state, rule, width) => `${name}${state ? ` ?state=${state}` : ''} ${rule} ${width}`;
   const expected = KNOWN.filter(([t]) => routes.some((r) => r.name === t)).map((k) => key(...k)).sort();

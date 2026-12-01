@@ -127,6 +127,35 @@ async function open(browser, server, { width = 1440, height = 1000 } = {}) {
   return { context, page, errors };
 }
 
+test('page heroes: artless specimens fit their text at desktop and phone widths', async () => {
+  const server = await serve();
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(`http://127.0.0.1:${server.address().port}/docs/shell.html#hero`);
+    await page.locator('html[data-fd-ready]').waitFor({ state: 'attached' });
+    const heroes = page.locator('main .fd-page-hero:not(:has(> .fd-page-hero-art))');
+    assert.equal(await heroes.count(), 5);
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const hero of await heroes.all()) {
+        const artless = await hero.evaluate((el) => {
+          const style = getComputedStyle(el);
+          const top = el.firstElementChild.getBoundingClientRect().top - el.getBoundingClientRect().top;
+          return [style.minBlockSize, style.getPropertyValue('--_s-py') === style.getPropertyValue('--fd-space-6'), top - parseFloat(style.paddingBlockStart)];
+        });
+        assert.deepEqual(artless.slice(0, 2), ['auto', true]);
+        assert.ok(Math.abs(artless[2]) < 1, `${width}: ${artless[2]}`);
+      }
+      const illustrated = page.locator('#hero .fd-page-hero:has(> .fd-page-hero-art)').first();
+      assert.ok(await illustrated.evaluate((el) => parseFloat(getComputedStyle(el).minBlockSize)) > 0);
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
 test('browser: quadrant, go-to keys, records, running, service status, initial mark, reading column', async () => {
   const server = await serve();
   const browser = await chromium.launch();

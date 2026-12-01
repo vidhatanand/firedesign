@@ -2,6 +2,37 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.15.0 — 1 Dec 2026
+
+**Fire adds budget meters, grouped rates, folder upload and a devices and sessions screen.**
+
+### Added
+
+- **Budget meters (#10).** Group several caps under one heading. Set `data-value-text` to give the figure and its accessible text your own wording.
+- **Grouped rates (#16).** Use `data-layout="table"` on `fd-site-pricing` for a rate card with categories, units and prices that stacks on phones.
+- **Folder upload (#17).** Use `data-folder` to let people choose or drop a folder where supported. Each file keeps its relative path.
+- **Devices and sessions (#11).** Filter sessions by who signed in and sign out a device from its own row. The signed-out record stays in the table.
+
+### Fixed
+
+- **Zero caps (#10).** Zero use against a zero cap leaves the meter empty and reads “none allowed”.
+- **Over the cap (#10).** The meter fills, shows the actual use and excess, and keeps the accessible numeric value within the cap.
+- **Queue states (#18).** An empty state or loading skeleton placed directly inside a queue fills its width.
+- **Page heroes (#19).** A hero without art fits its content and uses smaller vertical padding.
+- **Horizontal steps (#20).** Titles wrap to two lines. Descriptions show on up to two lines while each step has about 10rem of the steps' width, and otherwise stay for screen readers only.
+- **Disabled buttons (#21).** Default, outline and soft buttons keep a visible edge and clearer text. Primary labels are more readable in dark mode.
+- **Stacked tables (#22).** Rows added or replaced after initialisation get captions, and supplied captions are preserved.
+- **Inline links (#23).** Icons sit in the line of text. Links that open a new tab get a translatable screen-reader note.
+
+### For products refreshing from 0.14.1
+
+- Refresh Fire’s script and stylesheet together. Rebuild slim bundles that use meters, site pricing or file upload.
+- Dropzone events keep their file arrays and add a parallel `paths` array. Use it when the upload needs relative paths.
+- Artless page heroes take up less vertical space.
+- Disabled default, outline and soft buttons have a stronger edge and label.
+- Horizontal steps can take two lines per title. Use the tracker when descriptions need to stay visible.
+- Inline link icons now sit beside the text. Translate the new-tab note with `link.new-tab`.
+
 ## 0.14.1 — 28 Nov 2026
 
 **The logo field previews a chosen image under a strict Content Security Policy.**

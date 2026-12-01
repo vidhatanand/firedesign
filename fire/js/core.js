@@ -237,7 +237,7 @@ export async function copyText(text) {
  *      parsed once (it is data, so a strict Content Security Policy allows it)
  *   3. `fallback`, the English default written at the call site.
  * {name} placeholders are filled from `vars`. Keys and English defaults (vars in braces; scripts/test/label.test.mjs keeps this list, docs/writing.html#translating
- * and the label() calls in fire/js the same):
+ * and the label() calls in Fire's scripts the same):
  *   secret.show "Show {noun}" · secret.hide "Hide {noun}" · secret.copy "Copy {noun}" · secret.copied "Copied {noun}"
  *   search.options "Search options" · options.list "Options" · otp.char "Character {n} of {total}"
  *   token.remove "Remove {label}" · pairs.remove-row "Remove row" · pairs.remove-key "Remove {key}"
@@ -251,6 +251,7 @@ export async function copyText(text) {
  *   confirm.partial "Matches so far." · confirm.match "Matches. You can continue."
  *   confirm.mismatch "Differs at character {n}. Case and dashes count." · nav.expand "Expand sidebar"
  *   nav.collapse "Collapse sidebar" · menu.open "Open menu" · menu.close "Close menu" · menu.title "Menu"
+ *   link.new-tab "(opens in a new tab)"
  *   theme.switch "Theme: {theme}. Switch to {next}" · theme.light "Light" · theme.dark "Dark" · theme.system "System"
  *   keys.general "General" · keys.go "Go to" · keys.then "then a key" · keys.then-short "then"
  *   running.count "{n} running" · status.operational "All systems operational"

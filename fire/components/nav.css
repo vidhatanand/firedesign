@@ -422,6 +422,7 @@
   --_n-glyph-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
   --_n-glyph-skip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
   --_n-glyph-wait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12'/%3E%3Cpath d='M6 21h12'/%3E%3Cpath d='M7.5 3v3.2a3 3 0 0 0 1 2.2L12 12l3.5-3.6a3 3 0 0 0 1-2.2V3'/%3E%3Cpath d='M7.5 21v-3.2a3 3 0 0 1 1-2.2L12 12l3.5 3.6a3 3 0 0 1 1 2.2V21'/%3E%3C/svg%3E");
+  container: fd-steps / inline-size; inline-size: 100%;
   display: flex; align-items: center; gap: var(--fd-space-3);
   min-width: 0; margin: 0; padding: 0; list-style: none;
   counter-reset: fd-step;
@@ -457,6 +458,11 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fd-step-desc { font-size: var(--fd-text-xs); line-height: var(--fd-lh-xs); color: var(--fd-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) > .fd-step:last-child { flex: 1 1 0; }
+.fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) :is(.fd-step-title, .fd-step-desc) {
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
+  white-space: normal; overflow-wrap: anywhere;
+}
 /* Who the step waits on: an avatar and a name, under the title. */
 .fd-step-owner {
   display: inline-flex; align-items: center; gap: var(--fd-space-1-5); min-width: 0; margin-top: var(--fd-space-1);
@@ -519,9 +525,6 @@
 .fd-step[data-state="failed"] .fd-step-desc { color: var(--fd-danger-text); }
 
 /* Vertical: a rail of markers with the connector beneath each. */
-/* Vertical lists and trackers measure themselves (their own width decides the layout), so they fill their container's
-   width: a size container cannot take its width from its content. */
-.fd-steps:is([data-orientation="vertical"], [data-variant="tracker"]) { container: fd-steps / inline-size; inline-size: 100%; }
 .fd-steps[data-orientation="vertical"] { flex-direction: column; align-items: stretch; gap: 0; }
 .fd-steps[data-orientation="vertical"] > .fd-step { flex: none; flex-wrap: wrap; align-items: flex-start; padding-bottom: var(--fd-space-5); }
 .fd-steps[data-orientation="vertical"] > .fd-step:last-child { padding-bottom: 0; }
@@ -538,15 +541,32 @@
   .fd-steps[data-orientation="vertical"] .fd-step-action { flex-basis: 100%; margin-inline-start: 0; padding-inline-start: calc(var(--fd-nav-step-marker) + var(--fd-space-2-5)); }
 }
 
-@container (max-width: 560px) {
-  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) > .fd-step:not([aria-current="step"]):not([data-state="current"]) .fd-step-body { display: none; }
-  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) .fd-step-desc { display: none; }
+/* A description needs about 10rem of its own step to read as two lines: below that the steps keep their titles and the
+   descriptions stay for screen readers only. The width that leaves each step 10rem grows with the number of steps. */
+@container fd-steps (width < 30rem) {
+  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) .fd-step-desc {
+    position: absolute; inline-size: var(--fd-hairline); block-size: var(--fd-hairline);
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
 }
-/* The same on a phone when no ancestor is a size container (the query above then never matches): a viewport this
-   narrow always holds a container this narrow, so where there is one the two agree. */
-@media (max-width: 560px) {
-  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) > .fd-step:not([aria-current="step"]):not([data-state="current"]) .fd-step-body { display: none; }
-  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) .fd-step-desc { display: none; }
+@container fd-steps (width < 40rem) {
+  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]):has(> .fd-step:nth-child(4)) .fd-step-desc {
+    position: absolute; inline-size: var(--fd-hairline); block-size: var(--fd-hairline);
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+@container fd-steps (width < 50rem) {
+  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]):has(> .fd-step:nth-child(5)) .fd-step-desc {
+    position: absolute; inline-size: var(--fd-hairline); block-size: var(--fd-hairline);
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+@container fd-steps (max-width: 560px) {
+  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) > .fd-step:not([aria-current="step"], [data-state="current"]) { flex: 0 1 auto; }
+  .fd-steps:not([data-orientation="vertical"], [data-variant="tracker"]) > .fd-step:not([aria-current="step"], [data-state="current"]) .fd-step-body {
+    position: absolute; inline-size: var(--fd-hairline); block-size: var(--fd-hairline);
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
 }
 
 /* Tracker: the stages of one record (Proposed, Checked, Approved, Testing, Result). Each stage is a column with its

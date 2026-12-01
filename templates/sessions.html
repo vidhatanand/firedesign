@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-fd-surface="app" data-fd-transition="fade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices and sessions · Ember</title>
+<link rel="stylesheet" href="../fire/fire.css">
+<link rel="stylesheet" href="../fire/transitions.css">
+<script src="../fire/boot.js"></script>
+<script type="module" blocking="render" src="../fire/fire.js"></script>
+<script type="module" blocking="render" src="./shell.js"></script>
+<script type="module" src="./sessions.js"></script>
+</head>
+<body data-shell data-active="settings" data-title="Devices and sessions">
+<main class="fd-page">
+  <div class="fd-frame">
+    <section class="fd-band fd-rise" data-pad="sm" aria-label="Page head">
+      <div class="fd-stack" data-gap="3">
+        <div><a class="fd-back" href="settings.html?tab=account"><i data-icon="arrow-left"></i><span>Back to account settings</span></a></div>
+        <div class="fd-page-head">
+          <div class="fd-page-head-text">
+            <h1 class="fd-page-head-title" id="sessions-title">Devices and sessions</h1>
+            <p class="fd-page-head-desc">See where Ember is signed in and sign out devices you no longer use.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-band fd-rise" data-pad="sm" data-fd-vars="--fd-i: 1" aria-label="Sessions">
+      <div class="fd-stack" data-gap="4">
+        <div class="fd-states" id="session-states" data-state="ready">
+          <div data-when="ready filtered">
+            <div class="fd-segmented" id="session-filter" data-size="sm" role="radiogroup" aria-label="Signed in by">
+              <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="all">All</button>
+              <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="mine">Mine</button>
+            </div>
+          </div>
+          <div class="fd-table-wrap" data-when="ready">
+            <div class="fd-table-scroll">
+              <table class="fd-table" id="sessions" data-stack aria-labelledby="sessions-title">
+                <thead><tr>
+                  <th scope="col" data-col="fill">Device and app</th>
+                  <th scope="col" data-col="md">Signed in by</th>
+                  <th scope="col" data-col="md">Where</th>
+                  <th scope="col" data-col="sm">Last active</th>
+                  <th scope="col" data-col="sm">Ends</th>
+                  <th scope="col" data-actions><span class="fd-sr-only">Actions</span></th>
+                </tr></thead>
+                <tbody>
+                  <tr data-owner="mine">
+                    <td data-stack-title><div class="fd-table-cell"><div class="fd-table-two"><span class="fd-table-title" data-device>Work laptop</span><span class="fd-table-sub">Ember web app</span></div><span class="fd-status" data-tone="success">This device</span></div></td>
+                    <td>You</td><td data-muted>Lisbon, Portugal</td><td data-muted>Now</td>
+                    <td data-muted><time datetime="2026-12-29">29 Dec</time></td><td data-actions></td>
+                  </tr>
+                  <tr data-owner="mine">
+                    <td data-stack-title><div class="fd-table-cell"><div class="fd-table-two"><span class="fd-table-title" data-device>Personal phone</span><span class="fd-table-sub">Ember mobile app</span></div><span class="fd-status" data-tone="neutral" data-signed-out hidden>Signed out</span></div></td>
+                    <td>You</td><td data-muted>Porto, Portugal</td><td data-muted>3 hours ago</td>
+                    <td data-muted><time datetime="2026-12-14">14 Dec</time></td>
+                    <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-icon-only data-fd-menu="session-menu" data-placement="bottom-end" aria-label="Actions for Personal phone"><i data-icon="ellipsis"></i></button></td>
+                  </tr>
+                  <tr class="fd-table-detail" hidden>
+                    <td colspan="6">
+                      <div class="fd-confirm-row" role="group" aria-labelledby="sign-out-phone">
+                        <p class="fd-confirm-row-text" id="sign-out-phone">Sign out <b>Personal phone</b>? Ember will stop syncing on it until you sign in again.</p>
+                        <div class="fd-confirm-row-actions">
+                          <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-fd-confirm-row-cancel>Cancel</button>
+                          <button class="fd-btn" type="button" data-variant="danger" data-size="sm" data-fd-confirm-row-submit>Sign out device</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-owner="other">
+                    <td data-stack-title><div class="fd-table-cell"><div class="fd-table-two"><span class="fd-table-title" data-device>Office desktop</span><span class="fd-table-sub">Ember command line</span></div><span class="fd-status" data-tone="neutral" data-signed-out hidden>Signed out</span></div></td>
+                    <td>Sam Ortiz</td><td data-muted>Madrid, Spain</td><td data-muted>Yesterday</td>
+                    <td data-muted><time datetime="2026-12-12">12 Dec</time></td>
+                    <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-icon-only data-fd-menu="session-menu" data-placement="bottom-end" aria-label="Actions for Office desktop"><i data-icon="ellipsis"></i></button></td>
+                  </tr>
+                  <tr class="fd-table-detail" hidden>
+                    <td colspan="6">
+                      <div class="fd-confirm-row" role="group" aria-labelledby="sign-out-desktop">
+                        <p class="fd-confirm-row-text" id="sign-out-desktop">Sign out <b>Office desktop</b>? Sam will need to sign in again to use Ember on it.</p>
+                        <div class="fd-confirm-row-actions">
+                          <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-fd-confirm-row-cancel>Cancel</button>
+                          <button class="fd-btn" type="button" data-variant="danger" data-size="sm" data-fd-confirm-row-submit>Sign out device</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="fd-empty" data-when="empty">
+            <span class="fd-empty-icon"><i data-icon="monitor"></i></span>
+            <h2 class="fd-empty-title">No sessions yet</h2>
+            <p class="fd-empty-text">Devices appear here when they sign in to Ember.</p>
+          </div>
+          <div class="fd-empty" data-when="filtered">
+            <span class="fd-empty-icon"><i data-icon="monitor"></i></span>
+            <h2 class="fd-empty-title">No sessions signed in by you</h2>
+            <p class="fd-empty-text">Choose All to see sessions signed in by someone else.</p>
+          </div>
+          <div class="fd-skeleton-list" data-when="loading" data-rows="3" aria-busy="true" aria-label="Loading sessions"></div>
+          <div class="fd-empty" data-when="error" data-tone="danger" role="alert">
+            <span class="fd-empty-icon"><i data-icon="triangle-alert"></i></span>
+            <h2 class="fd-empty-title">Couldn’t load sessions</h2>
+            <p class="fd-empty-text">Try again to see where Ember is signed in.</p>
+            <div class="fd-empty-actions"><button class="fd-btn" type="button" id="sessions-retry"><i data-icon="refresh-cw"></i><span>Try again</span></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="fd-menu" id="session-menu" popover role="menu" aria-label="Session actions">
+    <button class="fd-menu-item" type="button" role="menuitem" data-tone="danger" data-fd-confirm-row><i data-icon="log-out"></i><span class="fd-menu-item-label">Sign out</span></button>
+  </div>
+</main>
+</body>
+</html>

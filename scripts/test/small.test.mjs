@@ -8,6 +8,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contrast } from '../../fire/js/palettes.js';
 
 globalThis.document = { readyState: 'complete', querySelectorAll: () => [], querySelector: () => null, documentElement: { lang: '' } };
 const { safeImageUrl } = await import('../../fire/js/content.js');
@@ -657,6 +658,93 @@ test('row menu: filterMenu counts what shows, and the sub-menus of a menu follow
   await page.waitForSelector('#m3[data-state="open"]');
   assert.deepEqual(await page.locator('#m3 .fd-menu-item:not([hidden])').allInnerTexts(), ['Staging']);
   await page.close();
+});
+
+test('disabled buttons: edges and labels hold on a surface without hover or press feedback', { skip }, async () => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await open(page, '/docs/buttons.html#states');
+    const reason = page.getByRole('button', { name: 'Send invite' });
+    assert.equal(await reason.getAttribute('aria-describedby'), 'invite-disabled-reason');
+    await page.locator('#invite-disabled-reason').waitFor();
+    const surface = page.locator('#states .doc-specimen');
+    await surface.evaluate((el) => {
+      el.dataset.surface = 'surface';
+      for (const variant of ['default', 'outline', 'accent-soft', 'danger-soft', 'primary', 'danger']) {
+        for (const attr of ['disabled', 'aria-disabled']) {
+          const button = document.createElement('button');
+          button.className = 'fd-btn';
+          if (variant !== 'default') button.dataset.variant = variant;
+          button.setAttribute(attr, attr === 'disabled' ? '' : 'true');
+          button.textContent = `${variant} ${attr}`;
+          el.append(button);
+        }
+      }
+    });
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((el, value) => { el.dataset.theme = value; }, theme);
+      const colours = await surface.evaluate((el) => {
+        const ground = getComputedStyle(el).backgroundColor;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const paint = (colour) => { ctx.fillStyle = colour; ctx.fillRect(0, 0, 1, 1); };
+        const pixel = () => [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((value) => value / 255);
+        return [...el.querySelectorAll(':scope > .fd-btn:is(:disabled, [aria-disabled="true"])')].map((button) => {
+          const style = getComputedStyle(button);
+          const edge = style.boxShadow.match(/(?:rgba?|color)\([^)]*\)/)?.[0];
+          paint(ground);
+          const surface = pixel();
+          paint(style.backgroundColor);
+          const fill = pixel();
+          paint(style.color);
+          const label = pixel();
+          if (edge) paint(edge);
+          const opacity = Number(style.opacity);
+          const composite = (colour) => colour.map((channel, i) => channel * opacity + surface[i] * (1 - opacity));
+          return { name: button.textContent, surface, fill: composite(fill), label: composite(label), border: edge ? composite(pixel()) : null };
+        });
+      });
+      for (const { name, surface, fill, label, border } of colours) {
+        if (/^(default|outline|accent-soft|danger-soft) /.test(name)) assert.ok(border && contrast(border, surface) >= 1.5, `${theme} ${name} edge`);
+        if (theme === 'dark') assert.ok(contrast(label, fill) >= 3, `${theme} ${name} label`);
+      }
+    }
+    const outline = page.getByRole('button', { name: 'outline aria-disabled' });
+    const appearance = () => outline.evaluate((el) => {
+      const { backgroundColor, boxShadow, color, scale } = getComputedStyle(el);
+      return [backgroundColor, boxShadow, color, scale];
+    });
+    const rest = await appearance();
+    await outline.hover();
+    assert.deepEqual(await appearance(), rest);
+    await page.mouse.down();
+    assert.deepEqual(await appearance(), rest);
+  } finally { await page.close(); }
+});
+
+test('external link: the icon stays inline and repeated init adds one new-tab note', { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await open(page, '/docs/content.html#links');
+    const link = page.getByRole('link', { name: 'open the provider console (opens in a new tab)' });
+    await link.locator('.fd-icon').waitFor();
+    const inline = await link.evaluate(async (el) => {
+      await document.fonts.ready;
+      const { init } = await import('/fire/fire.js');
+      init(el);
+      init(el.parentElement);
+      const word = document.createRange();
+      word.setStart(el.firstChild, el.firstChild.length - 'console'.length);
+      word.setEnd(el.firstChild, el.firstChild.length);
+      const text = word.getBoundingClientRect();
+      const icon = el.querySelector('.fd-icon').getBoundingClientRect();
+      const middle = (icon.top + icon.bottom) / 2;
+      return icon.left >= text.right && middle > text.top && middle < text.bottom;
+    });
+    assert.ok(inline);
+    assert.deepEqual(await link.locator('.fd-sr-only').allTextContents(), [' (opens in a new tab)']);
+  } finally { await page.close(); }
 });
 
 test.after(async () => { await browser?.close(); server?.close(); });

@@ -88,6 +88,29 @@ async function open(browser, server, { width = 1440, height = 900, motion = 'red
   return { context, page, errors };
 }
 
+test('pricing rate card: three groups stack and prices stay aligned on a phone', async () => {
+  const server = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/docs/site-sections.html#pricing-rates`);
+    const table = page.getByRole('table', { name: 'Ember usage rates' });
+    await table.locator('td[data-label="Price"]').first().waitFor();
+    assert.deepEqual(await table.locator('.fd-table-group-title').allTextContents(), ['Crawls', 'Storage', 'Exports']);
+    assert.equal(await table.locator('td[data-num]').count(), 12);
+    const style = await table.locator('td[data-num]').first().evaluate((cell) => {
+      const css = getComputedStyle(cell);
+      return [css.display, css.textAlign, css.fontVariantNumeric];
+    });
+    assert.deepEqual(style, ['grid', 'end', 'tabular-nums']);
+    assert.equal(await page.locator('#pricing-rates .fd-table-scroll').evaluate((scroll) => scroll.scrollWidth <= scroll.clientWidth), true);
+    assert.deepEqual(errors, []);
+  } finally { await browser?.close(); await new Promise((resolve) => server.close(resolve)); }
+});
+
 test('browser: header sheet, scrolled state, pricing period, marquee, compare on a phone, fluid type', async () => {
   const server = await serve();
   const browser = await chromium.launch();

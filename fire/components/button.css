@@ -64,10 +64,10 @@
 .fd-btn:focus-visible { box-shadow: var(--_b-shadow), var(--fd-ring); border-radius: var(--_b-radius); }
 .fd-btn[aria-pressed="true"], .fd-btn[aria-expanded="true"] { background: var(--_b-bg-active); }
 .fd-btn > .fd-icon { color: color-mix(in srgb, currentColor 72%, transparent); transition: color var(--fd-dur-2) var(--fd-ease-out), translate var(--fd-dur-3) var(--fd-ease-out); }
-.fd-btn:hover > .fd-icon { color: currentColor; }
+.fd-btn:hover:where(:not(:disabled, [aria-disabled="true"])) > .fd-icon { color: currentColor; }
 /* A trailing arrow nudges on hover. Mark it with data-nudge. */
-.fd-btn:hover > .fd-icon[data-nudge] { translate: var(--fd-btn-nudge) 0; }
-.fd-btn:hover > .fd-icon[data-nudge="up-right"] { translate: var(--fd-btn-nudge-diag) calc(var(--fd-btn-nudge-diag) * -1); }
+.fd-btn:hover:where(:not(:disabled, [aria-disabled="true"])) > .fd-icon[data-nudge] { translate: var(--fd-btn-nudge) 0; }
+.fd-btn:hover:where(:not(:disabled, [aria-disabled="true"])) > .fd-icon[data-nudge="up-right"] { translate: var(--fd-btn-nudge-diag) calc(var(--fd-btn-nudge-diag) * -1); }
 
 /* ---------- Sizes ---------- */
 .fd-btn[data-size="xs"] { --_b-h: var(--fd-control-xs); --_b-px: var(--fd-space-2); --_b-radius: var(--fd-radius-sm); font-size: var(--fd-text-xs); gap: var(--fd-space-1); }
@@ -128,9 +128,16 @@
   --_b-fg: var(--fd-text-4); --_b-shadow: 0 0 0 0 transparent;
   cursor: not-allowed; scale: 1;
 }
+.fd-btn:is(:disabled, [aria-disabled="true"]):is(:not([data-variant]), [data-variant="outline"], [data-variant="accent-soft"], [data-variant="danger-soft"]) {
+  --_b-fg: var(--fd-text-3);
+  --_b-shadow: inset 0 0 0 var(--fd-hairline) color-mix(in srgb, var(--fd-line-strong) 94%, var(--fd-text));
+}
 .fd-btn:disabled::before, .fd-btn[aria-disabled="true"]::before { display: none; }
 /* A disabled primary keeps a hint of its identity so the page still shows where the action is. */
-.fd-btn[data-variant="primary"]:disabled { --_b-bg: var(--fd-accent-24); --_b-bg-hover: var(--fd-accent-24); --_b-fg: var(--fd-accent-contrast); opacity: 0.9; }
+.fd-btn[data-variant="primary"]:disabled {
+  --_b-bg: var(--fd-accent-24); --_b-bg-hover: var(--_b-bg); --_b-bg-active: var(--_b-bg);
+  --_b-fg: light-dark(var(--fd-accent-contrast), var(--fd-text)); opacity: 0.9;
+}
 
 .fd-btn[aria-busy="true"] { pointer-events: none; }
 .fd-btn[aria-busy="true"] > * { opacity: 0; }

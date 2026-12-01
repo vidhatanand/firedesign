@@ -23,7 +23,7 @@ test('placeholders are filled and unknown ones stay', () => {
   assert.equal(label(null, 'x.y', 'A {a} {b}', { a: 1 }), 'A 1 {b}');
 });
 
-// Every key a label() call in fire/js uses is listed, with the same English default, in the table in core.js's label()
+// Every key a label() call in Fire uses is listed, with the same English default, in the table in core.js's label()
 // comment and in docs/writing.html#translating, and the two lists are identical.
 {
   const fs = await import('node:fs');
@@ -37,8 +37,9 @@ test('placeholders are filled and unknown ones stay', () => {
     'theme.${key}': ['theme.light', 'theme.dark', 'theme.system'],
   };
   const used = new Set();
-  for (const f of fs.readdirSync(path.join(ROOT, 'fire/js')).filter((n) => n.endsWith('.js'))) {
-    for (const m of read(`fire/js/${f}`).matchAll(/(?<![\w.$])(?:fdLabel|label)\(\s*[^,()]*(?:\([^()]*\))?[^,()]*,\s*(['"`])([a-z][\w-]*\.[^'"`]+)\1/g)) {
+  const sources = fs.readdirSync(path.join(ROOT, 'fire/js')).filter((n) => n.endsWith('.js')).map((n) => `fire/js/${n}`);
+  for (const f of ['fire/fire.js', ...sources]) {
+    for (const m of read(f).matchAll(/(?<![\w.$])(?:fdLabel|label)\(\s*[^,()]*(?:\([^()]*\))?[^,()]*,\s*(['"`])([a-z][\w-]*\.[^'"`]+)\1/g)) {
       if (m[2].includes('${')) { assert.ok(DYNAMIC[m[2]], `${f}: label key ${m[2]} is built at run time: add what it expands to in scripts/test/label.test.mjs`); DYNAMIC[m[2]].forEach((k) => used.add(k)); }
       else used.add(m[2]);
     }
@@ -52,7 +53,7 @@ test('placeholders are filled and unknown ones stay', () => {
   const inDocs = new Map([...table.matchAll(/<tr><td><span class="fd-mono">([^<]+)<\/span><\/td><td>([^<]*)<\/td>/g)].map((m) => [m[1], unescape(m[2])]));
   const diff = (a, b) => [...a].filter((k) => !b.has(k)).sort();
 
-  test('every label key fire/js uses is in the table in core.js label()', () => {
+  test('every label key Fire uses is in the table in core.js label()', () => {
     assert.ok(used.size > 60, `found ${used.size} keys`);
     assert.deepEqual(diff(used, inCore), [], 'used in fire/js, missing from the comment in core.js');
     assert.deepEqual(diff(inCore.keys(), used), [], 'listed in core.js, no label() call uses it');

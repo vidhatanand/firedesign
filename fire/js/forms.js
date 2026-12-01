@@ -67,6 +67,7 @@
  *                        data-fd-field-action="reveal"></div></div>. Reveal switches the input to text and back (aria-pressed);
  *                        it is masked again on submit and reset. No data-value, no copy, no rotate. Posts as a plain field.
  * Dropzone               <label class="fd-dropzone" data-fd-dropzone data-list="#files" data-max-mb="50"><input type="file" multiple accept=".pdf,.docx">…</label>
+ *                        data-folder adds a folder chooser where supported; accepted file paths travel with both events.
  *                        <ul class="fd-filelist" id="files"></ul>
  * File row               <li class="fd-file" data-state="uploading|paused|done|error"> .fd-file-icon · .fd-file-main (.fd-file-name,
  *                          .fd-file-meta > .fd-file-size + .fd-file-status, .fd-file-bar) · the remove button, or (0.13)
@@ -158,7 +159,7 @@
  *   fd:open / fd:close                          combobox popover
  *   fd:copy     { value }                       secret / copy field
  *   fd:rotate   {}                              secret rotate button (replace the value with setSecret)
- *   fd:files    { files }  (cancelable)         dropzone accepted files (a logo row: { files, rows: [] }); cancel to run your own upload and drive setFileProgress
+ *   fd:files    { files, rows, paths }          dropzone accepted files (cancelable); cancel to run your own upload and drive setFileProgress
  *   fd:change   { value, valid }                date field: the ISO date ("" when empty); colour: "#rrggbb" or the text typed
  *   fd:change   { value, matched }              confirm on the page, on the form
  *   fd:copy     { value }                       recovery codes, Copy all (the codes joined by new lines)
@@ -170,6 +171,7 @@ import { $, $$, on, once, emit, ensureId, position, autoUpdate, copyText, clamp,
 import { icon, setIcon } from './icons.js';
 import { contrast } from './palettes.js';
 import { TEXT_MIN, FAINT_MIN } from './palette-rules.js';
+import { filePath, folderZone, readFolderDrop, setupFolderPicker } from './dropzone-folders.js';
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const each = (root, selector, fn) => {
@@ -1358,7 +1360,8 @@ const fileIconName = (file) => {
 
 function listFor(zone) {
   if (zone.dataset.list) return $(zone.dataset.list);
-  const next = zone.nextElementSibling;
+  let next = zone.nextElementSibling;
+  if (next?.hasAttribute('data-fd-folder-picker')) next = next.nextElementSibling;
   return next?.matches('.fd-filelist') ? next : $('.fd-filelist', zone.parentElement);
 }
 
@@ -1396,16 +1399,19 @@ export function setFileProgress(row, pct, { state, message } = {}) {
   if (previous === 'paused' && next === 'uploading' && row.fdDemo) simulateUpload(row, at);
 }
 
-function fileRow(file, problem) {
-  const name = esc(file.name);
+function fileRow(item, problem) {
+  const { file, path } = item;
+  const name = esc(file?.name ?? item.name);
+  const label = esc(path);
   return `<li class="fd-file" data-state="${problem ? 'error' : 'uploading'}">
-    <span class="fd-file-icon">${icon(fileIconName(file))}</span>
+    <span class="fd-file-icon">${icon(file ? fileIconName(file) : 'file')}</span>
     <div class="fd-file-main">
       <div class="fd-file-name">${name}</div>
-      <div class="fd-file-meta"><span class="fd-file-size">${formatBytes(file.size)}</span><span class="fd-file-status"></span></div>
-      <div class="fd-file-bar" role="progressbar" aria-label="Uploading ${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      ${path === file?.name ? '' : `<div class="fd-file-path">${label}</div>`}
+      <div class="fd-file-meta">${file ? `<span class="fd-file-size">${formatBytes(file.size)}</span>` : ''}<span class="fd-file-status"></span></div>
+      <div class="fd-file-bar" role="progressbar" aria-label="Uploading ${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
     </div>
-    <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only aria-label="Remove ${name}" data-fd-file-remove>${icon('x')}</button>
+    <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only aria-label="Remove ${label}" data-fd-file-remove>${icon('x')}</button>
   </li>`;
 }
 
@@ -1469,8 +1475,9 @@ function setLogo(zone, files) {
   logoPreview(zone, file);
   zone.fdFile = file;
   setFileProgress(zone, 0);
-  const proceed = emit(zone, 'fd:files', { files: [file], rows: [] });
-  emit(zone, 'fd:change', { value: [file] });
+  const paths = [filePath(file)];
+  const proceed = emit(zone, 'fd:files', { files: [file], rows: [], paths });
+  emit(zone, 'fd:change', { value: [file], paths });
   if (proceed) simulateUpload(zone);
 }
 function clearLogo(zone) {
@@ -1480,30 +1487,43 @@ function clearLogo(zone) {
   zone.fdFile = null;
   logoError(zone, '');
   delete zone.dataset.state;
-  emit(zone, 'fd:change', { value: [] });
+  emit(zone, 'fd:change', { value: [], paths: [] });
 }
 
 /** Add files to a dropzone's list. Accepted files are announced with fd:files; cancel it to handle the upload yourself. */
 export function addFiles(zone, files) {
   if (zone.dataset.layout === 'logo') { setLogo(zone, files); return; }
+  addFileItems(zone, fileItems(files));
+}
+
+const fileItems = (files) => [...files].map((file) => ({ file, path: filePath(file) }));
+
+function addFileItems(zone, items, folder = false) {
   const list = listFor(zone);
-  const multiple = $('input[type="file"]', zone)?.multiple !== false;
-  const picked = [...files];
+  const multiple = folder || $('input[type="file"]', zone)?.multiple !== false;
   if (!multiple && list) $$('.fd-file', list).forEach((row) => row.remove());
-  const accepted = [];
-  picked.slice(0, multiple ? picked.length : 1).forEach((file) => {
-    const problem = acceptProblem(zone, file);
-    if (!list) { if (!problem) accepted.push(file); return; }
-    list.insertAdjacentHTML('beforeend', fileRow(file, problem));
-    const row = list.lastElementChild;
-    row.fdFile = file;
-    if (problem) setFileProgress(row, 0, { state: 'error', message: problem });
-    else { setFileProgress(row, 0); accepted.push(file); }
+  const files = [];
+  const paths = [];
+  const rows = [];
+  items.slice(0, multiple ? items.length : 1).forEach((item) => {
+    const { file, path } = item;
+    const problem = item.problem || acceptProblem(zone, file);
+    if (list) {
+      list.insertAdjacentHTML('beforeend', fileRow(item, problem));
+      const row = list.lastElementChild;
+      row.fdFile = file;
+      row.fdPath = path;
+      setFileProgress(row, 0, problem ? { state: 'error', message: problem } : undefined);
+      if (!problem) rows.push(row);
+    }
+    if (!problem) {
+      files.push(file);
+      paths.push(path);
+    }
   });
-  if (!accepted.length) return;
-  const rows = list ? $$('.fd-file[data-state="uploading"]', list).filter((row) => accepted.includes(row.fdFile)) : [];
-  const proceed = emit(zone, 'fd:files', { files: accepted, rows });
-  emit(zone, 'fd:change', { value: accepted });
+  if (!files.length) return;
+  const proceed = emit(zone, 'fd:files', { files, rows, paths });
+  emit(zone, 'fd:change', { value: files, paths });
   if (proceed) rows.forEach(simulateUpload);
 }
 
@@ -1911,9 +1931,10 @@ function setupDirty(form) {
    Init
    ========================================================================== */
 
-const UPGRADE = 'input[data-fd-checkall], input[data-indeterminate], [data-fd-otp], .fd-checkbox-box, .fd-choice-mark, .fd-search-input, .fd-slider, .fd-number, .fd-otp, [data-fd-tag-input], [data-fd-pairs], .fd-codefield, [data-fd-combobox], [data-fd-secret], [data-fd-copy-field], .fd-copy-field, .fd-secret, textarea[data-fd-autogrow], .fd-field-counter, form[data-fd-validate], form[data-fd-dirty], [data-fd-datefield], [data-fd-color], [data-fd-confirm-inline], [data-fd-codes]';
+const UPGRADE = 'input[data-fd-checkall], input[data-indeterminate], [data-fd-otp], .fd-checkbox-box, .fd-choice-mark, .fd-search-input, .fd-slider, .fd-number, .fd-otp, [data-fd-tag-input], [data-fd-pairs], .fd-codefield, [data-fd-combobox], [data-fd-secret], [data-fd-copy-field], .fd-copy-field, .fd-secret, textarea[data-fd-autogrow], .fd-field-counter, form[data-fd-validate], form[data-fd-dirty], [data-fd-datefield], [data-fd-color], [data-fd-confirm-inline], [data-fd-codes], ' + folderZone;
 
 function upgrade(root) {
+  each(root, folderZone, (zone) => setupFolderPicker(zone, (files) => addFileItems(zone, fileItems(files), true)));
   enhanceChecks(root);
   each(root, 'input[data-indeterminate]', (el) => { el.indeterminate = true; });
   enhanceSearch(root);
@@ -2279,12 +2300,16 @@ function bind() {
     const zone = overZone(e);
     if (zone && !zone.contains(e.relatedTarget) && zone.dataset.state === 'dragover') delete zone.dataset.state;
   });
-  document.addEventListener('drop', (e) => {
+  document.addEventListener('drop', async (e) => {
     const zone = overZone(e);
     if (!zone || !hasFiles(e)) return;
     e.preventDefault();
     if (zone.dataset.state === 'dragover') delete zone.dataset.state;
-    if (zone.getAttribute('aria-disabled') !== 'true') addFiles(zone, e.dataTransfer.files);
+    if (zone.getAttribute('aria-disabled') === 'true') return;
+    const folders = zone.matches(folderZone) && readFolderDrop(e.dataTransfer);
+    if (!folders) { addFiles(zone, e.dataTransfer.files); return; }
+    const items = await folders;
+    if (zone.isConnected && zone.getAttribute('aria-disabled') !== 'true') addFileItems(zone, items, true);
   });
   on(document, 'change', '[data-fd-dropzone] input[type="file"]', (e, input) => {
     addFiles(input.closest('[data-fd-dropzone]'), input.files);
@@ -2304,7 +2329,8 @@ function bind() {
     const row = button.closest('.fd-file');
     const list = row.parentElement;
     row.remove();
-    emit(list, 'fd:change', { value: [...list.children].map((el) => el.fdFile).filter(Boolean) });
+    const rows = [...list.children].filter((el) => el.fdFile);
+    emit(list, 'fd:change', { value: rows.map((el) => el.fdFile), paths: rows.map((el) => el.fdPath ?? filePath(el.fdFile)) });
   });
 
 

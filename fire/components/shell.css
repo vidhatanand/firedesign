@@ -693,11 +693,12 @@ body[data-shell=""] { visibility: hidden; animation: fd-shell-reveal 0s var(--fd
 .fd-page-hero {
   --_s-py: var(--fd-space-10);
   position: relative; isolation: isolate;
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  display: flex; flex-direction: column; align-items: flex-start;
   gap: var(--fd-space-1);
-  min-height: var(--fd-hero-min-h);
-  padding: var(--_s-py) var(--_s-px, var(--fd-gutter));
+  min-block-size: var(--fd-hero-min-h);
+  padding-block: var(--_s-py); padding-inline: var(--_s-px, var(--fd-gutter));
 }
+.fd-page-hero:has(> .fd-page-hero-art) { justify-content: center; }
 .fd-page-hero > :not(.fd-page-hero-art) { position: relative; z-index: 1; max-width: min(100%, var(--fd-hero-measure)); }
 :is(.fd-page-hero, .fd-page-hero-text) > .fd-eyebrow { margin-bottom: var(--fd-space-2); }
 .fd-page-hero-desc { font-size: var(--fd-text-lg); line-height: var(--fd-lh-lg); letter-spacing: var(--fd-ls-lg); color: var(--fd-text-2); text-wrap: pretty; }
@@ -714,6 +715,10 @@ body[data-shell=""] { visibility: hidden; animation: fd-shell-reveal 0s var(--fd
   flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-content: center;
   align-items: flex-end; align-items: last baseline;
   gap: var(--fd-space-5) var(--fd-space-6);
+}
+.fd-page-hero:not(:has(> .fd-page-hero-art)) {
+  --_s-py: var(--fd-space-6);
+  min-block-size: auto; align-content: start;
 }
 .fd-page-hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--fd-space-1); flex: 0 1 var(--fd-hero-measure); min-width: 0; }
 .fd-page-hero-text ~ .fd-page-hero-actions { flex: none; margin-top: 0; }
@@ -736,7 +741,7 @@ body[data-shell=""] { visibility: hidden; animation: fd-shell-reveal 0s var(--fd
   mask-image: linear-gradient(to left, transparent, #000 40%);
 }
 @container (max-width: 639.98px) {
-  .fd-page-hero { --_s-py: var(--fd-space-6); min-height: var(--fd-hero-min-h-sm); }
+  .fd-page-hero { --_s-py: var(--fd-space-6); min-block-size: var(--fd-hero-min-h-sm); }
   .fd-page-hero-desc { font-size: var(--fd-text-md); line-height: var(--fd-lh-md); }
   .fd-page-hero-art { width: 62%; opacity: 0.45; -webkit-mask-image: linear-gradient(to left, #000 0%, #000 30%, transparent 92%); mask-image: linear-gradient(to left, #000 0%, #000 30%, transparent 92%); } /* keep the texture clear of the words on a phone */
 }

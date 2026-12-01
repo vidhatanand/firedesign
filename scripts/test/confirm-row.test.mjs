@@ -222,6 +222,54 @@ test('the API keys template revokes from the key\'s own card, then the card goes
   await p.close();
 });
 
+test('sessions: filter by sign-in owner, then sign out in the row and focus the next menu', async () => {
+  const { p, errors } = await open('templates/sessions.html', 375);
+  const next = '[aria-label="Actions for Office desktop"]';
+  const question = '#sessions .fd-confirm-row[aria-labelledby="sign-out-phone"]';
+  const phone = p.locator('#sessions tr[data-owner]').filter({ hasText: 'Personal phone' });
+  try {
+    const current = p.locator('#sessions tr[data-owner]').filter({ hasText: 'This device' });
+    assert.equal(await current.locator('[data-fd-menu]').count(), 0);
+    await p.getByRole('radio', { name: 'Mine' }).click();
+    await gone(p, next);
+    await p.getByRole('radio', { name: 'All' }).click();
+    await shown(p, next);
+    await phone.getByRole('button', { name: 'Actions for Personal phone' }).click();
+    await p.getByRole('menuitem', { name: 'Sign out' }).click();
+    await focused(p, `${question} [data-fd-confirm-row-cancel]`);
+    await p.getByRole('button', { name: 'Sign out device' }).click();
+    await shown(p, `${question}[aria-busy="true"]`);
+    await focused(p, next);
+    await gone(p, question);
+    await phone.getByText('Signed out', { exact: true }).waitFor();
+    assert.equal(await phone.getByRole('button').count(), 0);
+    await p.locator('.fd-toast').getByText('Device signed out').waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await p.close(); }
+});
+
+test('sessions: every card state renders without script errors', async () => {
+  for (const [state, selector] of [
+    ['default', '#sessions .fd-status[data-tone="success"]'],
+    ['empty', '#session-states [data-when="empty"]'],
+    ['filtered', '#session-states .fd-empty[data-when="filtered"]'],
+    ['loading', '#session-states .fd-skeleton-list[data-when="loading"]'],
+    ['error', '#session-states [role="alert"]'],
+  ]) {
+    const { p, errors } = await open(`templates/sessions.html?state=${state}`);
+    try {
+      await p.locator(selector).waitFor();
+      if (state === 'filtered') {
+        assert.equal(await p.getByRole('radio', { name: 'Mine' }).getAttribute('aria-checked'), 'true');
+        await p.getByRole('radio', { name: 'All' }).click();
+        await p.getByRole('button', { name: 'Actions for Office desktop' }).waitFor();
+        assert.equal(await p.getByRole('button', { name: 'Actions for Personal phone' }).isVisible(), false);
+      }
+      assert.deepEqual(errors, [], state);
+    } finally { await p.close(); }
+  }
+});
+
 test('a trigger with no id opens only the question in its own row, and nothing when its row has none', async () => {
   const { p, errors } = await open('docs/data.html');
   await p.evaluate(() => {

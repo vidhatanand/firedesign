@@ -1,0 +1,26 @@
+{
+  "id": "sessions",
+  "job": "Review devices signed in to an account and sign out one session at a time.",
+  "purpose": "A stacked table shows the device and app, who signed it in, its location, last activity and expiry. All and Mine filter by who signed in. The current device has a status. Other devices ask for confirmation in their own row, which stays as a record after sign-out.",
+  "useWhen": [
+    "Account settings show devices and sessions that can be signed out individually."
+  ],
+  "avoidWhen": [
+    { "when": "The list manages keys that sign API requests.", "instead": "api-keys" },
+    { "when": "The record is an audit trail of settings changes.", "instead": "audit" }
+  ],
+  "aka": ["active logins", "signed-in devices", "session history", "sign out a device"],
+  "surfaces": ["app"],
+  "data": ["list"],
+  "states": [
+    { "name": "ready", "how": "The default shows current and other sessions." },
+    { "name": "empty", "how": "?state=empty shows that there are no sessions." },
+    { "name": "filtered", "how": "?state=filtered selects Mine when only other people have signed in." },
+    { "name": "loading", "how": "?state=loading shows a skeleton list." },
+    { "name": "error", "how": "?state=error shows Try again." },
+    { "name": "sign out", "how": "Choose Sign out from a row’s menu to open its confirmation." }
+  ],
+  "example": "templates/sessions.html",
+  "provenance": ["templates/sessions.html", "templates/sessions.js"],
+  "since": "0.15.0"
+}

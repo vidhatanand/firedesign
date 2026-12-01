@@ -113,6 +113,15 @@ document.body.addEventListener('fd:change', (e) => {
     const kind: string = e.detail.kind;
     void kind;
   }
+  if ('paths' in e.detail) {
+    const paths: string[] | undefined = e.detail.paths;
+    void paths;
+  }
+});
+document.addEventListener('fd:files', (e) => {
+  const { files, paths } = e.detail;
+  const first: [File, string] = [files[0], paths[0]];
+  void first;
 });
 chartEl?.addEventListener('fd:hover', (e) => { const i: number = e.detail.index; void i; });
 document.addEventListener('fd:open', (e) => { const trigger = e.detail?.trigger; void trigger; });

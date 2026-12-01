@@ -268,6 +268,7 @@ export const FREE_ATTRIBUTES = {
   hold: ['data-seconds'],              // the length of a hold started by data-fd-hold-for or hold(el)
   draft: ['data-fd-draft-for'],        // the id of the field a draft fills
   'site-pricing': ['data-period'],     // a billing period's name, the segmented item's data-value (monthly, yearly)
+  meter: ['data-value-text'],         // data.js: wording for the figure and aria-valuetext
 };
 /* An icon name is free text (the lint's unknown-icon rule checks it against catalog.icons). The drawn icon,
  * svg.fd-icon[data-icon] (EXPORT I2), takes it on the icon's root; rules such as `.fd-badge > i[data-icon]` give it to
@@ -280,6 +281,7 @@ for (const id of ['icon', 'badge', 'banner', 'feature-list', 'status', 'tag', 't
 /** Values the docs or module headers state for a state no selector styles, or the unwritten default of a styled attribute.
  *  Key: a component id (the value is the component's own) or a class (the value is that part's). -> attribute -> values. */
 export const DEFAULT_VALUES = {
+  'file-upload': { 'data-folder': [''] },          // folder picker opt-in in dropzone-folders.js
   dialog: { 'data-size': ['md'] },                 // overlays.css: 480px, "default"
   sheet: { 'data-size': ['md'], 'data-side': ['right'] },   // docs/overlays.html: <dialog class="fd-sheet" data-side="right" data-size="md">; the CSS styles left and bottom
   'fd-stat-delta': { 'data-dir': ['up'] },         // data.css: .fd-stat-delta[data-dir] draws the up arrow, [data-dir="down"] flips it

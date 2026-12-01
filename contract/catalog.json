@@ -1,5 +1,5 @@
 {
-  "fire": "0.14.1",
+  "fire": "0.15.0",
   "components": [
     {
       "id": "accordion",
@@ -10332,12 +10332,16 @@
         "fd-file-main",
         "fd-file-meta",
         "fd-file-name",
+        "fd-file-path",
         "fd-file-size",
         "fd-file-status",
         "fd-filelist"
       ],
       "attributes": {
         "data-fd-file-clear": [
+          ""
+        ],
+        "data-folder": [
           ""
         ],
         "data-layout": [
@@ -10367,6 +10371,7 @@
         "purpose": "A dashed, sunken area that is also a button: click or press Enter to browse, or drop files. Files appear as rows with progress, size, a status line and their own buttons. fd:files is cancelable so your app can run the upload and report with setFileProgress(); data-max-mb and accept reject files that do not fit. With data-layout=\"logo\" it is one row for a single image: preview, Upload, Remove, a progress bar and a field error. Fire uploads nothing.",
         "useWhen": [
           "People attach one or several files, such as a sitemap, a CSV or a document.",
+          "People add a folder whose files need to keep their relative paths.",
           "Upload progress and per-file errors should show as rows.",
           "Large uploads that people pause, resume, retry or cancel one file at a time, with the speed and time left in words.",
           "A team uploads its logo or another single image in a settings row, with a preview and a way to remove it."
@@ -10436,6 +10441,11 @@
         ],
         "variants": [
           {
+            "attribute": "data-folder",
+            "value": "",
+            "useWhen": "Choose or drop a folder where supported, with per-file limits, relative paths in the rows and paths in the events."
+          },
+          {
             "attribute": "data-layout",
             "value": "inline",
             "useWhen": "A compact one-line dropzone in a form row."
@@ -10492,6 +10502,10 @@
           {
             "class": "fd-file-name",
             "role": "The file name."
+          },
+          {
+            "class": "fd-file-path",
+            "role": "The relative path under a folder file’s name."
           },
           {
             "class": "fd-file-meta",
@@ -15203,6 +15217,9 @@
           "success",
           "warning"
         ],
+        "data-value-text": [
+          "*"
+        ],
         "data-variant": [
           "inline",
           "segmented"
@@ -15216,9 +15233,10 @@
       "card": {
         "id": "meter",
         "job": "Show how much of a limit is used.",
-        "purpose": "A thin bar that shows use against a limit. Set data-value and data-max; the fill, the colour and the ARIA meter role follow. It turns warning from 80% and danger from 95%. Segmented meters split use by category and take colours from the chart palette. The figures are the real information; the bar is the glance.",
+        "purpose": "A thin bar showing use against a limit. It warns from 80% and turns danger from 95%. At zero use a zero cap reads none allowed. Over the cap the bar is full, the figure gives the use and excess, and aria-valuenow stops at the cap. Set data-value-text to supply the figure and accessible wording. Segments take their colours from the chart palette.",
         "useWhen": [
           "A quota, a credit balance or a rate limit has a cap.",
+          "Several caps belong to one budget, so group their meters under one heading.",
           "A table cell shows use next to the number: use the inline variant.",
           "Use splits across categories: use the segmented variant with a legend."
         ],
@@ -16332,7 +16350,7 @@
       "card": {
         "id": "page-hero",
         "job": "Open a top-level screen with a tall title band and one line about it.",
-        "purpose": "A tall title band for the screens people reach from the sidebar: an eyebrow, the screen name, one line of what it is for, and an art slot that fades toward the text and holds an ASCII texture. Page-wide actions go in fd-page-hero-actions at the end of the title row (at most one primary) and drop under the line when there is no room.",
+        "purpose": "A title band for screens people reach from the sidebar, with an eyebrow, a title, one line of context and optional art that fades toward the text. Without fd-page-hero-art, the band fits its content with smaller vertical padding. Page-wide actions go in fd-page-hero-actions at the end of the title row (at most one primary) and drop under the line when there is no room.",
         "useWhen": [
           "A top-level screen, such as Monitoring or Settings, opens a section of the product.",
           "The page has an action for the whole page: connect, get the code, export everything."
@@ -18445,6 +18463,10 @@
           "A reviewer moves through items and should not lose their place."
         ],
         "avoidWhen": [
+          {
+            "when": "There is nothing in the queue.",
+            "instead": "Put fd-empty in the surrounding fd-states, as templates/decisions.html does."
+          },
           {
             "when": "The items are records to compare, sort or act on in bulk.",
             "instead": "table"
@@ -23806,7 +23828,8 @@
         "data-layout": [
           "columns",
           "rows",
-          "single"
+          "single",
+          "table"
         ],
         "data-period": [
           "*"
@@ -23827,10 +23850,11 @@
       "docs": "docs/site-sections.html#pricing",
       "card": {
         "id": "site-pricing",
-        "job": "Show what each plan costs and includes, with a monthly or yearly switch.",
-        "purpose": "Plans as ruled columns, ruled rows or one plan beside its inclusions. The price is the largest thing in a plan; a featured plan has a stronger rule and a label, not a colour of its own. The billing period is an fd-segmented: site.js sets data-period and shows the prices and units marked with it, and fires fd:change. Inclusions are an fd-feature-list.",
+        "job": "Show what plans cost and include, or list rates by category.",
+        "purpose": "Plans as ruled columns, ruled rows or one plan beside its inclusions. A featured plan has a stronger rule and a label. The optional billing switch shows prices and units for its data-period. The table layout has a section head, a grouped fd-table of items, units and prices that stacks on phones, and an optional billing note.",
         "useWhen": [
-          "The pricing page or the pricing section of a landing page."
+          "The pricing page or the pricing section of a landing page.",
+          "A public rate card lists many items in categories with a unit and price for each."
         ],
         "avoidWhen": [
           {
@@ -23871,12 +23895,17 @@
           {
             "attribute": "data-layout",
             "value": "rows",
-            "useWhen": "Many plans, or usage pricing."
+            "useWhen": "A short list of plans or rates with a summary for each."
           },
           {
             "attribute": "data-layout",
             "value": "single",
             "useWhen": "One plan and what it includes."
+          },
+          {
+            "attribute": "data-layout",
+            "value": "table",
+            "useWhen": "A long rate card with category headings, muted units and end-aligned prices."
           },
           {
             "attribute": "data-featured",
@@ -23943,7 +23972,8 @@
           "plan",
           "segmented",
           "feature-list",
-          "site-compare"
+          "site-compare",
+          "table"
         ],
         "keyboard": [
           {
@@ -26561,6 +26591,10 @@
         ],
         "avoidWhen": [
           {
+            "when": "There are more than four horizontal steps, or their descriptions matter.",
+            "instead": "Use fd-steps with data-variant=\"tracker\"."
+          },
+          {
             "when": "Views can be visited in any order.",
             "instead": "tabs"
           },
@@ -27557,7 +27591,7 @@
       "card": {
         "id": "table",
         "job": "Compare, sort and act on records laid out in rows and columns.",
-        "purpose": "A native table with a scrolling wrapper, sortable headers, optional row selection with a bulk bar, expandable and clickable rows, grouped rows under heading rows that can open and close, sticky headers, and skeleton, empty and error states. Numbers are right-aligned with tabular figures. Below 560px of container width a table with data-stack turns each row into a card.",
+        "purpose": "A native table with a scrolling wrapper, sorting, selection, expandable and clickable rows, collapsible groups, sticky headers, and skeleton, empty and error states. Numbers use right-aligned tabular figures. Below 560px of container width a table with data-stack turns each row into a card. Rows rendered later are labelled too, and a framework can set data-label itself.",
         "useWhen": [
           "People compare the same fields across many records: logs, keys, invoices, runs.",
           "Rows need sorting, selection, bulk actions or an actions cell.",
@@ -32261,6 +32295,7 @@
     "fd-file-main": "file-upload",
     "fd-file-meta": "file-upload",
     "fd-file-name": "file-upload",
+    "fd-file-path": "file-upload",
     "fd-file-size": "file-upload",
     "fd-file-status": "file-upload",
     "fd-filelist": "file-upload",
@@ -34017,7 +34052,7 @@
       "shapes": {
         "forms": [
           "{ files, rows: [] }",
-          "{ files }"
+          "{ files, rows, paths }"
         ]
       }
     },
@@ -34908,6 +34943,11 @@
       "path": "templates/record.html",
       "title": "Team record",
       "job": "One team on one page: status, lifecycle, usage, requests and plan, each loading on its own."
+    },
+    {
+      "path": "templates/sessions.html",
+      "title": "Devices and sessions",
+      "job": "Review signed-in devices and sign out a session from its own row."
     },
     {
       "path": "templates/settings.html",

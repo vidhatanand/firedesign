@@ -92,6 +92,68 @@ async function open(page, url, { script = true } = {}) {
   if (script) await page.waitForFunction(() => document.querySelector('[data-fd-datefield][data-ready], [data-fd-color][data-ready], [data-fd-codes][data-ready]'));
 }
 
+test('folder dropzone: picker support, relative paths, recursive drops and per-file limits', { skip }, async () => {
+  const page = await browser.newPage();
+  const unsupported = await browser.newPage();
+  try {
+    await unsupported.addInitScript(() => { delete HTMLInputElement.prototype.webkitdirectory; });
+    await open(unsupported, '/docs/forms.html');
+    assert.equal(await unsupported.locator('#folder-dropzone input[webkitdirectory]').count(), 0);
+    assert.equal(await unsupported.getByRole('button', { name: 'Choose folder' }).count(), 0);
+    assert.equal(await unsupported.locator('#folder-dropzone input[type="file"]').count(), 1);
+
+    await open(page, '/docs/forms.html');
+    const specimen = page.locator('#folder-dropzone');
+    const picker = specimen.locator('input[webkitdirectory][multiple]');
+    await specimen.getByRole('button', { name: 'Choose folder' }).waitFor();
+    assert.equal(await picker.isHidden(), true);
+    await picker.evaluate((input) => {
+      const zone = document.querySelector('#folder-dropzone [data-fd-dropzone]');
+      window.folderEvents = [];
+      for (const name of ['fd:files', 'fd:change']) zone.addEventListener(name, (event) => {
+        event.preventDefault();
+        const { files, value, paths } = event.detail;
+        window.folderEvents.push([name, (files ?? value).map((file) => file.name), paths]);
+      });
+      const file = new File(['url'], 'index.csv', { type: 'text/csv' });
+      Object.defineProperty(file, 'webkitRelativePath', { value: 'export/pages/index.csv' });
+      const selection = new DataTransfer();
+      selection.items.add(file);
+      input.files = selection.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.equal(await specimen.locator('.fd-file-path').textContent(), 'export/pages/index.csv');
+
+    await specimen.locator('.fd-dropzone').evaluate((zone) => {
+      const leaf = (name, body) => ({
+        isFile: true, name, fullPath: `/export/pages/${name}`,
+        file: (resolve) => queueMicrotask(() => resolve(new File([body], name))),
+      });
+      const directory = (fullPath, ...batches) => ({
+        isDirectory: true, fullPath, createReader: () => ({
+          readEntries: (resolve) => queueMicrotask(() => resolve(batches.shift() ?? [])),
+        }),
+      });
+      const pages = directory('/export/pages', [leaf('items.json', '{}')], [leaf('notes.txt', 'skip'), leaf('large.csv', new Uint8Array(11 * 1024 * 1024))]);
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([], 'export'));
+      const getEntry = DataTransferItem.prototype.webkitGetAsEntry;
+      DataTransferItem.prototype.webkitGetAsEntry = () => directory('/export', [pages]);
+      try { zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer })); }
+      finally { DataTransferItem.prototype.webkitGetAsEntry = getEntry; }
+    });
+    await specimen.getByText('Larger than 10 MB').waitFor();
+    assert.deepEqual(await specimen.locator('.fd-file-path').allTextContents(), [
+      'export/pages/index.csv', 'export/pages/items.json', 'export/pages/notes.txt', 'export/pages/large.csv',
+    ]);
+    assert.equal(await specimen.locator('[data-state="error"] .fd-file-status').first().textContent(), 'File type not supported');
+    assert.deepEqual(await page.evaluate(() => window.folderEvents), [
+      ['fd:files', ['index.csv'], ['export/pages/index.csv']], ['fd:change', ['index.csv'], ['export/pages/index.csv']],
+      ['fd:files', ['items.json'], ['export/pages/items.json']], ['fd:change', ['items.json'], ['export/pages/items.json']],
+    ]);
+  } finally { await unsupported.close(); await page.close(); }
+});
+
 test('date field: typing, ISO write-back, min and max, calendar keys, posted value', { skip }, async () => {
   const page = await browser.newPage();
   await open(page, '/docs/forms.html');

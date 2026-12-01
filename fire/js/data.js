@@ -99,19 +99,19 @@
  *      selectOption(listbox, value), showDetail(listDetail, value, { focus }), showList(listDetail, { focus }),
  *      openConfirmRow(ref, { trigger }), closeConfirmRow(ref, { focus: true | false | 'next' }), failConfirmRow(ref, message).
  */
-import { $$, on, once, emit, copyText, label, ensureId, focusQuiet, focusables } from './core.js';
+import { $$, on, once, emit, copyText, label, ensureId, focusQuiet, focusables, clamp } from './core.js';
 import { icon } from './icons.js';
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-const BODY_ROWS = ':scope > tbody > tr:not(.fd-table-detail):not(.fd-table-state):not(.fd-table-group-head):not([data-skeleton])';
+const BODY_ROW = 'tr:not(.fd-table-detail):not(.fd-table-state):not(.fd-table-group-head):not([data-skeleton])';
 
 /* ------------------------------------------------------------------ helpers */
 
 const tablesIn = (root) => [...(root.matches?.('.fd-table') ? [root] : []), ...$$('.fd-table', root)];
 const matchesIn = (root, sel) => [...(root.matches?.(sel) ? [root] : []), ...$$(sel, root)];
 const wrapOf = (table) => table.closest('.fd-table-wrap');
-const bodyRows = (table) => [...table.querySelectorAll(BODY_ROWS)].filter((tr) => tr.closest('table') === table);
+const bodyRows = (table) => $$(`:scope > tbody > ${BODY_ROW}`, table);
 const visibleRows = (table) => bodyRows(table).filter((tr) => !tr.hidden);
 const rowCheck = (tr) => tr.querySelector('input[data-select-row]');
 const rowValue = (tr, index) => tr.dataset.value ?? (tr.id || String(index));
@@ -131,6 +131,7 @@ function setupTable(table) {
   }
   if (scroller) watchOverflow(scroller, table);
   syncLabels(table);
+  if (table.hasAttribute('data-stack') && 'MutationObserver' in window) watchStackRows(table);
   bodyRows(table).forEach((tr) => {
     if (tr.dataset.href && !tr.hasAttribute('tabindex')) tr.tabIndex = 0;
     const check = rowCheck(tr);
@@ -147,7 +148,7 @@ function setupTable(table) {
 
 const groupsOf = (table) => [...table.tBodies].filter((tbody) => tbody.classList.contains('fd-table-group'));
 const groupHead = (group) => group.querySelector(':scope > tr.fd-table-group-head');
-const groupRows = (group) => [...group.querySelectorAll(':scope > tr')].filter((tr) => tr.matches(BODY_ROWS.replace(':scope > tbody > tr', '*')));
+const groupRows = (group) => $$(`:scope > ${BODY_ROW}`, group);
 const columnCount = (table) => {
   const head = table.querySelector(':scope > thead > tr:last-child') ?? table.querySelector('tr');
   return head ? [...head.children].reduce((n, cell) => n + (cell.colSpan || 1), 0) : 1;
@@ -217,7 +218,7 @@ export function setGroupOpen(group, open) {
 }
 
 /** Fill data-label on cells from header text, for the stacked phone layout. */
-function syncLabels(table) {
+function syncLabels(table, rows = bodyRows(table)) {
   const head = table.querySelector(':scope > thead > tr:last-child');
   if (!head) return;
   const labels = [];
@@ -226,7 +227,7 @@ function syncLabels(table) {
     const text = (th.dataset.label ?? th.textContent).replace(/\s+/g, ' ').trim();
     for (let i = 0; i < span; i++) labels.push(i === 0 ? text : '');
   });
-  bodyRows(table).forEach((tr) => {
+  rows.forEach((tr) => {
     let column = 0;
     [...tr.children].forEach((td) => {
       const label = labels[column] || '';
@@ -237,6 +238,26 @@ function syncLabels(table) {
       if (label) td.setAttribute('data-label', label);
     });
   });
+}
+
+function watchStackRows(table) {
+  new MutationObserver((records) => {
+    const rows = new Set();
+    for (const { target, addedNodes } of records) {
+      if (target === table) {
+        for (const body of addedNodes) {
+          if (body.localName === 'tbody' && body.parentElement === table) {
+            for (const row of body.rows) if (row.matches(BODY_ROW)) rows.add(row);
+          }
+        }
+      } else if (target.localName === 'tbody' && target.parentElement === table) {
+        for (const row of addedNodes) {
+          if (row.parentElement === target && row.matches?.(BODY_ROW)) rows.add(row);
+        }
+      }
+    }
+    if (rows.size) syncLabels(table, rows);
+  }).observe(table, { childList: true, subtree: true });
 }
 
 /** Mark which sides of a scroller hold more content, and keep empty states centred in the visible width. */
@@ -491,40 +512,48 @@ function meterLevel(percent, el) {
 }
 
 function renderMeter(el) {
-  const max = Number(el.dataset.max ?? 100) || 100;
+  const cap = Number(el.dataset.max?.trim() || 100);
+  const max = Number.isFinite(cap) && cap >= 0 ? cap : 100;
+  const percentOf = (value) => max ? clamp((value / max) * 100, 0, 100) : value > 0 ? 100 : 0;
   const track = el.querySelector('.fd-meter-track');
   const segments = $$('.fd-meter-seg', el);
   let value;
   if (segments.length) {
     value = 0;
     segments.forEach((seg) => {
-      const v = Number(seg.dataset.value ?? 0);
+      const v = Number(seg.dataset.value ?? 0) || 0;
       value += v;
-      seg.style.setProperty('--_d-p', String(Math.min(100, (v / max) * 100)));
+      seg.style.setProperty('--_d-p', String(percentOf(v)));
     });
   } else {
-    value = Number(el.dataset.value ?? 0);
+    value = Number(el.dataset.value ?? 0) || 0;
   }
-  const percent = Math.max(0, Math.min(100, (value / max) * 100));
+  const percent = percentOf(value);
+  const over = value > max;
+  const count = `${fmt(value)} of ${fmt(max)}${el.dataset.unit ? ` ${el.dataset.unit}` : ''}`;
+  const text = el.dataset.valueText ?? (over ? `${count}, ${fmt(value - max)} over` : max === 0 ? `${count}, none allowed` : count);
   el.style.setProperty('--_d-p', String(Math.round(percent * 10) / 10));
   const auto = el.dataset.tone === undefined || el.dataset.tone === 'auto';
-  const level = auto ? meterLevel(percent, el) : null;
+  const level = auto ? (over ? 'danger' : max ? meterLevel(percent, el) : null) : null;
   if (level) el.dataset.level = level; else delete el.dataset.level;
   if (track) {
     if (!track.hasAttribute('role')) track.setAttribute('role', segments.length ? 'img' : 'meter');
     if (track.getAttribute('role') === 'meter') {
       track.setAttribute('aria-valuemin', '0');
       track.setAttribute('aria-valuemax', String(max));
-      track.setAttribute('aria-valuenow', String(value));
-      track.setAttribute('aria-valuetext', `${fmt(value)} of ${fmt(max)}${el.dataset.unit ? ` ${el.dataset.unit}` : ''}`);
+      track.setAttribute('aria-valuenow', String(clamp(value, 0, max)));
+      track.setAttribute('aria-valuetext', text);
       if (!track.hasAttribute('aria-label') && !track.hasAttribute('aria-labelledby')) {
         const label = el.querySelector('.fd-meter-label')?.textContent.trim();
         if (label) track.setAttribute('aria-label', label);
       }
     }
   }
-  const figure = el.querySelector('.fd-meter-figure[data-auto]');
-  if (figure) figure.textContent = el.dataset.variant === 'inline' && !el.dataset.unit ? `${Math.round(percent)}%` : `${fmt(value)} of ${fmt(max)}${el.dataset.unit ? ` ${el.dataset.unit}` : ''}`;
+  const figure = el.querySelector('.fd-meter-figure');
+  const inlinePercent = el.dataset.variant === 'inline' && !el.dataset.unit && max > 0 && !over;
+  if (figure && (figure.hasAttribute('data-auto') || el.hasAttribute('data-value-text'))) {
+    figure.textContent = inlinePercent && el.dataset.valueText === undefined ? `${Math.round(percent)}%` : text;
+  }
 }
 
 export function setMeter(el, value, max) {
@@ -538,7 +567,7 @@ function initMeters(root) {
     if (!once(el, 'fd-meter')) return;
     renderMeter(el);
     if ('MutationObserver' in window) {
-      new MutationObserver(() => renderMeter(el)).observe(el, { attributes: true, attributeFilter: ['data-value', 'data-max', 'data-tone', 'data-warn', 'data-danger'] });
+      new MutationObserver(() => renderMeter(el)).observe(el, { attributes: true, attributeFilter: ['data-value', 'data-max', 'data-value-text', 'data-unit', 'data-tone', 'data-warn', 'data-danger'] });
       $$('.fd-meter-seg', el).forEach((seg) => new MutationObserver(() => renderMeter(el)).observe(seg, { attributes: true, attributeFilter: ['data-value'] }));
     }
   });

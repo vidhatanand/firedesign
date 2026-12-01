@@ -1,6 +1,6 @@
 /* Fire — all behaviours. <script type="module" src="fire/fire.js"></script>
  * Each module is also importable on its own; all export init(root = document). */
-import { ready, copyText, emit } from './js/core.js';
+import { ready, copyText, emit, label } from './js/core.js';
 import { initIcons, upgradeIcons } from './js/icons.js';
 import * as shell from './js/shell.js';
 import * as nav from './js/nav.js';
@@ -21,9 +21,25 @@ import * as transitions from './js/transitions.js';
 
 const modules = { shell, nav, forms, overlays, data, filters, content, code, agent, chat, charts, texture, docsite, tweaks, site, transitions };
 
+const newTabNotes = new WeakMap();
+function initLinks(root) {
+  const selector = 'a.fd-link[target="_blank" i]';
+  const links = [...root.querySelectorAll(selector)];
+  if (root.matches?.(selector)) links.unshift(root);
+  for (const link of links) {
+    if (newTabNotes.get(link)?.parentElement === link) continue;
+    const note = link.ownerDocument.createElement('span');
+    note.className = 'fd-sr-only';
+    note.textContent = ` ${label(link, 'link.new-tab', '(opens in a new tab)')}`;
+    link.append(note);
+    newTabNotes.set(link, note);
+  }
+}
+
 /** Initialise every behaviour inside `root`. Call again after inserting markup. */
 export function init(root = document) {
   upgradeIcons(root);
+  initLinks(root);
   for (const [name, mod] of Object.entries(modules)) {
     try { mod.init?.(root); } catch (error) { console.error(`[fire] ${name}.init failed`, error); }
   }

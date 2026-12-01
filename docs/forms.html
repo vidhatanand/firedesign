@@ -1513,6 +1513,25 @@ team = growth</textarea>
       <li>Fire checks the file against <code class="fd-code">accept</code> and <code class="fd-code">data-max-mb</code> before reading it. The initial tile stays while Fire reads the file. The preview uses a <code class="fd-code">data:</code> URL, so <code class="fd-code">img-src 'self' data:</code> is enough. A refusal or read error appears in the field's error line.</li>
       <li>To upload the file, cancel <code class="fd-code">fd:files</code>, send the file, and report with <code class="fd-code">setFileProgress(row, pct, { state, message })</code>. Remove fires <code class="fd-code">fd:change</code> with an empty list.</li>
     </ul>
+
+    <h3 class="doc-sub">Choose or drop a folder</h3>
+    <div class="doc-specimen" data-code data-layout="stack" data-surface="surface" id="folder-dropzone">
+      <div class="fd-stack" data-frame="4xl">
+        <label class="fd-dropzone" data-fd-dropzone data-folder data-max-mb="10">
+          <input type="file" multiple accept=".html,.csv,.json">
+          <span class="fd-dropzone-icon"><i data-icon="cloud-upload"></i></span>
+          <span class="fd-dropzone-text">
+            <span class="fd-dropzone-title">Drop export files or choose files</span>
+            <span class="fd-dropzone-hint">HTML, CSV and JSON, up to 10 MB per file</span>
+          </span>
+        </label>
+        <ul class="fd-filelist" aria-label="Export files"></ul>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>Add <code class="fd-code">data-folder</code> to offer Choose folder in browsers that support folder picking. Dropped folders are read recursively where the browser supplies folder entries.</li>
+      <li>Each file keeps its relative path in its row, including files refused by type or size. The <code class="fd-code">paths</code> array in <code class="fd-code">fd:files</code> and <code class="fd-code">fd:change</code> follows the file array in order. Loose files use their names.</li>
+    </ul>
   </section>
 
   <!-- ===================================================================== OTP -->

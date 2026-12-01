@@ -248,6 +248,52 @@ test('sessions: filter by sign-in owner, then sign out in the row and focus the 
   } finally { await p.close(); }
 });
 
+test('sessions: the Sign out question stays in view at both scroll edges and after resizing', async () => {
+  const { p, errors } = await open('templates/sessions.html', 700);
+  const scroller = p.locator('.fd-table-scroll').filter({ has: p.locator('#sessions') });
+  const scrollToEdge = (end) => scroller.evaluate((el, end) => { el.scrollLeft = end ? el.scrollWidth : 0; }, end);
+  const inView = (end) => p.waitForFunction((end) => {
+    const table = document.querySelector('#sessions');
+    const scroller = table.parentElement;
+    const { clientWidth, scrollWidth, scrollLeft } = scroller;
+    const max = scrollWidth - clientWidth;
+    if (getComputedStyle(table).display !== 'table' || max <= 1) return false;
+    if (Math.abs(scrollLeft - (end ? max : 0)) > 1 || scroller.dataset.overflow !== (end ? 'start' : 'end')) return false;
+    if (scroller.style.getPropertyValue('--_d-vw') !== `${clientWidth}px`) return false;
+
+    const text = document.querySelector('#sign-out-phone');
+    const question = text.closest('.fd-confirm-row');
+    const buttons = question.querySelectorAll('[data-fd-confirm-row-cancel], [data-fd-confirm-row-submit]');
+    const left = scroller.getBoundingClientRect().left + scroller.clientLeft;
+    const right = left + clientWidth;
+    return buttons.length === 2 && [question, text, ...buttons].every((el) => {
+      const box = el.getBoundingClientRect();
+      return box.width > 0 && box.left >= left - 1 && box.right <= right + 1;
+    });
+  }, end);
+
+  try {
+    await p.getByRole('button', { name: 'Actions for Personal phone' }).click();
+    await p.getByRole('menuitem', { name: 'Sign out' }).click();
+    await focused(p, '[aria-labelledby="sign-out-phone"] [data-fd-confirm-row-cancel]');
+    await scrollToEdge(false);
+    await inView(false);
+    await scrollToEdge(true);
+    await inView(true);
+
+    await scrollToEdge(false);
+    await inView(false);
+    const width = await scroller.evaluate((el) => el.clientWidth);
+    await p.setViewportSize({ width: 680, height: 900 });
+    // The width and geometry must settle before the test scrolls again.
+    await inView(false);
+    assert.ok(await scroller.evaluate((el) => el.clientWidth) < width);
+    await scrollToEdge(true);
+    await inView(true);
+    assert.deepEqual(errors, []);
+  } finally { await p.close(); }
+});
+
 test('sessions: every card state renders without script errors', async () => {
   for (const [state, selector] of [
     ['default', '#sessions .fd-status[data-tone="success"]'],

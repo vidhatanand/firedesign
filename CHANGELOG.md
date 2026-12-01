@@ -2,6 +2,19 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.15.1 — 1 Dec 2026
+
+**Row confirmations stay in view when a table scrolls sideways.**
+
+### Fixed
+
+- **Row confirmations in wide tables.** The question and both buttons stay within the visible width as the table scrolls sideways.
+
+### For products refreshing from 0.15.0
+
+- Refresh Fire's stylesheet. Nothing to change in markup.
+- If your slim bundle keeps tables or the row confirmation, build it again.
+
 ## 0.15.0 — 1 Dec 2026
 
 **Fire adds budget meters, grouped rates, folder upload and a devices and sessions screen.**

@@ -456,6 +456,11 @@ th[aria-sort="descending"] .fd-th-sort {
 .fd-table tbody tr[data-expanded] > td { border-bottom-color: transparent; }
 /* A row confirmation (0.14) fills its detail cell, under the row's own edges. */
 .fd-table-detail > td:has(> .fd-confirm-row) { padding: 0 var(--fd-row-px) var(--fd-space-3); }
+/* Keep the question within the visible width as the table scrolls sideways. */
+.fd-table-scroll[data-overflow] > .fd-table > * > .fd-table-detail > td > .fd-confirm-row {
+  position: sticky; inset-inline-start: var(--fd-row-px);
+  max-inline-size: calc(var(--_d-vw, 100%) - 2 * var(--fd-row-px));
+}
 
 /* ---------- Groups: one tbody per group, headed by a row that names it ----------
    The heading row reads like the header (mono eyebrow on the page colour) so it never looks like a record: no hover,
@@ -673,6 +678,9 @@ th[aria-sort="descending"] .fd-th-sort {
   .fd-table[data-stack] > tbody > tr:has(> td[data-select]) + tr.fd-table-detail { padding-inline-start: calc(var(--fd-row-px) + var(--fd-data-stack-select)); }
   .fd-table[data-stack] > tbody > tr.fd-table-detail > td { display: block; padding: 0; }
   .fd-table[data-stack] > tbody > tr.fd-table-detail > td::before { display: none; }
+  .fd-table-scroll[data-overflow] > .fd-table[data-stack] > * > .fd-table-detail > td > .fd-confirm-row {
+    position: static; max-inline-size: none;
+  }
   .fd-table[data-stack] > tbody > tr[aria-selected="true"] + tr.fd-table-detail { background: var(--fd-accent-4); box-shadow: inset var(--fd-data-select-bar) 0 0 0 var(--fd-accent); }
   .fd-table[data-stack] > tbody > tr[aria-selected="true"] + tr.fd-table-detail:dir(rtl) { box-shadow: inset calc(var(--fd-data-select-bar) * -1) 0 0 0 var(--fd-accent); }
   .fd-table[data-stack] > tbody > tr[aria-selected="true"]:has(+ tr.fd-table-detail:not([hidden])):hover { background: var(--fd-accent-4); }

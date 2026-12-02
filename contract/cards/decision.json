@@ -1,7 +1,7 @@
 {
   "id": "decision",
   "job": "Show what a decision changes, who it touches, the evidence and who signs, so a person can decide in seconds.",
-  "purpose": "A card that asks the question as its title, then four numbered parts in reading order: the change, who it touches, the evidence, and who signs or what happens if nobody decides. The parts sit two by two and stack into one column when the brief is narrow. Once decided, an outcome strip at the foot says who decided, when, why, and until when Undo works.",
+  "purpose": "A card that asks the question as its title, then four numbered parts in reading order: the change, who it touches, the evidence, and who signs or what happens if nobody decides. The parts sit two by two and stack into one column when the brief is narrow. Once decided, an outcome strip at the foot says who decided, when, why, and until when Undo works. The server must refuse an approval when the object's version or the deadline no longer matches the request.",
   "useWhen": [
     "A person must approve or decline something that costs money, grants access or ships a change.",
     "An agent proposes an action and a person signs it.",
@@ -49,7 +49,11 @@
     },
     {
       "name": "expired",
-      "how": "fd-decision-outcome data-tone=\"warning\": nobody decided in time"
+      "how": "fd-decision-outcome data-tone=\"warning\": nobody decided in time. setDecisionState(decision, 'expired', …) produces it."
+    },
+    {
+      "name": "changed",
+      "how": "data-state=\"changed\" closes the commit and names the new version in fd-decision-outcome"
     }
   ],
   "variants": [],
@@ -127,7 +131,8 @@
   "example": "docs/decisions.html#brief",
   "provenance": [
     "docs/decisions.html",
-    "fire/components/content.css"
+    "fire/components/content.css",
+    "fire/js/content.js"
   ],
   "since": "0.7.0"
 }

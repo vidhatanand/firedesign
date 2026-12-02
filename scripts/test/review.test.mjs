@@ -1,7 +1,7 @@
 // node --test scripts/test/review.test.mjs: fire review (scripts/review.mjs).
 //   The bad fixture app (scripts/test/fixtures/review/bad, valid markup composed badly) yields exactly the expected
 //   rule on each page and the good one none; Fire's templates yield nothing but the known defects below
-//   (thirteen templates and their states by default; all with FIRE_REVIEW_ALL=1); the gallery lists every
+//   (fourteen templates and their states by default; all with FIRE_REVIEW_ALL=1); the gallery lists every
 //   screen with no inline style or script; --json has its documented shape; the DOM serialiser and the mapping of
 //   structural findings, against a fake checkTree (scripts/lib/structure.mjs is another package).
 import { test } from 'node:test';
@@ -61,9 +61,9 @@ test('the good app: no findings', async () => {
   assert.equal(result.screens, 20);
 });
 
-test(`Fire's templates: no findings (${process.env.FIRE_REVIEW_ALL ? 'all templates' : 'thirteen templates'}, every ?state= their cards name)`, async () => {
+test(`Fire's templates: no findings (${process.env.FIRE_REVIEW_ALL ? 'all templates' : 'fourteen templates'}, every ?state= their cards name)`, async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'contract/catalog.json'), 'utf8'));
-  const sample = ['overview', 'logs', 'settings', 'sessions', 'form', 'playground', 'provider', 'status', 'auth', 'support', 'docs-api', 'site-home', 'site-pricing'];
+  const sample = ['overview', 'logs', 'settings', 'sessions', 'form', 'playground', 'provider', 'status', 'auth', 'support', 'docs-api', 'docs-shell-static', 'site-home', 'site-pricing'];
   const routes = catalog.templates.map((t) => {
     const id = path.basename(t.path, '.html');
     const card = JSON.parse(fs.readFileSync(path.join(ROOT, 'contract/cards/templates', `${id}.json`), 'utf8'));

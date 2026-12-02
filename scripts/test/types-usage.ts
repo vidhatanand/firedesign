@@ -23,6 +23,12 @@ import { icon as iconDirect } from '../../fire/js/icons.js';
 init();
 init(document.body);
 
+content.setPlayerState(document.body, 'loading');
+content.setPlayerState(document.body, 'stopped', { code: 'offline', title: 'Offline', text: 'Reconnect to try again.', retry: true });
+// @ts-expect-error a stop requires a reason
+content.setPlayerState(document.body, 'stopped');
+document.addEventListener('fd:retry', (event) => { const code: string | null = event.detail.code; void code; event.preventDefault(); });
+
 // core
 const chartEl = $<HTMLDivElement>('#usage-chart');
 const buttons: HTMLButtonElement[] = $$('button');
@@ -80,6 +86,10 @@ void pairs; void line;
 const table = $<HTMLTableElement>('table');
 if (table) data.sortTable(table, 1, 'descending');
 nav.setStep(document.createElement('ol'), 2);
+const treeItem = document.createElement('li');
+nav.setTreeOpen(treeItem, true);
+treeItem.addEventListener('fd:open', (e) => { const folder: HTMLLIElement | undefined = e.detail?.item; void folder; });
+treeItem.addEventListener('fd:close', (e) => { const open: boolean | undefined = e.detail?.open; void open; });
 const tokens = code.tokenize('const a = 1', 'js');
 const firstType: string | undefined = tokens[0]?.t;
 void firstType;

@@ -1,0 +1,208 @@
+{
+  "id": "tree",
+  "job": "Move between nested folders and see which one is open.",
+  "purpose": "Nested lists of folder links with counts and a toggle for each branch. Fire opens the path to the current folder on init. Put the tree in a panel in a start-side split beside the folder contents. On a phone, wrap it in a disclosure labelled with the current folder, above the contents.",
+  "useWhen": [
+    "People browse folders several levels deep beside the contents of the current folder."
+  ],
+  "avoidWhen": [
+    {
+      "when": "There is one level of pages.",
+      "instead": "subnav"
+    },
+    {
+      "when": "People only need the way up from the current page.",
+      "instead": "breadcrumb"
+    },
+    {
+      "when": "The links are the app's own destinations.",
+      "instead": "sidebar"
+    },
+    {
+      "when": "The tree is data people need to inspect.",
+      "instead": "json"
+    }
+  ],
+  "aka": [
+    "folder tree",
+    "file tree",
+    "nested navigation",
+    "hierarchy"
+  ],
+  "surfaces": [
+    "app",
+    "phone"
+  ],
+  "data": [
+    "list"
+  ],
+  "states": [
+    {
+      "name": "current",
+      "how": "aria-current=\"page\" on one link"
+    },
+    {
+      "name": "closed",
+      "how": "aria-expanded=\"false\" on the toggle and hidden on its child list"
+    },
+    {
+      "name": "open",
+      "how": "aria-expanded=\"true\" on the toggle and no hidden attribute on its child list"
+    },
+    {
+      "name": "drop target",
+      "how": "data-drop=\"ready\" on eligible links and data-drop=\"over\" on the link under the pointer"
+    },
+    {
+      "name": "loading",
+      "how": "Items with data-loading hold an fd-tree-wait bar; Fire adds two to a branch that opens empty"
+    }
+  ],
+  "variants": [],
+  "parts": [
+    {
+      "class": "fd-tree",
+      "role": "The named navigation landmark.",
+      "element": [
+        "nav"
+      ],
+      "attrs": {
+        "aria-label": true
+      }
+    },
+    {
+      "class": "fd-tree-list",
+      "role": "One level. A nested list has the id its toggle controls.",
+      "required": true,
+      "element": [
+        "ul"
+      ],
+      "parent": [
+        "fd-tree",
+        "fd-tree-item"
+      ]
+    },
+    {
+      "class": "fd-tree-item",
+      "role": "One folder and its child list, if it has one.",
+      "required": true,
+      "element": [
+        "li"
+      ],
+      "parent": [
+        "fd-tree-list"
+      ]
+    },
+    {
+      "class": "fd-tree-row",
+      "role": "The toggle or spacer, followed by the link.",
+      "required": true,
+      "element": [
+        "div"
+      ],
+      "parent": [
+        "fd-tree-item"
+      ]
+    },
+    {
+      "class": "fd-tree-toggle",
+      "role": "An icon-only ghost button with a chevron and an accessible name.",
+      "element": [
+        "button"
+      ],
+      "parent": [
+        "fd-tree-row"
+      ],
+      "attrs": {
+        "aria-controls": true,
+        "aria-expanded": true
+      }
+    },
+    {
+      "class": "fd-tree-spacer",
+      "role": "Keeps the toggle's place for a folder without children.",
+      "element": [
+        "span"
+      ],
+      "parent": [
+        "fd-tree-row"
+      ]
+    },
+    {
+      "class": "fd-tree-link",
+      "role": "The link to the folder.",
+      "element": [
+        "a"
+      ],
+      "parent": [
+        "fd-tree-row"
+      ],
+      "attrs": {
+        "href": true
+      }
+    },
+    {
+      "class": "fd-tree-icon",
+      "role": "The folder icon.",
+      "parent": [
+        "fd-tree-link"
+      ]
+    },
+    {
+      "class": "fd-tree-name",
+      "role": "The folder name, clipped to one line with an ellipsis.",
+      "parent": [
+        "fd-tree-link"
+      ]
+    },
+    {
+      "class": "fd-tree-count",
+      "role": "The optional item count, with its noun in an fd-sr-only span.",
+      "parent": [
+        "fd-tree-link"
+      ]
+    },
+    {
+      "class": "fd-tree-wait",
+      "role": "A loading row's bar, in place of a link while folders load.",
+      "element": [
+        "span"
+      ],
+      "parent": [
+        "fd-tree-row"
+      ]
+    }
+  ],
+  "related": [
+    "subnav",
+    "breadcrumb",
+    "sidebar",
+    "json",
+    "panel",
+    "split",
+    "accordion",
+    "list",
+    "skeleton"
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "does": "Moves through visible toggles and links."
+    },
+    {
+      "keys": "Enter",
+      "does": "Follows a link or opens or closes a branch with its toggle."
+    },
+    {
+      "keys": "Space",
+      "does": "Opens or closes a branch with its toggle."
+    }
+  ],
+  "example": "docs/navigation.html#tree",
+  "provenance": [
+    "docs/navigation.html",
+    "fire/components/nav.css",
+    "fire/js/nav.js"
+  ],
+  "since": "0.16.0"
+}

@@ -70,6 +70,24 @@ const FIXTURE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <div class="fd-commit" id="p-commit"><div class="fd-field"><textarea id="p-reason"></textarea></div>
       <div class="fd-commit-actions"><button type="submit" value="apply" id="p-apply">Change</button></div></div></div>
 </form>
+<template id="request-fixture">
+  <article class="fd-decision" id="request" aria-labelledby="request-title">
+    <header class="fd-decision-head">
+      <h2 class="fd-decision-title" id="request-title">Share the crawl report?</h2>
+      <span class="fd-status">Waiting</span>
+    </header>
+    <dl class="fd-decision-parts">
+      <div class="fd-decision-part"><dt class="fd-decision-label">The change</dt><dd class="fd-decision-lead"><a id="request-report" href="#request">Share version 4</a></dd></div>
+    </dl>
+    <form class="fd-commit" id="request-commit">
+      <div class="fd-field"><label class="fd-field-label" for="request-reason">Reason</label><textarea class="fd-textarea" id="request-reason"></textarea></div>
+      <div class="fd-commit-actions">
+        <button class="fd-btn" type="submit" value="approve">Approve</button>
+        <button class="fd-btn" type="submit" value="decline">Decline</button>
+      </div>
+    </form>
+  </article>
+</template>
 </body></html>`;
 
 let browser;
@@ -378,4 +396,128 @@ test('preview: the commit waits for a preview and hides when the edit goes stale
   await page.fill('#p-limit', '40');
   await page.click('#p-open');
   assert.equal(await page.getAttribute('#p', 'data-state'), 'stale');
+});
+
+const closedRequests = [
+  { state: 'expired', text: 'Nov 19 at 2:49 PM', title: 'Expired · Nov 19 at 2:49 PM', note: 'Ask for a new request if it is still needed.' },
+  { state: 'changed', text: 'The crawl report is now version 5.', title: 'Changed since the request', note: 'The crawl report is now version 5.' },
+];
+
+async function mountRequest(holdIn) {
+  await page.evaluate(async (mode) => {
+    const { content } = await import('/fire/fire.js');
+    document.getElementById('request')?.remove();
+    const request = document.querySelector('#request-fixture').content.firstElementChild.cloneNode(true);
+    if (mode) {
+      const form = request.querySelector('.fd-commit');
+      form.dataset.fdHold = '10';
+      if (mode === 'toast') form.dataset.fdHoldIn = 'toast';
+    }
+    document.body.append(request);
+    content.init(request);
+  }, holdIn);
+}
+
+async function closeRequest({ state, text }, repeat = false) {
+  await page.evaluate(async ({ state, text, repeat }) => {
+    const { content } = await import('/fire/fire.js');
+    const request = document.getElementById('request');
+    content.setDecisionState(request, state, { text });
+    if (repeat) content.setDecisionState(request, state, { text });
+  }, { state, text, repeat });
+}
+
+test('expired and changed requests hide the commit, move focus only from within it, and announce once', async () => {
+  await page.evaluate(() => {
+    window.__requestAnnouncements = [];
+    new MutationObserver((records) => {
+      for (const { target, addedNodes } of records) {
+        if (target.matches?.('.fd-sr-only[aria-live="polite"]')) {
+          for (const node of addedNodes) window.__requestAnnouncements.push(node.textContent);
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  for (const request of closedRequests) {
+    const line = page.locator('#request .fd-decision-outcome-title');
+    const announcement = `${request.title}. ${request.note}`;
+    for (const focused of ['#request-reason', '#request-report']) {
+      await mountRequest();
+      await page.focus(focused);
+      await events();
+      await closeRequest(request, true);
+      assert.equal(await page.getAttribute('#request', 'data-state'), request.state);
+      assert.equal(await page.getAttribute('#request-commit', 'hidden'), '');
+      assert.equal(await page.isHidden('#request-commit'), true);
+      assert.equal(await page.isVisible('#request-report'), true);
+      assert.equal(await line.textContent(), request.title);
+      assert.equal(await line.getAttribute('tabindex'), '-1');
+      assert.equal(await page.textContent('#request .fd-decision-outcome .fd-decision-detail'), request.note);
+      const active = focused === '#request-reason' ? line : page.locator(focused);
+      assert.equal(await active.evaluate((el) => el === document.activeElement), true);
+      await page.evaluate(() => document.getElementById('request-commit').requestSubmit());
+      assert.equal((await events()).some((e) => e.name === 'fd:commit'), false);
+      await page.waitForFunction((text) => window.__requestAnnouncements.includes(text), announcement);
+      const announcements = await page.evaluate(() => window.__requestAnnouncements.splice(0));
+      assert.deepEqual(announcements.filter((text) => text === announcement), [announcement]);
+    }
+  }
+});
+
+test('closing a decision drops its inline hold or held toast before pagehide can send it', async () => {
+  for (const mode of ['inline', 'toast']) {
+    await mountRequest(mode);
+    await page.fill('#request-reason', 'Share the crawl report.');
+    await events();
+    await page.click('#request-commit button[value="approve"]');
+    const undo = mode === 'inline' ? '#request-commit .fd-hold-undo' : '.fd-toast[data-held] [data-fd-toast-undo]';
+    await page.waitForSelector(undo);
+    assert.equal((await events()).some((e) => e.name === 'fd:hold'), true);
+    await closeRequest(closedRequests[1]);
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await page.waitForSelector(undo, { state: 'hidden' });
+    assert.equal((await events()).some((e) => e.name === 'fd:commit' || e.name === 'fd:undo'), false);
+  }
+});
+
+test('a held toast stays dismissed when the decision closes in its commit or undo listener', async () => {
+  for (const event of ['fd:commit', 'fd:undo']) {
+    await mountRequest('toast');
+    await page.fill('#request-reason', 'Share the crawl report.');
+    await page.click('#request-commit button[value="approve"]');
+    const id = (await events()).find((e) => e.name === 'fd:hold').detail.toast;
+    const toast = page.locator(`.fd-toast[data-id="${id}"]`);
+    await page.evaluate(async (event) => {
+      const { content } = await import('/fire/fire.js');
+      document.getElementById('request-commit').addEventListener(event, (e) => {
+        e.preventDefault();
+        content.setDecisionState(document.getElementById('request'), 'changed', { text: 'The crawl report is now version 5.' });
+      }, { once: true });
+    }, event);
+    if (event === 'fd:commit') await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    else await toast.locator('[data-fd-toast-undo]').click();
+    await toast.first().waitFor({ state: 'detached' });
+    assert.equal(await page.getAttribute('#request', 'data-state'), 'changed');
+  }
+});
+
+test('closing a request hides and blocks its external commit and shows product guidance', async () => {
+  await mountRequest();
+  await events();
+  await page.evaluate(async () => {
+    const { content } = await import('/fire/fire.js');
+    const decision = document.getElementById('request');
+    const commit = document.getElementById('request-commit');
+    decision.after(commit);
+    commit.querySelector('textarea').focus();
+    content.setDecisionState(decision, 'changed', {
+      text: 'The crawl report is now version 5.', next: 'Review the new report.', commit,
+    });
+    for (const button of commit.querySelectorAll('button')) commit.requestSubmit(button);
+  });
+  assert.equal(await page.getAttribute('#request-commit', 'hidden'), '');
+  assert.equal(await page.isHidden('#request-commit'), true);
+  assert.equal(await page.textContent('#request .fd-decision-detail'), 'The crawl report is now version 5. Review the new report.');
+  assert.equal(await page.locator('#request .fd-decision-outcome-title').evaluate((title) => title === document.activeElement), true);
+  assert.deepEqual(await events(), []);
 });

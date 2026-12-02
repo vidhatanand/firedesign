@@ -2,6 +2,26 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.16.0 — 2 Dec 2026
+
+**Fire adds a folder tree, a video player, citation times, a static docs page and two more decision states.**
+
+### Added
+
+- **Folder tree (#7).** `fd-tree` is a list of folder links nested to any depth. The path to the current folder opens on load, each folder with subfolders has its own toggle, and a branch that opens empty shows loading rows until the product fills it (`fd:open`). It has drop-target states for moving items into a folder.
+- **Video player (#13).** `fd-player` wraps the browser's own video controls in a stage that keeps its size. It shows loading, and a plain reason when playback stops, with Try again only when it can help. It also has a Live badge and an optional session watermark that moves. With `data-fd-player`, Fire follows the video's own events; a product sets its own reasons with `setPlayerState`.
+- **Citation times (#5).** A source in `fd-sources` can carry a time (`fd-source-time`, `data-fd-seek`) that plays the player from that moment and marks the source while it plays. Without script it is a link to the recording at that second.
+- **Static docs page (#6).** `templates/docs-shell-static.html` is the whole docs page written out in plain markup, for docs a build step or a server writes. It reads with script off and runs under a strict content security policy. Fire's docs script uses the parts already in the page instead of adding them again.
+- **Changed decisions (#8).** `fd-decision` shows when the object changed after the request, and `setDecisionState` closes a waiting request as expired or changed while someone has it open: the commit form closes and focus moves to the outcome.
+- **Upload wording (#17).** The writing rules cover sizes, speed, time left and each reason an upload stops.
+
+### For products refreshing from 0.15.1
+
+- Refresh Fire's script and stylesheet together. Rebuild slim bundles that use navigation, content, sources or the docs site.
+- Nothing to change in markup. Your own folder tree, player or row of citation times can be replaced with `fd-tree`, `fd-player` or `fd-source-time`.
+- A docs site built with `docs-shell.js` works as before. A build step that writes docs pages can copy `templates/docs-shell-static.html` instead.
+- When a decision's commit form sits outside the brief, pass it to `setDecisionState` as `commit`. The server must still refuse an approval whose version or deadline moved.
+
 ## 0.15.1 — 1 Dec 2026
 
 **Row confirmations stay in view during sideways scrolling, stacked tables respect hidden cells, and doc frames fit tall content.**

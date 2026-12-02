@@ -703,6 +703,49 @@
     </ul>
   </section>
 
+  <section class="doc-section" id="closed-requests">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Expired and changed requests</h2>
+      <p>The brief stays readable and the outcome takes the place of both decision actions.</p>
+    </div>
+    <div class="doc-specimen" data-code data-layout="stack">
+      <article class="fd-decision" data-state="expired" aria-labelledby="expired-request-title">
+        <header class="fd-decision-head">
+          <div class="fd-decision-heading"><h3 class="fd-decision-title" id="expired-request-title">Share the crawl report?</h3></div>
+        </header>
+        <dl class="fd-decision-parts">
+          <div class="fd-decision-part"><dt class="fd-decision-label">The change</dt><dd class="fd-decision-lead">Share version 4 for 7 days</dd></div>
+          <div class="fd-decision-part"><dt class="fd-decision-label">Who it touches</dt><dd class="fd-decision-lead">Anyone with the link can read it</dd></div>
+        </dl>
+        <div class="fd-decision-outcome" data-tone="warning">
+          <i data-icon="circle-alert"></i>
+          <p class="fd-decision-outcome-title" tabindex="-1">Expired · Nov 19 at 2:49 PM</p>
+          <p class="fd-decision-detail">Ask for a new request if it is still needed.</p>
+        </div>
+      </article>
+      <article class="fd-decision" data-state="changed" aria-labelledby="changed-request-title">
+        <header class="fd-decision-head">
+          <div class="fd-decision-heading"><h3 class="fd-decision-title" id="changed-request-title">Share the crawl report?</h3></div>
+        </header>
+        <dl class="fd-decision-parts">
+          <div class="fd-decision-part"><dt class="fd-decision-label">The change</dt><dd class="fd-decision-lead">Share version 4 for 7 days</dd></div>
+          <div class="fd-decision-part"><dt class="fd-decision-label">Who it touches</dt><dd class="fd-decision-lead">Anyone with the link can read it</dd></div>
+        </dl>
+        <div class="fd-decision-outcome" data-tone="warning">
+          <i data-icon="circle-alert"></i>
+          <p class="fd-decision-outcome-title" tabindex="-1">Changed since the request</p>
+          <p class="fd-decision-detail">Ember's crawl report is now version 5.</p>
+        </div>
+      </article>
+    </div>
+    <ul class="doc-notes">
+      <li>For a live update, call <code class="fd-code">content.setDecisionState(decision, state, { text, next, commit })</code>. Pass the formatted deadline for <code class="fd-code">expired</code> or a sentence naming the new version for <code class="fd-code">changed</code>.</li>
+      <li>Pass <code class="fd-code">next</code> for product-specific guidance. Expired requests default to “Ask for a new request if it is still needed.” Pass <code class="fd-code">commit</code> if the brief's <code class="fd-code">fd-commit</code> sits outside it, as in the queue and case templates.</li>
+      <li>Fire stops a running hold when the request closes. Focus in the form moves to the status line, and Fire announces the change once. Keep the outcome free of its own live role.</li>
+      <li>The server must refuse an approval when the object's version or the deadline no longer matches the request.</li>
+    </ul>
+  </section>
+
   <!-- ===================== STATES ===================== -->
   <section class="doc-section" id="states">
     <div class="doc-section-head">

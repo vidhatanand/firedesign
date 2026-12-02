@@ -558,11 +558,17 @@ export interface ThemeModule {
    Event details
    ========================================================================== */
 
+/** fd:open and fd:close on a folder tree item. */
+export interface TreeToggleDetail {
+  open: boolean;
+  item: HTMLLIElement;
+}
+
 /** fd:open detail. null when the sender passes none (shell nav groups and mobile nav, agent menus and tool calls).
  *  overlays: { trigger } (menu, popover, dialog); a modeless sheet adds { swap, wait } · chat: { mode } · data: { row } (table expand) or { target } (data
  *  card) · docsite: { value } (nav group key) · content preview: { value (FormData or null), trigger } · forms
- *  (combobox), tweaks: {}. */
-export interface FireOpenDetail {
+ *  (combobox), tweaks: {} · folder tree: { open, item }. */
+export interface FireOpenDetail extends Partial<TreeToggleDetail> {
   trigger?: Element | null;
   mode?: ChatMode;
   row?: HTMLTableRowElement | null;
@@ -578,8 +584,8 @@ export interface FireOpenDetail {
 
 /** fd:close detail. null when the sender passes none (shell, agent, overlays menus and popovers).
  *  overlays: { value } dialog returnValue or toast id · content: { value } dismiss key (or null) or badge value ·
- *  chat: { mode } · data: { row } / { target } · docsite: { value } · forms, tweaks: {}. */
-export interface FireCloseDetail {
+ *  chat: { mode } · data: { row } / { target } · docsite: { value } · forms, tweaks: {} · folder tree: { open, item }. */
+export interface FireCloseDetail extends Partial<TreeToggleDetail> {
   value?: string | null;
   mode?: ChatMode;
   row?: HTMLTableRowElement | null;
@@ -835,6 +841,8 @@ export interface FireEventMap {
   'fd:submit': CustomEvent<FireSubmitDetail>;
   /** The stop button of a running agent composer was pressed. */
   'fd:stop': CustomEvent<{ composer: HTMLElement }>;
+  /** Try again was pressed on an .fd-player. Cancel to handle the retry in the product. */
+  'fd:retry': CustomEvent<{ code: string | null }>;
   /** A chat block or message action (cancelable), or an agent message action. */
   'fd:action': CustomEvent<FireActionDetail>;
   /** A dropzone accepted files (cancel to run your own upload and drive setFileProgress). */
@@ -1014,7 +1022,7 @@ export declare namespace shell {
   export function initialTone(name?: string | null): InitialTone;
 }
 
-/** Tabs, segmented controls, chip nav, subnav, steps and on-page TOC. */
+/** Tabs, segmented controls, chip nav, subnav, folder tree, steps and on-page TOC. */
 export declare namespace nav {
   export function init(root?: ParentNode): void;
   /** Re-measure a tabs, segmented or TOC element (after you change its content). */
@@ -1023,6 +1031,8 @@ export declare namespace nav {
   export function selectTab(tab: HTMLElement, options?: { focus?: boolean; silent?: boolean }): void;
   /** Select a segment: updates aria-checked / aria-pressed, slides the thumb, fires fd:change on the group. */
   export function selectSegment(item: HTMLElement, options?: { focus?: boolean; silent?: boolean }): void;
+  /** Open or close a folder's nested list and emit fd:open or fd:close on its item. */
+  export function setTreeOpen(item: HTMLLIElement, open: boolean): void;
   /** Mark steps before `index` done, `index` current, the rest upcoming. Fires fd:change. */
   export function setStep(steps: HTMLElement, index: number, options?: { silent?: boolean }): void;
 }
@@ -1330,7 +1340,15 @@ export declare namespace filters {
   export function matches(filters: FilterEntry[], record: Record<string, unknown>, options?: { now?: string }): boolean;
 }
 
-/** Accordion, disclosure, dismissible callouts, card scroller, removable badges. */
+export type PlayerState = 'loading' | 'ready' | 'stopped';
+export interface PlayerStopOptions {
+  code: string;
+  title: string;
+  text: string;
+  retry?: boolean;
+}
+
+/** Accordion, disclosure, dismissible callouts, card scroller, removable badges and native video. */
 export declare namespace content {
   export function init(root?: ParentNode): void;
   /** Open or close a <details> accordion item / disclosure with an animated height. */
@@ -1343,12 +1361,23 @@ export declare namespace content {
   export function cancelHold(el: HTMLElement | null | undefined): void;
   /** Make a committed or held .fd-commit editable again (after a send that failed). */
   export function reopen(form: HTMLElement | null | undefined): void;
+  /** Close a waiting decision. Supply the formatted deadline for expired or a sentence naming the new version for changed. */
+  export function setDecisionState(decision: HTMLElement | null | undefined, state: 'expired' | 'changed', options: {
+    text: string;
+    /** Optional guidance. Expired has a default next step. */
+    next?: string;
+    /** The decision's commit when it sits outside the brief. Defaults to the direct child. */
+    commit?: HTMLElement;
+  }): void;
   /** Make a .fd-queue-item the current one and show its case. Fires fd:select { value, item }. */
   export function select(item: HTMLElement | null | undefined, options?: { focus?: boolean }): void;
   /** Take an item out of its queue. Returns the item that is current next, or null when the queue is empty. */
   export function removeItem(item: HTMLElement | null | undefined): HTMLElement | null;
   /** Show one state of an .fd-states wrapper; fires fd:change { value, previous } when it changed. Unknown states are ignored. */
   export function setState(el: HTMLElement | null | undefined, state: PageState): void;
+  /** Show the requested state on an .fd-player. A stop carries the product's reason and optional Try again. */
+  export function setPlayerState(player: HTMLElement, state: 'stopped', options: PlayerStopOptions): void;
+  export function setPlayerState(player: HTMLElement, state: Exclude<PlayerState, 'stopped'>): void;
   /** The address when it may load as a picture, else null: https on a listed host or anything on the page's own origin; data: images only with `data`. */
   export function safeImageUrl(url: unknown, options?: { hosts?: string[] | string; data?: boolean; base?: string }): string | null;
 }

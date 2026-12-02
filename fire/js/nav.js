@@ -1,4 +1,4 @@
-/* Fire nav — tabs, segmented controls, chip nav, subnav, steps and on-page TOC.
+/* Fire nav — tabs, segmented controls, chip nav, subnav, folder tree, steps and on-page TOC.
  *
  * Markup contract
  *  Tabs        .fd-tabs[role=tablist] > .fd-tab[role=tab][aria-selected][aria-controls=panelId]
@@ -11,6 +11,8 @@
  *              items scrolls sideways (without data-block), and the chosen item is scrolled into view.
  *  Chip nav    .fd-chip-nav > .fd-chip — links (aria-current) navigate; buttons (aria-pressed) select one.
  *  Subnav      .fd-subnav > .fd-subnav-item — links navigate; buttons get aria-current="true" on click.
+ *  Tree        .fd-tree > .fd-tree-list of .fd-tree-item — each row has a toggle or spacer, then a link.
+ *              The toggle controls the nested list's hidden state. The current link's path opens on init.
  *  Steps       .fd-steps[data-current="n"] (0-based) or call setStep(stepsEl, n): a wizard, where earlier steps are done.
  *              Buttons [data-fd-step="next|prev|n"][aria-controls=stepsId] move it.
  *              Live work (data-state="running|failed|waiting|skipped" per step, aria-current="step" on one) is written by
@@ -18,9 +20,11 @@
  *  TOC         .fd-toc > .fd-toc-list > a.fd-toc-item[href="#id"]; add data-fd-scrollspy to track scrolling.
  *
  * Events (bubbling): fd:change { value, item } from .fd-tabs, .fd-segmented, .fd-chip-nav, .fd-subnav, .fd-steps, .fd-toc.
- * API: init(root), selectTab(tab), selectSegment(item), setStep(steps, index), refresh(el)
+ * fd:open { open, item } on the .fd-tree-item after it opens; replace any loading row with the fetched children.
+ * fd:close { open, item } on the .fd-tree-item after it closes.
+ * API: init(root), selectTab(tab), selectSegment(item), setTreeOpen(item, open), setStep(steps, index), refresh(el)
  */
-import { $$, once, emit, ensureId } from './core.js';
+import { $$, once, emit, ensureId, reducedMotion } from './core.js';
 
 const SELECTED = '[aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="true"]';
 const isDisabled = (el) => el.disabled || el.getAttribute('aria-disabled') === 'true' || el.hidden;
@@ -301,6 +305,61 @@ function selectInGroup(container, containerSelector, itemSelector, item, attr, v
   if (!already) emit(container, 'fd:change', { value: item.dataset.value ?? item.textContent.trim(), item });
 }
 
+/* ---------- Folder tree ---------- */
+const treeAnimations = new WeakMap();
+/* A branch that opens empty shows two rows the shape of folders until the product fills it. */
+const TREE_LOADING_ROW = '<li class="fd-tree-item" data-loading aria-hidden="true"><div class="fd-tree-row"><span class="fd-tree-spacer"></span><span class="fd-tree-wait"></span></div></li>';
+const TREE_LOADING = TREE_LOADING_ROW + TREE_LOADING_ROW;
+
+function revealTreeList(list) {
+  if (reducedMotion()) return;
+  const css = getComputedStyle(list);
+  const duration = parseFloat(css.animationDuration) * 1000;
+  if (!duration) return;
+  const animation = list.animate([
+    { blockSize: '0', opacity: 0, overflow: 'clip' },
+    { blockSize: css.blockSize, opacity: 1, overflow: 'clip' },
+  ], { duration, easing: css.animationTimingFunction });
+  treeAnimations.set(list, animation);
+}
+
+function updateTreeItem(item, open, silent) {
+  const toggle = item.querySelector(':scope > .fd-tree-row > .fd-tree-toggle');
+  const list = item.querySelector(':scope > .fd-tree-list[id]');
+  if (!toggle || !list?.id || toggle.getAttribute('aria-controls') !== list.id) return;
+  const changed = toggle.getAttribute('aria-expanded') !== String(open) || list.hidden === open;
+  if (changed) {
+    treeAnimations.get(list)?.cancel();
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!open && list.contains(item.ownerDocument.activeElement)) toggle.focus();
+    list.hidden = !open;
+  }
+  if (open && !list.firstElementChild) {
+    list.innerHTML = TREE_LOADING;
+  }
+  if (changed && !silent) {
+    if (open) revealTreeList(list);
+    emit(item, open ? 'fd:open' : 'fd:close', { open, item });
+  }
+}
+
+/** Open or close a folder's nested list and emit fd:open or fd:close on its item. */
+export function setTreeOpen(item, open) {
+  if (!item?.matches('.fd-tree-item') || !item.closest('.fd-tree')) return;
+  updateTreeItem(item, open, false);
+}
+
+function setupTree(tree) {
+  if (!once(tree, 'tree')) return;
+  const current = tree.querySelector('.fd-tree-link[aria-current="page"]');
+  let list = current?.closest('.fd-tree-list');
+  while (list?.parentElement.matches('.fd-tree-item')) {
+    const item = list.parentElement;
+    updateTreeItem(item, true, true);
+    list = item.parentElement.closest('.fd-tree-list');
+  }
+}
+
 /* ---------- Steps ---------- */
 /** Mark steps before `index` done, `index` current, the rest upcoming. A step marked skipped or failed keeps that
  *  state (a skipped step stays skipped once passed). Fires fd:change. */
@@ -484,6 +543,12 @@ function onClick(event) {
     return;
   }
 
+  const toggle = target.closest('.fd-tree-toggle');
+  if (toggle && !isDisabled(toggle)) {
+    setTreeOpen(toggle.closest('.fd-tree-item'), toggle.getAttribute('aria-expanded') !== 'true');
+    return;
+  }
+
   const stepper = target.closest('[data-fd-step]');
   if (stepper && !isDisabled(stepper)) {
     const steps = document.getElementById(stepper.getAttribute('aria-controls') || '') || stepper.closest('.fd-steps');
@@ -532,6 +597,8 @@ export function init(root = document) {
   $$('.fd-segmented', root).forEach(setupSegmented);
   $$('.fd-chip-nav', root).forEach(setupChips);
   $$('.fd-subnav', root).forEach(setupSubnav);
+  if (root.matches?.('.fd-tree')) setupTree(root);
+  $$('.fd-tree', root).forEach(setupTree);
   $$('.fd-steps[data-current]', root).forEach((s) => setStep(s, s.dataset.current, { silent: true }));
   $$('.fd-toc', root).forEach(setupToc);
 }

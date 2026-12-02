@@ -30,7 +30,10 @@
  *   Fires a cancelable fd:close on the badge (detail { value: data-value or its text }); if not prevented it is removed.
  *
  * Decisions (CSS in components/content.css, "Decisions"; docs/decisions.html)
- *   The brief (fd-decision), fd-delta and fd-impact are markup only. Behaviour below.
+ *   setDecisionState(decision, 'expired' | 'changed', { text, next?, commit? }) closes the commit and shows an outcome.
+ *   text is the formatted deadline for expired or a sentence naming the new version for changed.
+ *   next gives optional guidance; expired defaults to decision.expired-next. commit defaults to the direct fd-commit.
+ *   The brief stays visible. If focus was in the commit, it moves to the outcome title.
  *
  * Draft: an agent's words, which stay the agent's until the person takes them
  *   <aside class="fd-draft" [data-fd-draft-for="<textarea id>"]> … .fd-draft-text … <button data-fd-draft="use|discard">
@@ -102,10 +105,18 @@
  *   fd-thumb: the picture is hidden and the stand-in icon shows (an "image" icon is added when the thumb has none). A
  *   later load of the same img (a new src) takes the state off. Without script a broken picture is the product's to handle.
  *
+ * Player (0.16; CSS in components/content.css)
+ *   .fd-player[data-fd-player] follows the native video through data-state="loading|ready|stopped".
+ *   setPlayerState(player, 'stopped', { code, title, text, retry }) shows the product's reason.
+ *   The .fd-player fires fd:retry (detail { code }); cancel it to handle retry in the product.
+ *   .fd-player[data-mark-every] changes the watermark's interval in seconds (default 30).
+ *   Labels: player.loading, player.retry, player.live, and player.<media-error-code>.title or .text.
+ *
  * Exports: init(root), dismiss(el), toggle(details, open?), hold(el, options), cancelHold(el), reopen(form),
- *   select(item), removeItem(item), setState(el, state), safeImageUrl(url, options)
+ *   select(item), removeItem(item), setState(el, state), setDecisionState(el, state, options), safeImageUrl(url, options),
+ *   setPlayerState(player, state, options)
  */
-import { $, $$, on, once, emit, reducedMotion, ensureId, label, focusQuiet } from './core.js';
+import { $, $$, on, once, emit, reducedMotion, ensureId, id, label, focusQuiet } from './core.js';
 import { icon } from './icons.js';
 import { toast } from './overlays.js';
 
@@ -367,9 +378,12 @@ function buildHold(form) {
 }
 
 const markupTone = new WeakMap(); // fd-hold -> the tone its markup set, restored after a danger commit
+const commitToasts = new WeakMap(); // fd-commit -> its running toast
+const closedDecision = '.fd-decision:is([data-state="expired"], [data-state="changed"])';
 
 function commit(form, submitter) {
   if (form.dataset.state === 'held' || form.dataset.state === 'committed') return;
+  if (form.hasAttribute('data-closed') || form.parentElement?.matches(closedDecision)) return;
   const preview = form.closest('.fd-preview');
   if (preview && preview.dataset.state !== 'preview') return;
   if (submitter && (submitter.disabled || submitter.getAttribute('aria-disabled') === 'true')) return;
@@ -389,11 +403,21 @@ function commit(form, submitter) {
   setCommitting(form, true);
   const tone = submitter?.dataset.variant?.startsWith('danger') ? 'danger' : undefined;
   if (form.dataset.fdHoldIn === 'toast') {
+    const toastId = id('fd-commit');
+    commitToasts.set(form, toastId);
     toast.hold({
+      id: toastId,
       title: verb, description: label(form, 'hold.note', 'Nothing is sent until the countdown ends.'), seconds, tone,
       target: form, detail,
-      onUndo: () => { reopen(form); submitter?.focus(); },
-      onCommit: () => { form.dataset.state = 'committed'; },
+      onUndo: () => {
+        commitToasts.delete(form);
+        if (!form.hasAttribute('data-closed')) { reopen(form); submitter?.focus(); }
+      },
+      onCommit: () => {
+        commitToasts.delete(form);
+        if (!form.hasAttribute('data-closed')) form.dataset.state = 'committed';
+      },
+      onDismiss: () => { if (commitToasts.get(form) === toastId) commitToasts.delete(form); },
     });
     return;
   }
@@ -470,6 +494,50 @@ export function hold(el, { seconds, label: verb, value = null } = {}) {
 }
 /** Stop a running hold as if Undo was pressed. */
 export function cancelHold(el) { if (running.has(el)) endHold(el, 'undo'); }
+
+/** Close a waiting brief when its request expires or its object changes. */
+export function setDecisionState(decision, state, { text, next, commit }) {
+  if (!decision?.matches('.fd-decision') || (state !== 'expired' && state !== 'changed')) return;
+  const expired = state === 'expired';
+  const title = expired
+    ? label(decision, 'decision.expired', 'Expired · {when}', { when: text })
+    : label(decision, 'decision.changed', 'Changed since the request');
+  const guidance = next ?? (expired ? label(decision, 'decision.expired-next', 'Ask for a new request if it is still needed.') : '');
+  const detail = expired ? guidance : [text, guidance].filter(Boolean).join(' ');
+  const form = commit ?? $(':scope > .fd-commit', decision);
+  const moveFocus = form?.contains(decision.ownerDocument.activeElement);
+  let outcome = $(':scope > .fd-decision-outcome', decision);
+  const existingTitle = outcome?.querySelector('.fd-decision-outcome-title');
+  const existingDetail = outcome?.querySelector('.fd-decision-detail');
+  if (!decision.matches(closedDecision) || !existingTitle || !existingDetail) {
+    const status = decision.ownerDocument.createElement('div');
+    status.className = 'fd-decision-outcome';
+    status.dataset.tone = 'warning';
+    status.innerHTML = `${icon('circle-alert')}<p class="fd-decision-outcome-title" tabindex="-1"></p><p class="fd-decision-detail"></p>`;
+    if (outcome) outcome.replaceWith(status); else decision.append(status);
+    outcome = status;
+  }
+  const line = $('.fd-decision-outcome-title', outcome);
+  const note = $('.fd-decision-detail', outcome);
+  if (outcome.matches('[role="status"], [role="alert"]')) outcome.removeAttribute('role');
+  outcome.removeAttribute('aria-live');
+  const changed = decision.dataset.state !== state || line.textContent !== title || note.textContent !== detail;
+  if (changed) {
+    line.textContent = title;
+    note.textContent = detail;
+  }
+  line.tabIndex = -1;
+  decision.dataset.state = state;
+  if (form) {
+    form.setAttribute('data-closed', '');
+    form.hidden = true;
+    if (form.dataset.state === 'held') reopen(form);
+    const toastId = commitToasts.get(form);
+    if (toastId) toast.dismiss(toastId);
+  }
+  if (moveFocus) focusQuiet(line, { preventScroll: false });
+  if (changed) announce(detail ? `${title}. ${detail}` : title);
+}
 
 /* ---------- Preview ---------- */
 function openPreview(preview, button) {
@@ -596,6 +664,114 @@ function initThumbs(root) {
   for (const img of imgs) if (img.complete && img.getAttribute('src') && !img.naturalWidth) thumbFailed(img);
 }
 
+/* ---------- Player ---------- */
+const PLAYER = '.fd-player[data-fd-player]';
+const RETRY = 'button[data-fd-player-retry]';
+const mediaErrors = {
+  1: ['aborted', 'Playback interrupted', 'The video stopped before it could finish.'],
+  2: ['network', 'Video could not load', 'The connection was interrupted while loading the video.'],
+  3: ['decode', 'Video could not play', 'The browser could not read the video.'],
+  4: ['not-supported', 'Video format unsupported', 'This browser cannot play this video source.'],
+};
+
+/** Show a playback state and, when stopped, the reason supplied by the product. */
+export function setPlayerState(player, state, { code, title, text, retry = false } = {}) {
+  if (!['loading', 'ready', 'stopped'].includes(state)) return;
+  const stage = player?.querySelector(':scope > .fd-player-stage');
+  if (!stage) return;
+  const doc = player.ownerDocument;
+  const media = $('.fd-player-media', stage);
+  let veil = $('.fd-player-veil', stage);
+  const focusRetry = state === 'stopped' && (doc.activeElement === media || veil?.contains(doc.activeElement));
+  const focusMedia = state !== 'stopped' && veil?.contains(doc.activeElement);
+  player.dataset.state = state;
+  if (state === 'stopped' && code) player.dataset.code = code;
+  else delete player.dataset.code;
+  if (state === 'loading') stage.setAttribute('aria-busy', 'true');
+  else stage.removeAttribute('aria-busy');
+  if (focusMedia) media?.focus({ preventScroll: true });
+  if (state === 'ready') { if (veil) veil.hidden = true; return; }
+  if (state === 'loading' && veil?.querySelector('.fd-player-wait')) { veil.hidden = false; return; }
+
+  if (!veil) {
+    veil = doc.createElement('div');
+    veil.className = 'fd-player-veil';
+    stage.append(veil);
+  }
+  veil.hidden = false;
+  if (state === 'loading') {
+    veil.innerHTML = '<span class="fd-player-wait" aria-hidden="true"></span><span class="fd-sr-only"></span>';
+    $('.fd-sr-only', veil).textContent = label(player, 'player.loading', 'Loading video');
+    return;
+  }
+  veil.innerHTML = `<div class="fd-empty" data-size="sm" role="alert"><p class="fd-empty-title"></p><p class="fd-empty-text"></p>${retry
+    ? '<div class="fd-empty-actions"><button class="fd-btn" data-size="sm" type="button" data-fd-player-retry></button></div>' : ''}</div>`;
+  $('.fd-empty-title', veil).textContent = title;
+  $('.fd-empty-text', veil).textContent = text;
+  const button = $(RETRY, veil);
+  if (button) {
+    button.textContent = label(player, 'player.retry', 'Try again');
+    if (focusRetry) button.focus({ preventScroll: true });
+  }
+}
+
+const movingMarks = new WeakSet();
+function movePlayerMark(player, mark) {
+  if (movingMarks.has(mark)) return;
+  const seconds = Number(player.dataset.markEvery ?? 30);
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds * 1000 > 2 ** 31 - 1) return;
+  const positions = [[15, 45], [75, 80], [50, 30], [90, 20]];
+  let next = 0;
+  const timer = setInterval(() => {
+    if (!mark.isConnected || !player.contains(mark)) {
+      clearInterval(timer);
+      movingMarks.delete(mark);
+      return;
+    }
+    const [x, y] = positions[next++ % positions.length];
+    mark.style.setProperty('--_player-mark-x', `${x}%`);
+    mark.style.setProperty('--_player-mark-y', `${y}%`);
+  }, seconds * 1000);
+  movingMarks.add(mark);
+}
+
+function initPlayer(player) {
+  const media = $(':scope > .fd-player-stage > video.fd-player-media', player);
+  if (!media) return;
+  const stage = media.parentElement;
+  const mark = $('.fd-player-mark', player);
+  if (mark) movePlayerMark(player, mark);
+  if (player.dataset.kind === 'live') {
+    let live = $(':scope > .fd-badge', stage);
+    if (!live) {
+      live = player.ownerDocument.createElement('span');
+      live.className = 'fd-badge';
+      live.dataset.tone = 'danger';
+      live.dataset.dot = '';
+      stage.append(live);
+    }
+    live.textContent = label(player, 'player.live', live.textContent.trim() || 'Live');
+  }
+  if (!once(media, 'fd-player')) return;
+  const loading = () => setPlayerState(player, 'loading');
+  const ready = () => setPlayerState(player, 'ready');
+  const stopped = () => {
+    const reason = mediaErrors[media.error?.code];
+    if (!reason) return;
+    const [code, title, text] = reason;
+    setPlayerState(player, 'stopped', {
+      code, title: label(player, `player.${code}.title`, title), text: label(player, `player.${code}.text`, text),
+    });
+  };
+  for (const event of ['loadstart', 'waiting']) media.addEventListener(event, loading);
+  for (const event of ['canplay', 'playing']) media.addEventListener(event, ready);
+  media.addEventListener('error', stopped);
+  if (player.dataset.state === 'stopped') return;
+  if (media.error) stopped();
+  else if (media.readyState >= media.HAVE_FUTURE_DATA) ready();
+  else if (media.networkState === media.NETWORK_LOADING || player.dataset.state === 'loading') loading();
+}
+
 /* ---------- Init ---------- */
 let delegated = false;
 export function init(root = document) {
@@ -604,9 +780,20 @@ export function init(root = document) {
   $$('[data-fd-scroller]', root).forEach(initScroller);
   initDecisions(root);
   initThumbs(root);
+  if (root.matches?.(PLAYER)) initPlayer(root);
+  $$(PLAYER, root).forEach(initPlayer);
 
   if (delegated) return;
   delegated = true;
+
+  on(document, 'click', '.fd-player[data-fd-player] button[data-fd-player-retry]', (event, button) => {
+    const player = button.closest(PLAYER);
+    const media = $('.fd-player-media', player);
+    if (event.defaultPrevented || !media || player.dataset.state !== 'stopped') return;
+    if (!emit(player, 'fd:retry', { code: player.dataset.code ?? null })) return;
+    setPlayerState(player, 'loading');
+    media.load();
+  });
 
   // error and load do not bubble: a thumb's picture is watched in the capture phase.
   document.addEventListener('error', (event) => { if (event.target instanceof Element && event.target.matches(THUMB_IMG)) thumbFailed(event.target); }, true);

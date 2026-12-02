@@ -461,6 +461,96 @@
     </ul>
   </section>
 
+  <section class="doc-section" id="player">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Player</h2>
+      <p>Play a recording or a live broadcast, and say plainly when it cannot. These specimens show the frame and its states without a video source.</p>
+    </div>
+    <div class="doc-pair">
+      <div class="doc-specimen" data-layout="stack" data-code>
+        <div class="fd-player" data-fd-player data-state="ready" data-kind="video">
+          <div class="fd-player-stage">
+            <video class="fd-player-media" controls playsinline aria-label="Ember onboarding recording"></video>
+            <span class="fd-player-mark" aria-hidden="true">Session 8F2A</span>
+          </div>
+          <div class="fd-player-tools">
+            <label class="fd-select" data-size="sm" data-fit>
+              <span class="fd-sr-only">Quality</span>
+              <select><option>Auto quality</option><option>1080p</option><option>720p</option></select>
+            </label>
+            <label class="fd-select" data-size="sm" data-fit>
+              <span class="fd-sr-only">Captions</span>
+              <select><option>Captions off</option><option>English</option></select>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="doc-specimen" data-layout="stack" data-code>
+        <div class="fd-player" data-fd-player data-state="ready" data-kind="live">
+          <div class="fd-player-stage">
+            <video class="fd-player-media" controls playsinline aria-label="Ember live walkthrough"></video>
+            <span class="fd-badge" data-tone="danger" data-dot>Live</span>
+          </div>
+        </div>
+      </div>
+      <div class="doc-specimen" data-layout="stack" data-code>
+        <div class="fd-player" data-fd-player data-state="loading">
+          <div class="fd-player-stage" aria-busy="true">
+            <video class="fd-player-media" controls playsinline aria-label="Ember onboarding recording"></video>
+            <div class="fd-player-veil"><span class="fd-player-wait" aria-hidden="true"></span><span class="fd-sr-only">Loading video</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-specimen" data-layout="stack" data-code>
+        <div class="fd-player" data-fd-player data-state="stopped" data-code="link-expired">
+          <div class="fd-player-stage">
+            <video class="fd-player-media" controls playsinline aria-label="Ember onboarding recording"></video>
+            <div class="fd-player-veil">
+              <div class="fd-empty" data-size="sm" role="alert">
+                <p class="fd-empty-title">Link expired</p>
+                <p class="fd-empty-text">Ask the person who shared the recording for a new link.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-specimen" data-layout="stack" data-code>
+        <div class="fd-player" data-fd-player data-state="stopped" data-code="too-many-viewers">
+          <div class="fd-player-stage">
+            <video class="fd-player-media" controls playsinline aria-label="Ember onboarding recording"></video>
+            <div class="fd-player-veil">
+              <div class="fd-empty" data-size="sm" role="alert">
+                <p class="fd-empty-title">Too many viewers</p>
+                <p class="fd-empty-text">All viewing slots are in use, so try again in a few minutes.</p>
+                <div class="fd-empty-actions"><button class="fd-btn" data-size="sm" type="button" data-fd-player-retry>Try again</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-specimen" data-layout="stack" data-code>
+        <div class="fd-player" data-fd-player data-state="stopped" data-code="offline">
+          <div class="fd-player-stage">
+            <video class="fd-player-media" controls playsinline aria-label="Ember onboarding recording"></video>
+            <div class="fd-player-veil">
+              <div class="fd-empty" data-size="sm" role="alert">
+                <p class="fd-empty-title">Offline</p>
+                <p class="fd-empty-text">Reconnect to the internet to watch the recording.</p>
+                <div class="fd-empty-actions"><button class="fd-btn" data-size="sm" type="button" data-fd-player-retry>Try again</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>The stage is 16:9 by default. Set its <code class="fd-code">data-ratio</code> to <code class="fd-code">wide</code>, <code class="fd-code">photo</code>, <code class="fd-code">square</code> or <code class="fd-code">tall</code> to match the recording.</li>
+      <li>The video supplies the transport and seeking. The product supplies each quality, caption or audio picker and omits a picker with one choice.</li>
+      <li><code class="fd-code">data-fd-player</code> follows the video's load, playback and error events. Use <code class="fd-code">content.setPlayerState(player, 'stopped', { code, title, text, retry })</code> for a product reason. Set <code class="fd-code">retry: true</code> only when retrying can help. Cancel <code class="fd-code">fd:retry</code> to run your own retry. Otherwise Fire calls <code class="fd-code">video.load()</code>.</li>
+      <li>The session watermark moves every 30 seconds. Set <code class="fd-code">data-mark-every</code> on the player to change the interval in seconds.</li>
+    </ul>
+  </section>
+
   <section class="doc-section" id="qr">
     <div class="doc-section-head">
       <h2 class="fd-h3">QR code</h2>

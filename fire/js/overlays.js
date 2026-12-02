@@ -1748,7 +1748,7 @@ function undoHeld(t) {
   endHeld(t);
   emit(holdTarget(t), 'fd:undo', { ...(t.opts.detail || {}), toast: t.id });
   t.opts.onUndo?.(t.id);
-  updateToast(t.id, { title: t.opts.undone ?? fdLabel(t.el, 'toast.stopped', 'Stopped'), description: fdLabel(t.el, 'toast.nothing-sent', 'Nothing was sent.'), tone: 'neutral', icon: 'undo-2', hold: false, target: undefined, duration: undefined });
+  if (findToast(t.id)) updateToast(t.id, { title: t.opts.undone ?? fdLabel(t.el, 'toast.stopped', 'Stopped'), description: fdLabel(t.el, 'toast.nothing-sent', 'Nothing was sent.'), tone: 'neutral', icon: 'undo-2', hold: false, target: undefined, duration: undefined });
 }
 
 function commitHeld(t, cause) {
@@ -1757,7 +1757,7 @@ function commitHeld(t, cause) {
   const go = emit(holdTarget(t), 'fd:commit', { ...(t.opts.detail || {}), toast: t.id, cause });
   t.opts.onCommit?.(t.id, cause);
   if (go) dismissToast(t.id);
-  else updateToast(t.id, { tone: 'loading', hold: false, description: undefined, target: undefined, duration: undefined });
+  else if (findToast(t.id)) updateToast(t.id, { tone: 'loading', hold: false, description: undefined, target: undefined, duration: undefined });
 }
 
 toast.hold = (opts = {}) => {

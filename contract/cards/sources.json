@@ -1,10 +1,11 @@
 {
   "id": "sources",
   "job": "Show where an answer came from, with numbered citations and a list of sources.",
-  "purpose": "Citation chips (18px mono pills) sit in the text; hovering or focusing one opens a card with the title, domain and snippet from its data attributes. A Sources list follows the answer in the same order, with a letter tile for each site. Never use a site's real logo.",
+  "purpose": "Hover or focus a citation chip to see the title, domain and snippet. The sources follow the answer in the same order, with a letter tile for each site. A recording source can link to a time in an fd-player.",
   "useWhen": [
     "An agent's claims come from pages and the person should be able to check each one.",
-    "A chat answer needs a compact scrolling row of sources under it."
+    "A chat answer needs a compact scrolling row of sources under it.",
+    "A recording source points to a moment the viewer can play."
   ],
   "avoidWhen": [
     {
@@ -39,6 +40,10 @@
     {
       "name": "card open",
       "how": "hover or focus on .fd-citation; Escape closes"
+    },
+    {
+      "name": "playing",
+      "how": "data-state=\"playing\" on the item while the player plays from its chosen time."
     }
   ],
   "variants": [
@@ -113,13 +118,21 @@
     {
       "class": "fd-sources-domain",
       "role": "The domain."
+    },
+    {
+      "class": "fd-source-time",
+      "role": "A link after the source name. Its href ends in #t=seconds and data-fd-seek names the player ID.",
+      "element": ["a"],
+      "inside": ["fd-sources-item"],
+      "attrs": { "href": true, "data-fd-seek": true }
     }
   ],
   "related": [
     "message",
     "chat-message",
     "hovercard",
-    "toolcall"
+    "toolcall",
+    "player"
   ],
   "keyboard": [
     {
@@ -129,6 +142,10 @@
     {
       "keys": "Tab",
       "does": "Focuses a chip and shows its card."
+    },
+    {
+      "keys": "Enter",
+      "does": "Plays the recording from the focused time link."
     }
   ],
   "example": "docs/agent.html#sources",

@@ -17,6 +17,9 @@
 
    Chip nav       <nav class="fd-chip-nav"><a class="fd-chip" aria-current="page"><i data-icon="…"></i><span>All</span></a></nav>
    Subnav         <nav class="fd-subnav"><a class="fd-subnav-item" aria-current="page"><i data-icon="user"></i><span>Account</span></a></nav>
+   Tree           nav.fd-tree[aria-label] > ul.fd-tree-list > li.fd-tree-item > div.fd-tree-row
+                  The row holds a button.fd-tree-toggle or .fd-tree-spacer, then a.fd-tree-link.
+                  A toggle controls an ul.fd-tree-list inside its item. Mark the current link with aria-current="page".
    Breadcrumb     <nav class="fd-breadcrumb" aria-label="Breadcrumb"><ol><li><a>…</a></li><li><span aria-current="page">…</span></li></ol></nav>
    Back           <a class="fd-back" href="…"><i data-icon="arrow-left"></i><span>Back to dashboard</span></a>
    Pagination     <nav class="fd-pagination"><p class="fd-pagination-info">Page <b>1</b> of 12</p><div class="fd-btn-group">…</div></nav>
@@ -346,6 +349,66 @@
   .fd-subnav-item:focus-visible, .fd-subnav-item:is([aria-current="page"], [aria-current="true"], [aria-selected="true"]):focus-visible { box-shadow: var(--fd-ring); border-radius: var(--fd-radius-full); }
   .fd-subnav-item > .fd-icon { width: var(--fd-icon-sm); height: var(--fd-icon-sm); }
   .fd-subnav-meta, .fd-subnav-sep { display: none; }
+}
+
+/* ---------- Folder tree ---------- */
+.fd-tree { min-inline-size: 0; }
+.fd-tree-list {
+  display: flex; flex-direction: column; gap: var(--fd-space-0-5);
+  margin: 0; padding: 0; list-style: none;
+}
+.fd-tree-item > .fd-tree-list {
+  padding-inline-start: var(--fd-space-3);
+  /* nav.js measures the list and reads these resolved motion tokens for its opening animation. */
+  animation-duration: var(--fd-dur-4);
+  animation-timing-function: var(--fd-ease-emphasized);
+}
+.fd-tree-list[hidden] { display: none; }
+.fd-tree-item, .fd-tree-row { min-inline-size: 0; }
+.fd-tree-row { display: flex; align-items: center; gap: var(--fd-space-1); }
+.fd-tree-toggle, .fd-tree-spacer { flex: none; }
+.fd-tree-spacer { inline-size: var(--fd-control-sm); }
+.fd-tree-toggle > * { transition: rotate var(--fd-dur-2) var(--fd-ease-out); }
+.fd-tree-toggle[aria-expanded="false"] > * { rotate: -90deg; }
+.fd-tree-toggle[aria-expanded="false"]:dir(rtl) > * { rotate: 90deg; }
+.fd-tree-link {
+  display: flex; flex: 1; align-items: center; gap: var(--fd-space-2);
+  min-inline-size: 0; min-block-size: var(--fd-control-sm); padding-inline: var(--fd-space-2);
+  border-radius: var(--fd-radius-lg); color: var(--fd-text-2);
+  font-size: var(--fd-text-sm); line-height: var(--fd-lh-sm); text-decoration: none;
+  transition: background-color var(--fd-dur-2) var(--fd-ease-out), color var(--fd-dur-2) var(--fd-ease-out);
+}
+.fd-tree-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-tree-icon { display: grid; flex: none; place-items: center; color: var(--fd-text-3); }
+.fd-tree-count {
+  flex: none; margin-inline-start: auto; white-space: nowrap;
+  color: var(--fd-text-3); font-family: var(--fd-font-mono); font-size: var(--fd-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* An open folder's toggle is not a held button: no fill unless hovered. */
+.fd-tree-toggle[aria-expanded="true"]:not(:hover, :active) { background: transparent; }
+/* Loading: a row the shape of a folder name (base.css's fd-pulse, so the tree needs no skeleton code). */
+.fd-tree-wait {
+  flex: 1; max-inline-size: 60%; block-size: var(--fd-space-2); margin-block: calc((var(--fd-control-sm) - var(--fd-space-2)) / 2);
+  margin-inline-start: var(--fd-space-2); border-radius: var(--fd-radius-full); background: var(--fd-skeleton-fill, light-dark(color-mix(in srgb, var(--fd-wash) 11%, transparent), color-mix(in srgb, var(--fd-wash) 17%, transparent)));
+  animation: fd-pulse var(--fd-loop-pulse) var(--fd-ease-in-out) infinite;
+}
+.fd-tree-item[data-loading] + .fd-tree-item[data-loading] .fd-tree-wait { max-inline-size: 40%; }
+.fd-tree-link:hover { background: var(--fd-fill); color: var(--fd-text); }
+.fd-tree-link:is([aria-current="page"], [data-drop="over"]) { background: var(--fd-accent-8); color: var(--fd-accent-text); }
+.fd-tree-link:is([aria-current="page"], [data-drop="over"]) > :is(.fd-tree-icon, .fd-tree-count) { color: inherit; }
+.fd-tree-link[data-drop="ready"] {
+  outline: var(--fd-hairline) dashed var(--fd-line-strong);
+  outline-offset: calc(-1 * var(--fd-hairline));
+}
+.fd-tree-link[data-drop="over"] {
+  outline: var(--fd-hairline) solid var(--fd-accent);
+  outline-offset: calc(-1 * var(--fd-hairline));
+}
+.fd-tree-link:focus-visible { box-shadow: var(--fd-ring); }
+@media (prefers-reduced-motion: reduce) {
+  .fd-tree-toggle > *, .fd-tree-link { transition: none; }
+  .fd-tree-wait { animation: none; }
 }
 
 /* ---------- Breadcrumb ---------- */

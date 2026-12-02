@@ -1192,19 +1192,26 @@ button.fd-doc-endpoint-path:hover .fd-doc-endpoint-copy { color: var(--fd-text-2
   /* The container can't restyle itself, so its direct children take the phone metrics. */
   .fd-doc > * { --_doc-tools-h: var(--fd-doc-tools-h); --_doc-crumbs-h: var(--fd-doc-crumbs-h); --_doc-top-h: calc(var(--_doc-tools-h) + var(--_doc-crumbs-h)); --_doc-sticky: calc(var(--_doc-top-h) + var(--fd-space-4)); }
   .fd-doc-top-row[data-row="tools"] { display: flex; padding-inline: var(--fd-space-3) var(--fd-space-2); }
-  .fd-doc-top-row[data-row="sections"] { display: none; }
   .fd-doc-top-row[data-row="crumbs"] { display: flex; height: var(--_doc-crumbs-h); padding-inline: var(--fd-space-5); border-top: var(--fd-hairline) solid var(--fd-line-faint); }
   .fd-doc-top-start { flex: 1 1 auto; }
   .fd-doc-top .fd-doc-search, .fd-doc-top [data-doc-hide~="sm"], .fd-doc-top-links { display: none; }
   .fd-doc-top [data-doc-show="sm"] { display: inline-flex; }
   .fd-doc-body { grid-template-columns: minmax(0, 1fr); }
-  .fd-doc-body > .fd-doc-nav { display: none; }
   .fd-doc-content { padding-top: var(--fd-space-8); }
   .fd-doc-release { grid-template-columns: minmax(0, 1fr); }
   .fd-doc-release-date { position: static; display: flex; align-items: center; margin-bottom: var(--fd-space-3); }
   .fd-doc-release-body { padding-inline-start: var(--fd-space-5); }
   .fd-doc-footer-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fd-doc-footer-brand { grid-column: 1 / -1; }
+
+  @media not (scripting: none) {
+    .fd-doc-top-row[data-row="sections"], .fd-doc-body > .fd-doc-nav { display: none; }
+  }
+  /* With scripting off, keep the written navigation in the page on small screens. */
+  @media (scripting: none) {
+    .fd-doc-top-row[data-row="crumbs"] { display: none; }
+    .fd-doc-body > .fd-doc-nav { position: static; block-size: auto; }
+  }
 }
 @container fd-doc (max-width: 639.98px) {
   .fd-doc > * { --_doc-px: var(--fd-space-5); }

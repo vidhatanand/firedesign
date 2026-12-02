@@ -60,6 +60,7 @@ const OVERRIDES = {
   delta: { crop: '.fd-decision-lead:has(.fd-delta)' },
   panel: { spec: 'aside.fd-panel', crop: 'aside.fd-panel' },
   sidebar: { crop: '.fd-sidebar', w: 1200 },
+  tree: { crop: '.fd-tree[aria-label="Saved crawl collections"]', w: 1200 },
   impact: { open: '[data-fd-preview-open]', shot: '.fd-impact', m: 16 },   // the result of the preview, which is closed until the button is pressed
   preview: { open: '[data-fd-preview-open]' },
   back: { crop: '.fd-back' },

@@ -19,6 +19,8 @@
  *  .fd-toolcall-head[aria-expanded] toggles its `.fd-toolcall-panel`.
  *  .fd-reasoning-toggle             toggles its `.fd-reasoning-panel`.
  *  .fd-citation                     shows a hover/focus card from data-title, data-domain, data-snippet.
+ *  .fd-source-time[data-fd-seek]      plays the named .fd-player at the seconds in the link's #t= fragment.
+ *                                   .fd-sources-item[data-state="playing"] follows that playback. Label: sources.play-from.
  *  .fd-message-action[data-action]  copy | up | down | retry | open — copy copies the message text, up/down are an
  *                                   exclusive pair; every action emits `fd:action` (detail: { action, message }).
  *  .fd-session-list-spinner         animated braille spinner.        [data-fd-elapsed]  live mm:ss from data-start.
@@ -34,7 +36,7 @@
  *      appendMessage(thread, role, html) → element.
  * Events: fd:submit, fd:stop, fd:change, fd:action, fd:open, fd:close.
  */
-import { $, $$, on, once, emit, copyText, ensureId, position, autoUpdate, reducedMotion } from './core.js';
+import { $, $$, on, once, emit, copyText, ensureId, position, autoUpdate, reducedMotion, label } from './core.js';
 import { icon } from './icons.js';
 import { init as initCode, renderJSON, getJSON, copied } from './code.js';
 
@@ -623,6 +625,47 @@ function initDemoThread(thread) {
 /* ==========================================================================
    Delegated behaviour (bound once)
    ========================================================================== */
+const SOURCE_TIME = '.fd-sources a.fd-source-time[data-fd-seek][href]';
+let sourcePlayback;
+
+function seekSource(event, link) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const item = link.closest('.fd-sources-item');
+  const player = link.ownerDocument.getElementById(link.dataset.fdSeek);
+  const media = player?.matches('.fd-player') && $(':scope > .fd-player-stage > video.fd-player-media', player);
+  const seconds = Number(/^#t=(\d+(?:\.\d+)?)$/.exec(link.hash)?.[1]);
+  if (!item || !media || !Number.isFinite(seconds)) return;
+  event.preventDefault();
+  sourcePlayback?.();
+
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  let started = false;
+  const clear = () => {
+    if (controller.signal.aborted) return;
+    controller.abort();
+    if (item.dataset.state === 'playing') delete item.dataset.state;
+    sourcePlayback = undefined;
+  };
+  const markPlaying = () => {
+    if (started && !controller.signal.aborted && !media.paused && !media.ended && !media.seeking) item.dataset.state = 'playing';
+  };
+  const playing = () => { started = true; markPlaying(); };
+  sourcePlayback = clear;
+  media.addEventListener('playing', playing, options);
+  media.addEventListener('seeked', markPlaying, options);
+  for (const type of ['pause', 'ended', 'error', 'emptied']) media.addEventListener(type, clear, options);
+  media.currentTime = seconds;
+  media.play().then(playing, clear);
+
+  const rect = player.getBoundingClientRect();
+  const { innerHeight, innerWidth } = link.ownerDocument.defaultView;
+  if (rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) {
+    player.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    media.focus({ preventScroll: true });
+  }
+}
+
 function bindGlobal() {
   if (!once(document, 'fd-agent-global')) return;
 
@@ -703,6 +746,7 @@ function bindGlobal() {
   on(document, 'click', '.fd-reasoning-toggle', (e, btn) => toggleDisclosure(btn));
 
   // Citations
+  on(document, 'click', SOURCE_TIME, seekSource);
   on(document, 'pointerover', '.fd-citation', (e, el) => {
     if (e.pointerType === 'touch' || cardFor === el) return;
     clearTimeout(cardTimer);
@@ -791,6 +835,9 @@ function bindGlobal() {
 /** Wire every agent-family block inside `root`. Idempotent. */
 export function init(root = document) {
   bindGlobal();
+  scope(root, SOURCE_TIME).forEach((link) => {
+    link.setAttribute('aria-label', label(link, 'sources.play-from', 'Play from {time}', { time: link.textContent.trim() }));
+  });
   scope(root, '.fd-composer').forEach(initComposer);
   scope(root, '.fd-toolcall').forEach(initToolcall);
   scope(root, '.fd-reasoning').forEach(initReasoning);

@@ -1,5 +1,5 @@
 {
-  "fire": "0.15.1",
+  "fire": "0.16.0",
   "components": [
     {
       "id": "accordion",
@@ -1630,7 +1630,8 @@
           "back",
           "steps",
           "page-head",
-          "topbar"
+          "topbar",
+          "tree"
         ],
         "keyboard": [
           {
@@ -1666,6 +1667,9 @@
           ""
         ],
         "data-fd-chat-expand": [
+          ""
+        ],
+        "data-fd-player-retry": [
           ""
         ],
         "data-icon-only": [
@@ -7138,14 +7142,19 @@
           ]
         }
       },
-      "stateAttributes": {},
+      "stateAttributes": {
+        "data-state": [
+          "changed",
+          "expired"
+        ]
+      },
       "element": null,
       "events": [],
       "docs": "docs/decisions.html#brief",
       "card": {
         "id": "decision",
         "job": "Show what a decision changes, who it touches, the evidence and who signs, so a person can decide in seconds.",
-        "purpose": "A card that asks the question as its title, then four numbered parts in reading order: the change, who it touches, the evidence, and who signs or what happens if nobody decides. The parts sit two by two and stack into one column when the brief is narrow. Once decided, an outcome strip at the foot says who decided, when, why, and until when Undo works.",
+        "purpose": "A card that asks the question as its title, then four numbered parts in reading order: the change, who it touches, the evidence, and who signs or what happens if nobody decides. The parts sit two by two and stack into one column when the brief is narrow. Once decided, an outcome strip at the foot says who decided, when, why, and until when Undo works. The server must refuse an approval when the object's version or the deadline no longer matches the request.",
         "useWhen": [
           "A person must approve or decline something that costs money, grants access or ships a change.",
           "An agent proposes an action and a person signs it.",
@@ -7197,7 +7206,11 @@
           },
           {
             "name": "expired",
-            "how": "fd-decision-outcome data-tone=\"warning\": nobody decided in time"
+            "how": "fd-decision-outcome data-tone=\"warning\": nobody decided in time. setDecisionState(decision, 'expired', …) produces it."
+          },
+          {
+            "name": "changed",
+            "how": "data-state=\"changed\" closes the commit and names the new version in fd-decision-outcome"
           }
         ],
         "variants": [],
@@ -7275,7 +7288,8 @@
         "example": "docs/decisions.html#brief",
         "provenance": [
           "docs/decisions.html",
-          "fire/components/content.css"
+          "fire/components/content.css",
+          "fire/js/content.js"
         ],
         "since": "0.7.0"
       }
@@ -8856,6 +8870,10 @@
           {
             "when": "A decorative texture behind content.",
             "instead": "texture"
+          },
+          {
+            "when": "A viewer watches a recording or live broadcast with playback states.",
+            "instead": "player"
           }
         ],
         "aka": [
@@ -13038,7 +13056,8 @@
           "codeblock",
           "table",
           "viewswitch",
-          "schema"
+          "schema",
+          "tree"
         ],
         "keyboard": [
           {
@@ -17458,6 +17477,219 @@
       }
     },
     {
+      "id": "player",
+      "name": "Player",
+      "family": "Content",
+      "kind": "component",
+      "root": "fd-player",
+      "classes": [
+        "fd-player",
+        "fd-player-mark",
+        "fd-player-media",
+        "fd-player-stage",
+        "fd-player-tools",
+        "fd-player-veil",
+        "fd-player-wait"
+      ],
+      "attributes": {
+        "data-code": [
+          "*"
+        ],
+        "data-fd-player": [
+          ""
+        ],
+        "data-kind": [
+          "live",
+          "video"
+        ],
+        "data-mark-every": [
+          "*"
+        ]
+      },
+      "partAttributes": {
+        "fd-player-stage": {
+          "data-ratio": [
+            "photo",
+            "square",
+            "tall",
+            "wide"
+          ]
+        }
+      },
+      "stateAttributes": {
+        "data-state": [
+          "loading",
+          "ready",
+          "stopped"
+        ]
+      },
+      "element": null,
+      "events": [
+        "fd:retry"
+      ],
+      "docs": "docs/content.html#player",
+      "card": {
+        "id": "player",
+        "job": "Play a recording or a live broadcast, and say plainly when it cannot.",
+        "purpose": "A fixed stage for native video, with a loading veil, a stop reason and an optional session watermark. The transport and seeking are the media element's. The product supplies quality, captions and audio pickers, and omits any picker with only one choice.",
+        "useWhen": [
+          "A viewer watches a recording or a live broadcast.",
+          "The viewer needs to know why playback stopped and whether to try again."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A docs page shows a demo clip.",
+            "instead": "doc-frame"
+          },
+          {
+            "when": "A row shows a still from the recording.",
+            "instead": "thumb"
+          }
+        ],
+        "aka": [
+          "video player",
+          "media player",
+          "viewer",
+          "playback",
+          "live stream"
+        ],
+        "surfaces": [
+          "app",
+          "website",
+          "phone"
+        ],
+        "data": [
+          "record"
+        ],
+        "states": [
+          {
+            "name": "loading",
+            "how": "data-state=\"loading\" shows a skeleton and the stage has aria-busy=\"true\"."
+          },
+          {
+            "name": "ready",
+            "how": "data-state=\"ready\" exposes the native video controls."
+          },
+          {
+            "name": "stopped",
+            "how": "setPlayerState(player, 'stopped', { code, title, text, retry }) shows an alert with optional Try again."
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-kind",
+            "value": "video",
+            "useWhen": "Play a recording. This is the default."
+          },
+          {
+            "attribute": "data-kind",
+            "value": "live",
+            "useWhen": "Play a live broadcast. Put a Live badge at the start of the stage."
+          },
+          {
+            "attribute": "data-ratio",
+            "value": "wide",
+            "useWhen": "Use a 21:9 stage."
+          },
+          {
+            "attribute": "data-ratio",
+            "value": "photo",
+            "useWhen": "Use a 4:3 stage."
+          },
+          {
+            "attribute": "data-ratio",
+            "value": "square",
+            "useWhen": "Use a 1:1 stage."
+          },
+          {
+            "attribute": "data-ratio",
+            "value": "tall",
+            "useWhen": "Use a 9:16 stage for portrait video."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-player",
+            "role": "The stage and its tools. Add data-fd-player to follow native media events.",
+            "skeleton": "<div class=\"fd-player\" data-fd-player><div class=\"fd-player-stage\"><video class=\"fd-player-media\" controls playsinline></video></div></div>"
+          },
+          {
+            "class": "fd-player-stage",
+            "role": "The fixed frame, 16:9 by default.",
+            "required": true,
+            "parent": [
+              "fd-player"
+            ]
+          },
+          {
+            "class": "fd-player-media",
+            "role": "The native video element.",
+            "required": true,
+            "element": [
+              "video"
+            ],
+            "parent": [
+              "fd-player-stage"
+            ],
+            "attrs": {
+              "controls": true,
+              "playsinline": true
+            }
+          },
+          {
+            "class": "fd-player-veil",
+            "role": "The loading skeleton or the stop alert.",
+            "parent": [
+              "fd-player-stage"
+            ]
+          },
+          {
+            "class": "fd-player-mark",
+            "role": "The optional session watermark. Set data-mark-every in seconds on the player to change its interval.",
+            "parent": [
+              "fd-player-stage"
+            ],
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "class": "fd-player-tools",
+            "role": "A wrapping row of product pickers.",
+            "parent": [
+              "fd-player"
+            ]
+          },
+          {
+            "class": "fd-player-wait",
+            "role": "The loading bar inside the veil."
+          }
+        ],
+        "related": [
+          "doc-frame",
+          "thumb",
+          "empty",
+          "skeleton",
+          "select",
+          "badge",
+          "sources"
+        ],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "does": "Reaches the native controls, the pickers and Try again when offered."
+          }
+        ],
+        "example": "docs/content.html#player",
+        "provenance": [
+          "docs/content.html",
+          "fire/components/content.css",
+          "fire/js/content.js"
+        ],
+        "since": "0.16.0"
+      }
+    },
+    {
       "id": "playground",
       "name": "Playground",
       "family": "Agent",
@@ -21657,7 +21889,8 @@
           "topbar",
           "mobile-nav",
           "tabs",
-          "brand"
+          "brand",
+          "tree"
         ],
         "keyboard": [
           {
@@ -25440,6 +25673,7 @@
         "fd-citation-card-meta",
         "fd-citation-card-snippet",
         "fd-citation-card-title",
+        "fd-source-time",
         "fd-sources",
         "fd-sources-count",
         "fd-sources-domain",
@@ -25462,6 +25696,11 @@
             "bottom"
           ]
         },
+        "fd-source-time": {
+          "data-fd-seek": [
+            "*"
+          ]
+        },
         "fd-sources-tile": {
           "data-tone": [
             "info",
@@ -25471,17 +25710,22 @@
           ]
         }
       },
-      "stateAttributes": {},
+      "stateAttributes": {
+        "data-state": [
+          "playing"
+        ]
+      },
       "element": null,
       "events": [],
       "docs": "docs/agent.html#sources",
       "card": {
         "id": "sources",
         "job": "Show where an answer came from, with numbered citations and a list of sources.",
-        "purpose": "Citation chips (18px mono pills) sit in the text; hovering or focusing one opens a card with the title, domain and snippet from its data attributes. A Sources list follows the answer in the same order, with a letter tile for each site. Never use a site's real logo.",
+        "purpose": "Hover or focus a citation chip to see the title, domain and snippet. The sources follow the answer in the same order, with a letter tile for each site. A recording source can link to a time in an fd-player.",
         "useWhen": [
           "An agent's claims come from pages and the person should be able to check each one.",
-          "A chat answer needs a compact scrolling row of sources under it."
+          "A chat answer needs a compact scrolling row of sources under it.",
+          "A recording source points to a moment the viewer can play."
         ],
         "avoidWhen": [
           {
@@ -25516,6 +25760,10 @@
           {
             "name": "card open",
             "how": "hover or focus on .fd-citation; Escape closes"
+          },
+          {
+            "name": "playing",
+            "how": "data-state=\"playing\" on the item while the player plays from its chosen time."
           }
         ],
         "variants": [
@@ -25590,13 +25838,28 @@
           {
             "class": "fd-sources-domain",
             "role": "The domain."
+          },
+          {
+            "class": "fd-source-time",
+            "role": "A link after the source name. Its href ends in #t=seconds and data-fd-seek names the player ID.",
+            "element": [
+              "a"
+            ],
+            "inside": [
+              "fd-sources-item"
+            ],
+            "attrs": {
+              "href": true,
+              "data-fd-seek": true
+            }
           }
         ],
         "related": [
           "message",
           "chat-message",
           "hovercard",
-          "toolcall"
+          "toolcall",
+          "player"
         ],
         "keyboard": [
           {
@@ -25606,6 +25869,10 @@
           {
             "keys": "Tab",
             "does": "Focuses a chip and shows its card."
+          },
+          {
+            "keys": "Enter",
+            "does": "Plays the recording from the focused time link."
           }
         ],
         "example": "docs/agent.html#sources",
@@ -25886,7 +26153,8 @@
           "panel",
           "page",
           "grid",
-          "subnav"
+          "subnav",
+          "tree"
         ],
         "keyboard": [],
         "example": "docs/shell.html#split",
@@ -26792,6 +27060,10 @@
           {
             "when": "The items are categories in a catalogue.",
             "instead": "chip-nav"
+          },
+          {
+            "when": "The links are folders nested several levels deep.",
+            "instead": "tree"
           }
         ],
         "aka": [
@@ -26843,7 +27115,8 @@
           "tabs",
           "toc",
           "chip-nav",
-          "split"
+          "split",
+          "tree"
         ],
         "keyboard": [
           {
@@ -29159,6 +29432,7 @@
           "avatar",
           "tile",
           "doc-frame",
+          "player",
           "site-media",
           "table",
           "list",
@@ -30457,6 +30731,255 @@
           "fire/js/shell.js"
         ],
         "since": "0.1.0"
+      }
+    },
+    {
+      "id": "tree",
+      "name": "Tree",
+      "family": "Navigation",
+      "kind": "component",
+      "root": "fd-tree",
+      "classes": [
+        "fd-tree",
+        "fd-tree-count",
+        "fd-tree-icon",
+        "fd-tree-item",
+        "fd-tree-link",
+        "fd-tree-list",
+        "fd-tree-name",
+        "fd-tree-row",
+        "fd-tree-spacer",
+        "fd-tree-toggle",
+        "fd-tree-wait"
+      ],
+      "attributes": {},
+      "partAttributes": {
+        "fd-tree-item": {
+          "data-loading": [
+            ""
+          ]
+        },
+        "fd-tree-link": {
+          "data-drop": [
+            "over",
+            "ready"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:close",
+        "fd:open"
+      ],
+      "docs": "docs/navigation.html#tree",
+      "card": {
+        "id": "tree",
+        "job": "Move between nested folders and see which one is open.",
+        "purpose": "Nested lists of folder links with counts and a toggle for each branch. Fire opens the path to the current folder on init. Put the tree in a panel in a start-side split beside the folder contents. On a phone, wrap it in a disclosure labelled with the current folder, above the contents.",
+        "useWhen": [
+          "People browse folders several levels deep beside the contents of the current folder."
+        ],
+        "avoidWhen": [
+          {
+            "when": "There is one level of pages.",
+            "instead": "subnav"
+          },
+          {
+            "when": "People only need the way up from the current page.",
+            "instead": "breadcrumb"
+          },
+          {
+            "when": "The links are the app's own destinations.",
+            "instead": "sidebar"
+          },
+          {
+            "when": "The tree is data people need to inspect.",
+            "instead": "json"
+          }
+        ],
+        "aka": [
+          "folder tree",
+          "file tree",
+          "nested navigation",
+          "hierarchy"
+        ],
+        "surfaces": [
+          "app",
+          "phone"
+        ],
+        "data": [
+          "list"
+        ],
+        "states": [
+          {
+            "name": "current",
+            "how": "aria-current=\"page\" on one link"
+          },
+          {
+            "name": "closed",
+            "how": "aria-expanded=\"false\" on the toggle and hidden on its child list"
+          },
+          {
+            "name": "open",
+            "how": "aria-expanded=\"true\" on the toggle and no hidden attribute on its child list"
+          },
+          {
+            "name": "drop target",
+            "how": "data-drop=\"ready\" on eligible links and data-drop=\"over\" on the link under the pointer"
+          },
+          {
+            "name": "loading",
+            "how": "Items with data-loading hold an fd-tree-wait bar; Fire adds two to a branch that opens empty"
+          }
+        ],
+        "variants": [],
+        "parts": [
+          {
+            "class": "fd-tree",
+            "role": "The named navigation landmark.",
+            "element": [
+              "nav"
+            ],
+            "attrs": {
+              "aria-label": true
+            }
+          },
+          {
+            "class": "fd-tree-list",
+            "role": "One level. A nested list has the id its toggle controls.",
+            "required": true,
+            "element": [
+              "ul"
+            ],
+            "parent": [
+              "fd-tree",
+              "fd-tree-item"
+            ]
+          },
+          {
+            "class": "fd-tree-item",
+            "role": "One folder and its child list, if it has one.",
+            "required": true,
+            "element": [
+              "li"
+            ],
+            "parent": [
+              "fd-tree-list"
+            ]
+          },
+          {
+            "class": "fd-tree-row",
+            "role": "The toggle or spacer, followed by the link.",
+            "required": true,
+            "element": [
+              "div"
+            ],
+            "parent": [
+              "fd-tree-item"
+            ]
+          },
+          {
+            "class": "fd-tree-toggle",
+            "role": "An icon-only ghost button with a chevron and an accessible name.",
+            "element": [
+              "button"
+            ],
+            "parent": [
+              "fd-tree-row"
+            ],
+            "attrs": {
+              "aria-controls": true,
+              "aria-expanded": true
+            }
+          },
+          {
+            "class": "fd-tree-spacer",
+            "role": "Keeps the toggle's place for a folder without children.",
+            "element": [
+              "span"
+            ],
+            "parent": [
+              "fd-tree-row"
+            ]
+          },
+          {
+            "class": "fd-tree-link",
+            "role": "The link to the folder.",
+            "element": [
+              "a"
+            ],
+            "parent": [
+              "fd-tree-row"
+            ],
+            "attrs": {
+              "href": true
+            }
+          },
+          {
+            "class": "fd-tree-icon",
+            "role": "The folder icon.",
+            "parent": [
+              "fd-tree-link"
+            ]
+          },
+          {
+            "class": "fd-tree-name",
+            "role": "The folder name, clipped to one line with an ellipsis.",
+            "parent": [
+              "fd-tree-link"
+            ]
+          },
+          {
+            "class": "fd-tree-count",
+            "role": "The optional item count, with its noun in an fd-sr-only span.",
+            "parent": [
+              "fd-tree-link"
+            ]
+          },
+          {
+            "class": "fd-tree-wait",
+            "role": "A loading row's bar, in place of a link while folders load.",
+            "element": [
+              "span"
+            ],
+            "parent": [
+              "fd-tree-row"
+            ]
+          }
+        ],
+        "related": [
+          "subnav",
+          "breadcrumb",
+          "sidebar",
+          "json",
+          "panel",
+          "split",
+          "accordion",
+          "list",
+          "skeleton"
+        ],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "does": "Moves through visible toggles and links."
+          },
+          {
+            "keys": "Enter",
+            "does": "Follows a link or opens or closes a branch with its toggle."
+          },
+          {
+            "keys": "Space",
+            "does": "Opens or closes a branch with its toggle."
+          }
+        ],
+        "example": "docs/navigation.html#tree",
+        "provenance": [
+          "docs/navigation.html",
+          "fire/components/nav.css",
+          "fire/js/nav.js"
+        ],
+        "since": "0.16.0"
       }
     },
     {
@@ -32603,6 +33126,13 @@
     "fd-plan-per": "plan",
     "fd-plan-pitch": "plan",
     "fd-plan-price": "plan",
+    "fd-player": "player",
+    "fd-player-mark": "player",
+    "fd-player-media": "player",
+    "fd-player-stage": "player",
+    "fd-player-tools": "player",
+    "fd-player-veil": "player",
+    "fd-player-wait": "player",
     "fd-playground": "playground",
     "fd-playground-agent": "playground",
     "fd-playground-bar": "playground",
@@ -33022,6 +33552,7 @@
     "fd-snippet-step-title": "snippet",
     "fd-snippet-steps": "snippet",
     "fd-snippet-text": "snippet",
+    "fd-source-time": "sources",
     "fd-sources": "sources",
     "fd-sources-count": "sources",
     "fd-sources-domain": "sources",
@@ -33198,6 +33729,17 @@
     "fd-topbar-brand": "topbar",
     "fd-topbar-dot": "topbar",
     "fd-topbar-title": "topbar",
+    "fd-tree": "tree",
+    "fd-tree-count": "tree",
+    "fd-tree-icon": "tree",
+    "fd-tree-item": "tree",
+    "fd-tree-link": "tree",
+    "fd-tree-list": "tree",
+    "fd-tree-name": "tree",
+    "fd-tree-row": "tree",
+    "fd-tree-spacer": "tree",
+    "fd-tree-toggle": "tree",
+    "fd-tree-wait": "tree",
     "fd-truncate": "text",
     "fd-tweaks": "tweaks",
     "fd-tweaks-body": "tweaks",
@@ -33997,6 +34539,9 @@
           "{ target }",
           "{ group }",
           "{ trigger }"
+        ],
+        "nav": [
+          "{ open, item }"
         ]
       }
     },
@@ -34098,8 +34643,20 @@
       }
     },
     "fd:open": {
-      "detail": "",
-      "shapes": {}
+      "detail": "{ open, item }",
+      "shapes": {
+        "nav": [
+          "{ open, item }"
+        ]
+      }
+    },
+    "fd:retry": {
+      "detail": "{ code }",
+      "shapes": {
+        "content": [
+          "{ code }"
+        ]
+      }
     },
     "fd:rotate": {
       "detail": "{}",
@@ -34883,6 +35440,11 @@
       "path": "templates/docs-home.html",
       "title": "Docs home",
       "job": "A landing page with a large search, start-here cards, the endpoint grid and popular guides."
+    },
+    {
+      "path": "templates/docs-shell-static.html",
+      "title": "Static docs shell",
+      "job": "Write a docs page on Fire's doc shell at build time, readable before any script runs."
     },
     {
       "path": "templates/form.html",

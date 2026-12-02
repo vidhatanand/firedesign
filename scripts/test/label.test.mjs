@@ -35,6 +35,8 @@ test('placeholders are filled and unknown ones stay', () => {
     'color.${key}.${level}': ['color.page.pass', 'color.page.warn', 'color.page.fail', 'color.accent.pass', 'color.accent.fail'],
     'status.${status}': ['status.operational', 'status.degraded', 'status.outage', 'status.maintenance'],
     'theme.${key}': ['theme.light', 'theme.dark', 'theme.system'],
+    ...Object.fromEntries(['title', 'text'].map((part) => ['player.${code}.' + part,
+      ['aborted', 'network', 'decode', 'not-supported'].map((code) => `player.${code}.${part}`)])),
   };
   const used = new Set();
   const sources = fs.readdirSync(path.join(ROOT, 'fire/js')).filter((n) => n.endsWith('.js')).map((n) => `fire/js/${n}`);

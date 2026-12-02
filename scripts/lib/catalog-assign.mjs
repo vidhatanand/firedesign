@@ -36,6 +36,7 @@ export const EXTRA_ROOTS = {
   'fd-pending': 'Texture & loading',
   'fd-period': 'Overlays',             // the trigger of a date range with a compare band
   'fd-pick': 'Overlays',               // pickable object card
+  'fd-player': 'Content',              // frame around native video
   'fd-reason': 'Forms',                // a disabled control and the reason it is off
   'fd-result': 'Agent',
   'fd-running': 'Shell',               // the running-now pill and its popover list
@@ -80,6 +81,7 @@ export const EXTRA_ROOTS = {
   'fd-site-article': 'Website',        // 0.8: the reading page of a post, a report or a research paper
   'fd-site-media': 'Website',          // 0.8: a picture in a section (a part used inside sections: kind component)
   'fd-skip': 'Navigation',             // 0.13: the skip link (base.css, beside fd-sr-only), specimen on docs/navigation.html
+  'fd-tree': 'Navigation',             // Nested lists of folder links (nav.css, nav.js).
 };
 
 /** Classes (and their dash-descendants) that are parts of another component: class -> root of the component.
@@ -106,6 +108,7 @@ export const PART_OF = {
   'fd-quadrant': 'fd-chart',           // the quadrant is a type of chart (data-fd-chart="quadrant"), drawn into an fd-chart
   'fd-rail-tip': 'fd-sidebar',         // the collapsed sidebar's tip
   'fd-spin': 'fd-spinner',
+  'fd-source-time': 'fd-sources',
   'fd-stat': 'fd-stats',               // the figure and its row, delta and unit belong to the stats block
   'fd-stop-btn': 'fd-composer',
   'fd-syntax-comment': 'fd-codeblock',
@@ -258,6 +261,7 @@ export const FREE_ATTRIBUTES = {
   menu: ['data-fd-submenu', 'data-fd-when', 'data-fd-unless', 'data-value'], // the id of the sub-menu; the words an item needs, or must not find, in a row's data-fd-flags (overlays.js header); an item's value (overlays.js: data-value="7d"; filters.js: a value to filter by)
   'doc-frame': ['data-fd-src', 'data-fd-hosts', 'data-fd-alt'], // a picture frame's address, the hosts besides the page's that may serve it, its description (docsite.js header)
   pipeline: ['data-when'],             // the condition of a conditional stage (data.js header shows "failure")
+  player: ['data-code', 'data-mark-every'],
   running: ['data-fd-running'],        // the id of the popover whose rows the pill counts
   secret: ['data-noun'],               // the word the buttons name: "password", "API key", "signing secret"
   steps: ['data-current'],             // the 0-based index of the current step (nav.js header: data-current="n")
@@ -269,6 +273,7 @@ export const FREE_ATTRIBUTES = {
   draft: ['data-fd-draft-for'],        // the id of the field a draft fills
   'site-pricing': ['data-period'],     // a billing period's name, the segmented item's data-value (monthly, yearly)
   meter: ['data-value-text'],         // data.js: wording for the figure and aria-valuetext
+  sources: ['data-fd-seek'],          // the player id named by a time link
 };
 /* An icon name is free text (the lint's unknown-icon rule checks it against catalog.icons). The drawn icon,
  * svg.fd-icon[data-icon] (EXPORT I2), takes it on the icon's root; rules such as `.fd-badge > i[data-icon]` give it to
@@ -281,6 +286,9 @@ for (const id of ['icon', 'badge', 'banner', 'feature-list', 'status', 'tag', 't
 /** Values the docs or module headers state for a state no selector styles, or the unwritten default of a styled attribute.
  *  Key: a component id (the value is the component's own) or a class (the value is that part's). -> attribute -> values. */
 export const DEFAULT_VALUES = {
+  player: { 'data-fd-player': [''], 'data-kind': ['video', 'live'] },
+  'fd-source-time': { 'data-fd-seek': [''] },
+  button: { 'data-fd-player-retry': [''] },
   'file-upload': { 'data-folder': [''] },          // folder picker opt-in in dropzone-folders.js
   dialog: { 'data-size': ['md'] },                 // overlays.css: 480px, "default"
   sheet: { 'data-size': ['md'], 'data-side': ['right'] },   // docs/overlays.html: <dialog class="fd-sheet" data-side="right" data-size="md">; the CSS styles left and bottom
@@ -339,6 +347,8 @@ export const STATE_ATTRIBUTES = {
   'fd-snippet-copy': { 'data-state': [] },
   'fd-copy-next': { 'data-state': [] },              // 0.13, core.js showCopyNext: shown
   thumb: { 'data-state': [] },                       // 0.13, content.js: failed, when the picture does not load
+  player: { 'data-state': ['loading', 'ready', 'stopped'] },
+  'fd-sources-item': { 'data-state': ['playing'] },
   'fd-json-btn': { 'data-state': [] },
   'fd-log-btn': { 'data-state': [] },
   'fd-message-action': { 'data-state': [] },
@@ -405,6 +415,7 @@ export const STATE_ATTRIBUTES = {
   'fd-progress-steps': { 'data-current': [], 'data-done': [] },
   // the docs site's try-it form: docsite.js writes the fields and reads their type
   // decisions (content.js): a draft used or edited, a hold running, a commit held or sent, a preview gone stale, a narrow queue's view
+  'fd-decision': { 'data-state': [] },
   draft: { 'data-state': [] },
   'fd-commit': { 'data-state': ['committed'] },
   'fd-commit-budget': { 'data-state': [] },

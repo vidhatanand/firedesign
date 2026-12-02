@@ -141,7 +141,13 @@ test('decision-case: the held commit ends in the decided brief with the audit li
   assert.equal(await page.textContent('#dc-status'), 'Shipped');
   assert.match(await page.textContent('#dc-audit'), /aud_7k2m9q.*29 teams/);
   assert.equal(await page.isHidden('#dc-decide'), true);
+  assert.equal(await page.isVisible('#dc-revert'), true);
+  assert.equal(await page.locator('#dc-revert').innerText(), 'Undo the change');
+  assert.match(await page.textContent('#dc-outcome .fd-decision-actions'), /Works until Nov 25/);
+  assert.equal(await page.isHidden('#dc-commit .fd-hold-undo'), true);
   assert.equal(await page.getAttribute('#dc-step-approve', 'data-state'), 'done');
+  await page.click('#dc-revert');
+  await page.waitForSelector('.fd-toast[data-held]');
   await page.close();
 });
 

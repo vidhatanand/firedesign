@@ -366,6 +366,65 @@ button.fd-card[data-interactive] { font: inherit; width: 100%; }
 /* In a list row the thumb takes the lead column. */
 .fd-list-row > .fd-thumb { grid-column: 1; margin-inline-end: var(--fd-space-3); }
 
+/* ---------- Player: a fixed stage for native video and a row for product pickers ---------- */
+:where(.fd-player) {
+  display: flex; flex-direction: column; gap: var(--fd-space-3); min-inline-size: 0;
+}
+:where(.fd-player-stage) {
+  /* A player stays dark in both themes: the stage is a dark scope, so its veil, skeleton and message follow. */
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; color-scheme: dark;
+  border-radius: var(--fd-radius-xl); background: var(--fd-bg); color: var(--fd-text);
+}
+:where(.fd-player-stage)[data-ratio="wide"] { aspect-ratio: 21 / 9; }
+:where(.fd-player-stage)[data-ratio="photo"] { aspect-ratio: 4 / 3; }
+:where(.fd-player-stage)[data-ratio="square"] { aspect-ratio: 1; }
+:where(.fd-player-stage)[data-ratio="tall"] { aspect-ratio: 9 / 16; }
+:where(.fd-player-media) {
+  position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: contain;
+}
+video:where(.fd-player-media):focus-visible { box-shadow: var(--fd-ring-inset); }
+:where(.fd-player-tools) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--fd-space-2);
+}
+:where(.fd-player-stage > .fd-badge) {
+  position: absolute; z-index: 1; inset-block-start: var(--fd-space-2); inset-inline-start: var(--fd-space-2);
+  pointer-events: none;
+}
+.fd-player:not([data-kind="live"]) > .fd-player-stage > .fd-badge { display: none; }
+:where(.fd-player-veil) {
+  position: absolute; inset: 0; display: grid; align-items: safe center; justify-items: center; overflow: auto;
+  background: var(--fd-surface); color: var(--fd-text);
+}
+:where(.fd-player[data-state="loading"]) :where(.fd-player-veil) { background: var(--fd-bg-sunken); }
+.fd-player:not([data-state="loading"], [data-state="stopped"]) .fd-player-veil,
+.fd-player-veil[hidden] { display: none; }
+.fd-player-wait {
+  /* Loading: one shimmering bar on the dark stage (base.css's fd-shimmer, so the player needs no skeleton code). */
+  inline-size: 40%; block-size: var(--fd-space-2); border-radius: var(--fd-radius-full);
+  background: var(--fd-skeleton-fill, light-dark(color-mix(in srgb, var(--fd-wash) 11%, transparent), color-mix(in srgb, var(--fd-wash) 17%, transparent))) linear-gradient(90deg, transparent 30%, var(--fd-skeleton-sheen, light-dark(color-mix(in srgb, var(--fd-wash) 6%, transparent), color-mix(in srgb, var(--fd-wash) 9%, transparent))) 50%, transparent 70%) 0 0 / 200% 100% no-repeat;
+  animation: fd-shimmer var(--fd-loop-shimmer) var(--fd-ease-in-out) infinite both;
+}
+@media (prefers-reduced-motion: reduce) { .fd-player-wait { animation: none; } }
+.fd-player .fd-player-veil > :where(.fd-empty)[role="alert"] { padding: var(--fd-space-3); overflow-wrap: anywhere; }
+.fd-player .fd-player-veil :where(.fd-empty-actions) { margin-block-start: var(--fd-space-2); }
+:where(.fd-player-mark) {
+  --_player-mark-x: 90%; --_player-mark-y: 20%; --_player-mark-dir: -1;
+  position: absolute; inset-inline-start: var(--_player-mark-x); inset-block-start: calc(var(--_player-mark-y) * 0.8);
+  /* Subtract the same fraction of the mark's size to fit it in the safe area at every step of the glide. */
+  translate: calc(var(--_player-mark-x) * var(--_player-mark-dir)) calc(var(--_player-mark-y) * -1);
+  max-inline-size: 90%; max-block-size: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding-inline: var(--fd-space-1-5); border-radius: var(--fd-radius-sm);
+  background: var(--fd-surface-inverse); color: var(--fd-text-inverse); opacity: 0.8;
+  font-family: var(--fd-font-mono); font-size: var(--fd-text-2xs); line-height: var(--fd-lh-2xs);
+  pointer-events: none; user-select: none;
+  transition: inset-inline-start var(--fd-dur-5) var(--fd-ease-in-out),
+              inset-block-start var(--fd-dur-5) var(--fd-ease-in-out), translate var(--fd-dur-5) var(--fd-ease-in-out);
+}
+:where(.fd-player-mark:dir(rtl)) { --_player-mark-dir: 1; }
+@media (prefers-reduced-motion: reduce) {
+  :where(.fd-player-mark) { transition: none; }
+}
+
 /* ==========================================================================
    QR code
    <figure class="fd-qr" [data-size="sm|lg"]><svg viewBox="…" role="img" aria-label="Authenticator setup code">…</svg></figure>
@@ -1011,6 +1070,10 @@ button.fd-tag:active, a.fd-tag:active { scale: var(--fd-press-scale); }
 .fd-decision-outcome > :not(.fd-icon, i[data-icon]) { grid-column: 2; min-width: 0; }
 .fd-decision-outcome-title { font-size: var(--fd-text-md); line-height: var(--fd-lh-md); font-weight: var(--fd-weight-label); color: var(--fd-text); }
 .fd-decision-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fd-space-2) var(--fd-space-3); margin-block-start: var(--fd-space-2); font-size: var(--fd-text-sm); line-height: var(--fd-lh-sm); color: var(--fd-text-3); }
+
+.fd-decision[data-state="expired"] > .fd-commit,
+.fd-decision[data-state="changed"] > .fd-commit,
+.fd-decision:is([data-state="expired"], [data-state="changed"]) > .fd-decision-head > .fd-status { display: none; }
 
 @container fd-decision (max-width: 559.98px) {
   .fd-decision-parts { grid-template-columns: minmax(0, 1fr); }

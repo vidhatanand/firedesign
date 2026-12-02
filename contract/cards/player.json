@@ -1,0 +1,160 @@
+{
+  "id": "player",
+  "job": "Play a recording or a live broadcast, and say plainly when it cannot.",
+  "purpose": "A fixed stage for native video, with a loading veil, a stop reason and an optional session watermark. The transport and seeking are the media element's. The product supplies quality, captions and audio pickers, and omits any picker with only one choice.",
+  "useWhen": [
+    "A viewer watches a recording or a live broadcast.",
+    "The viewer needs to know why playback stopped and whether to try again."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A docs page shows a demo clip.",
+      "instead": "doc-frame"
+    },
+    {
+      "when": "A row shows a still from the recording.",
+      "instead": "thumb"
+    }
+  ],
+  "aka": [
+    "video player",
+    "media player",
+    "viewer",
+    "playback",
+    "live stream"
+  ],
+  "surfaces": [
+    "app",
+    "website",
+    "phone"
+  ],
+  "data": [
+    "record"
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "how": "data-state=\"loading\" shows a skeleton and the stage has aria-busy=\"true\"."
+    },
+    {
+      "name": "ready",
+      "how": "data-state=\"ready\" exposes the native video controls."
+    },
+    {
+      "name": "stopped",
+      "how": "setPlayerState(player, 'stopped', { code, title, text, retry }) shows an alert with optional Try again."
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-kind",
+      "value": "video",
+      "useWhen": "Play a recording. This is the default."
+    },
+    {
+      "attribute": "data-kind",
+      "value": "live",
+      "useWhen": "Play a live broadcast. Put a Live badge at the start of the stage."
+    },
+    {
+      "attribute": "data-ratio",
+      "value": "wide",
+      "useWhen": "Use a 21:9 stage."
+    },
+    {
+      "attribute": "data-ratio",
+      "value": "photo",
+      "useWhen": "Use a 4:3 stage."
+    },
+    {
+      "attribute": "data-ratio",
+      "value": "square",
+      "useWhen": "Use a 1:1 stage."
+    },
+    {
+      "attribute": "data-ratio",
+      "value": "tall",
+      "useWhen": "Use a 9:16 stage for portrait video."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-player",
+      "role": "The stage and its tools. Add data-fd-player to follow native media events.",
+      "skeleton": "<div class=\"fd-player\" data-fd-player><div class=\"fd-player-stage\"><video class=\"fd-player-media\" controls playsinline></video></div></div>"
+    },
+    {
+      "class": "fd-player-stage",
+      "role": "The fixed frame, 16:9 by default.",
+      "required": true,
+      "parent": [
+        "fd-player"
+      ]
+    },
+    {
+      "class": "fd-player-media",
+      "role": "The native video element.",
+      "required": true,
+      "element": [
+        "video"
+      ],
+      "parent": [
+        "fd-player-stage"
+      ],
+      "attrs": {
+        "controls": true,
+        "playsinline": true
+      }
+    },
+    {
+      "class": "fd-player-veil",
+      "role": "The loading skeleton or the stop alert.",
+      "parent": [
+        "fd-player-stage"
+      ]
+    },
+    {
+      "class": "fd-player-mark",
+      "role": "The optional session watermark. Set data-mark-every in seconds on the player to change its interval.",
+      "parent": [
+        "fd-player-stage"
+      ],
+      "attrs": {
+        "aria-hidden": "true"
+      }
+    },
+    {
+      "class": "fd-player-tools",
+      "role": "A wrapping row of product pickers.",
+      "parent": [
+        "fd-player"
+      ]
+    },
+    {
+      "class": "fd-player-wait",
+      "role": "The loading bar inside the veil."
+    }
+  ],
+  "related": [
+    "doc-frame",
+    "thumb",
+    "empty",
+    "skeleton",
+    "select",
+    "badge",
+    "sources"
+  ],
+  "keyboard": [
+    {
+      "keys": "Tab",
+      "does": "Reaches the native controls, the pickers and Try again when offered."
+    }
+  ],
+  "example": "docs/content.html#player",
+  "provenance": [
+    "docs/content.html",
+    "fire/components/content.css",
+    "fire/js/content.js"
+  ],
+  "since": "0.16.0"
+}

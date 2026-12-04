@@ -219,9 +219,9 @@ Then open `/scripts/style-diff.html?base=/.baseline&pages=templates/logs.html,do
 
 Read the **Upgrading** section of each entry in [CHANGELOG.md](CHANGELOG.md) newer than the tag your project currently pins.
 
-To upgrade from `0.16.x` (or `0.17.0` / `0.17.1`) to `0.17.2`:
+To upgrade from `0.16.x` (or `0.17.0`–`0.17.2`) to `0.17.3`:
 
-1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.2"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
+1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.3"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
 2. **Rebuild slim bundles (if upgrading from `0.16.x` or earlier):** run `npx fire slim` so updated CSS/JS (`nav`, `content`, `agent`, `chat`, `code`, `site`) and the `nocturne` look are picked up.
 3. **Pass explicit brand options to `chat.scaffold()` if needed (from `0.16.x`):** `fire/js/chat.js` no longer ships hardcoded `Ember AI` / `ember.dev` defaults; set `data-fd-brand` / `data-fd-assistant` or pass `{ title, assistant, links }` explicitly.
 4. **Run the upgraded checks:** run `npx fire lint <files> --copy`, `npx fire lint-css`, and `npx fire review`. Fix any new JSX/Vue `EXPORT.md` lint errors (bare `data-*` presence attrs in JSX → `data-x=""`, Vue `v-show` → `hidden`/`v-if`) and any `unlabeled-control` errors in `fire review`.

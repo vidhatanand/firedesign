@@ -2,6 +2,21 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.17.3 — 4 Dec 2026
+
+**Slim-build tree-shaking fix for `fd-workbench` and `fd-trace` in `fire/js/agent.js`, plus refreshed CSS budget in `starters/lit-vite`.** Apps using `chat` or `agent` without a workbench or trace waterfall no longer inherit unused workbench/trace CSS in `npx fire slim`. Zero breaking changes.
+
+### Fixed
+- **`fire/js/agent.js` & `contract/slim-map.json`:** switched `once(wb, 'fd-workbench')` → `once(wb, 'workbench')`, `once(trace, 'fd-trace')` → `once(trace, 'trace')`, and `sib.classList.contains('fd-trace-row')` → `sib.matches('.fd-trace-row')`. Previously `build-slim-map.mjs` treated those bare `fd-workbench` / `fd-trace` strings as runtime-created DOM classes, forcing ~8.8 kB (~1.1 kB gzip) of unused workbench and trace CSS into every slim bundle that imported `chat` or `agent`.
+- **`starters/lit-vite/package.json`:** updated `fire.budget.css` (`105` → `110` kB gzip; measured `104.60` kB after the slim-map fix) and `fire.budget.initialJs` (`205` → `210` kB gzip; measured `203.40` kB) to restore headroom alongside the `0.17` composer/agent upgrades and `nocturne` look.
+
+### Upgrading from 0.17.x (or earlier) to 0.17.3
+
+Drop-in patch release with **zero breaking changes**:
+1. **Update Fire:** bump `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.3"` and run `npm install`.
+2. **Rebuild slim bundles:** run `npx fire slim` to drop unused `fd-workbench` / `fd-trace` CSS in apps that only use `chat` or `agent`.
+3. **Coming from `0.16.x` or earlier?** Follow the `0.17.0` upgrade steps below.
+
 ## 0.17.2 — 4 Dec 2026
 
 **Documentation and guide sync for the `0.17.x` release series.** Brings `README.md`, `GUIDE.md`, `AGENT-RULES.md`, `skills/fire/SKILL.md`, `docs/index.html`, `docs/frameworks.html`, and `spec/ARCHITECTURE.md` into full alignment with `0.17.0` and `0.17.1` counts, CLI/MCP commands, starters, named looks, and review/lint rules. Zero CSS, JS, token, class, or component changes.

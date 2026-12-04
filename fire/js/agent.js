@@ -1097,7 +1097,7 @@ function bindGlobal() {
         const row = btn.closest('.fd-trace-row');
         const depth = Number(row?.dataset.depth || 0);
         let sib = row?.nextElementSibling;
-        while (sib && sib.classList.contains('fd-trace-row') && Number(sib.dataset.depth || 0) > depth) {
+        while (sib && sib.matches('.fd-trace-row') && Number(sib.dataset.depth || 0) > depth) {
           sib.hidden = !open;
           sib = sib.nextElementSibling;
         }
@@ -1220,7 +1220,7 @@ function syncBranch(branch, index, total) {
 }
 
 function initWorkbench(wb) {
-  if (!once(wb, 'fd-workbench')) return;
+  if (!once(wb, 'workbench')) return;
   const handle = $(':scope > .fd-workbench-handle', wb);
   if (handle) {
     if (!handle.hasAttribute('role')) handle.setAttribute('role', 'separator');
@@ -1234,7 +1234,7 @@ function initWorkbench(wb) {
 }
 
 function initTrace(trace) {
-  if (!once(trace, 'fd-trace')) return;
+  if (!once(trace, 'trace')) return;
   $$('.fd-trace-toggle', trace).forEach((btn) => {
     if (btn.tagName === 'BUTTON' && !btn.hasAttribute('type')) btn.type = 'button';
     const open = btn.getAttribute('aria-expanded') === 'true';

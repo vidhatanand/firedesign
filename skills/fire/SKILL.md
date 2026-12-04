@@ -24,7 +24,7 @@ Everything below is inside `$FIRE`:
 
 | What | Where |
 |---|---|
-| Compact index of every reference screen (~5 KB) | `skills/fire/screens-index.md` |
+| Compact index of every reference screen (~10 KB, with archetypes & analogies) | `skills/fire/screens-index.md` |
 | Full reference screen entries, with when to use each | `skills/fire/screens.md` |
 | Every part, one line each | `skills/fire/parts.md` |
 | Pick-by-shape decision tables (nav, overlays, data, website) | `skills/fire/choose.md` |
@@ -44,9 +44,10 @@ Every screen follows a reference screen. Choosing it is your job, by meaning, an
 
 1. For the screen you are building, write down the person's task in one sentence, the shape of the data (one record,
    a list, a series, a form, text) and where it is used (app, website, phone, email).
-2. Read `$FIRE/skills/fire/screens-index.md` whole (about 5 KB, never truncated): one line for each of the reference
-   screens, grouped by surface. Read every line — do not search it for a word instead, because the right screen is
-   often one whose name you would not have guessed. (You can also run `npx fire screen --list`.)
+2. Read `$FIRE/skills/fire/screens-index.md` whole (about 10 KB, never truncated): one line for each of the 49 reference
+   screens, grouped by surface with its domain-neutral archetype and cross-domain analogies. Read every line — do not
+   search it for a word instead, because the right screen is often one whose name you would not have guessed. (You can
+   also run `npx fire screen --list`.)
 3. Pick the two or three nearest by task and shape, and run `npx fire screen <id>` on each (or read their full entries
    in `$FIRE/skills/fire/screens.md`): it prints `useWhen`, `avoidWhen`, `states`, `sections`, the picture path, and a
    stripped structural HTML outline without loading thousands of lines of demo data.

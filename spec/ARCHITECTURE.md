@@ -45,12 +45,12 @@ contract/
   cards/<id>.json      HAND-WRITTEN: one card per component, pattern, layout or section (judgement fields); cards/templates/<name>.json: one per template
   custom-elements.json GENERATED: Custom Elements Manifest of elements/src
   fonts.json           the vetted font catalogue (0.7); fingerprints.json: what the near-duplicate gate compares
-  looks/<name>.json    theme records, one per palette; looks/named/<name>.json: the eight named looks (0.7)
+  looks/<name>.json    theme records, one per palette; looks/named/<name>.json: the nine named looks (0.7–0.17)
 wrappers/react/        GENERATED components + hand-written hooks, with .d.ts
 wrappers/vue/          a plugin (isCustomElement, the v-fire directive) and GlobalComponents types
 wrappers/lit/          BUILT, committed: elements.js, Fire's custom elements importing Lit from the app (fire-design/elements/lit)
 docs/                  the documentation site; docs/_ref/ holds the class reference (CLASSES.md, generated) and the vocabulary
-templates/             42 Ember screens, templates/media/ the placeholder pictures
+templates/             49 Ember screens, templates/media/ the placeholder pictures
 spec/
   ARCHITECTURE.md      this file
   EXPORT.md            how Fire markup is written in each framework (the exporter's specification)
@@ -59,6 +59,8 @@ starters/
   lit-vite/            the default
   next/
   vue-vite/
+  react-vite/
+  site-static/
 scripts/
   build.mjs            runs every generator below; `--check` fails when a committed output is stale
   build-elements.mjs   elements/src → fire/elements.js, wrappers/lit/elements.js, fire/elements.d.ts, contract/custom-elements.json
@@ -86,7 +88,7 @@ scripts/
 `package.json` is a real package: `name` "fire-design", `exports` for `.` (fire/fire.js), `./css` (fire/fire.css),
 `./boot` (fire/boot.js), `./transitions.css`, `./elements`, `./elements/lit` (wrappers/lit/elements.js, Lit as an optional peer), `./theme` (fire/js/theme.js), `./react`, `./vue`,
 `./email`, `./initial`, `./looks`, `./fonts` (contract/fonts.json), `./contract`, `./catalog`, `./index`, and `./fire/*`
-for direct file access; `bin` is `fire` (scripts/fire.mjs). Development dependencies are pinned to exact versions. Consumers in other repositories depend on it by git tag (`github:vidhatanand/firedesign#v0.17.1`), and so do the
+for direct file access; `bin` is `fire` (scripts/fire.mjs). Development dependencies are pinned to exact versions. Consumers in other repositories depend on it by git tag (`github:vidhatanand/firedesign#v0.17.2`), and so do the
 starters in this repository, each locked to the release it ships in (`scripts/pin-starters.mjs`), so a starter copied
 out, or installed with `npm ci` anywhere, gets the same Fire. In the repository, `npm install --no-save ../..` in a
 starter tries it against the working copy without changing its `package.json` or lockfile.

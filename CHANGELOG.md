@@ -2,6 +2,21 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.17.2 — 4 Dec 2026
+
+**Documentation and guide sync for the `0.17.x` release series.** Brings `README.md`, `GUIDE.md`, `AGENT-RULES.md`, `skills/fire/SKILL.md`, `docs/index.html`, `docs/frameworks.html`, and `spec/ARCHITECTURE.md` into full alignment with `0.17.0` and `0.17.1` counts, CLI/MCP commands, starters, named looks, and review/lint rules. Zero CSS, JS, token, class, or component changes.
+
+### Changed
+- **Counts & catalogue references:** updated stale pre-`0.17` counts across `README.md`, `GUIDE.md`, `docs/index.html`, `docs/frameworks.html`, and `spec/ARCHITECTURE.md` to the current `0.17` inventory (196 components/patterns/layouts/sections, 4 modules, 49 reference screens with 46 stateful templates, 17 website sections / 13 website templates, 9 named looks including `nocturne`, 5 starters including `react-vite` and `site-static`, 249 search index entries, and 14 `fire` CLI commands).
+- **Agent & framework docs (`GUIDE.md`, `AGENT-RULES.md`, `docs/frameworks.html`, `skills/fire/SKILL.md`):** documented `screens-index.md` (~10 KB with archetypes & analogies), `choose.md`, `recipes.md`, `npx fire screen`, `snippet`, `theme`, `init`, `lint --copy` / `lint-copy`, `og`, `mcp`, `EXPORT.md` framework-trap lint rules, and the `0.17` `fire review` rules (`"follows"`, `unlabeled-control`, `heading-skip`, `touch-target`, `focus-clipped`, `generic-action-name`, `hover-only-action`, `state-not-in-dom`, `missing-reference-state`).
+
+### Upgrading from 0.17.0 / 0.17.1 (or earlier) to 0.17.2
+
+Documentation-only patch release with **zero breaking changes**:
+1. **Update the dependency:** bump `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.2"` and run `npm install`.
+2. **Refresh copied docs/skill (only if vendored/copied):** re-copy `AGENT-RULES.md`, `GUIDE.md`, and `skills/fire/` if you keep local copies rather than symlinks.
+3. **Coming from `0.16.x` or earlier?** Follow the `0.17.0` upgrade steps below (rebuild `npx fire slim`, pass explicit brand options to `chat.scaffold()` if used, and run `npx fire lint --copy` / `npx fire review`).
+
 ## 0.17.1 — 4 Dec 2026
 
 **Domain-neutral archetypes and cross-domain analogies across all 49 reference screens.** Every template card now carries a unique structural `archetype` and cross-domain `analogies` surfaced in `skills/fire/screens-index.md`, `skills/fire/screens.md`, `npx fire screen`, and `npx fire find`, so agents choose the right reference screen on the first pass regardless of domain (invoices, customer 360 hubs, trust centers, approval queues, artifact editors, helpdesk portals, etc.). Zero CSS, JS, token, class, or rendered template changes.

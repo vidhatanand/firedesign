@@ -91,26 +91,7 @@ const SURFACE_ORDER = ['app', 'website', 'phone', 'email'];
 const surfaceList = (list) => [...list].sort((a, b) => SURFACE_ORDER.indexOf(a) - SURFACE_ORDER.indexOf(b));
 
 const KIND_RANK = { template: 0, section: 0.5, pattern: 1, component: 2, layout: 3, module: 4 };
-const WEIGHT = { id: 10, aka: 5, akaPhrase: 12, name: 6, job: 3, use: 2, useExtra: 0.6, variant: 0.5, analogy: 2.0, family: 1, phrase: 6, syn: 0.6 };
-
-// Cross-domain analogies for app and website templates so domain-specific Ember wording matches invoices, CRMs,
-// tickets, projects, etc. on the first search without competing with core component names.
-const TEMPLATE_ANALOGIES = {
-  logs: ['invoices', 'orders', 'tickets', 'jobs', 'master detail'],
-  record: ['customer', 'project hub', 'workspace detail', 'entity 360'],
-  decisions: ['triage inbox', 'human in the loop inbox'],
-  'decision-case': ['change review', 'rollout approval', 'impact preview'],
-  form: ['multi section form', 'registration'],
-  overview: ['kpi summary', 'executive overview'],
-  usage: ['spend breakdown', 'cost analytics'],
-  catalog: ['plugin store', 'connector gallery'],
-  workbench: ['artifact editor', 'canvas copilot', 'code assistant'],
-  evals: ['prompt evaluation', 'model comparison', 'benchmark matrix', 'trace inspector'],
-  'site-home': ['saas homepage', 'ai homepage'],
-  'site-product': ['feature launch', 'interactive ai demo', 'product showcase'],
-  'site-security': ['trust center', 'enterprise security', 'soc2', 'compliance', 'data privacy'],
-  'site-legal': ['privacy notice', 'dpa', 'legal document'],
-};
+const WEIGHT = { id: 10, aka: 5, akaPhrase: 12, name: 6, job: 3, use: 2, useExtra: 0.6, variant: 0.5, analogy: 2.0, archetype: 1.5, family: 1, phrase: 6, syn: 0.6 };
 
 export function stem(w) {
   w = w.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -179,10 +160,14 @@ export function load(file = INDEX) {
       useWhen: v.useWhen,
       t: toks(`${v.attribute} ${v.value} ${v.useWhen}`),
     }));
-    const analogies = e.kind === 'template' ? (TEMPLATE_ANALOGIES[e.id] || []) : [];
+    const analogies = e.kind === 'template' && Array.isArray(card?.analogies) ? card.analogies : [];
+    const archetype = e.kind === 'template' && typeof card?.archetype === 'string' ? card.archetype : null;
     return {
       e,
       avoid: card?.avoidWhen || [],
+      archetype,
+      archetypeText: archetype ? words(archetype).join(' ') : '',
+      archetypeToks: archetype ? toks(archetype) : [],
       variants,
       analogies: analogies.map((a) => ({ text: words(a).join(' '), t: toks(a) })),
       id: toks(e.id.replace(/-/g, ' ')), name: toks(e.name),
@@ -238,6 +223,7 @@ export function search(db, query, opts = {}) {
           const w = idf(v) * m;
           const hit = (pts, label) => { if (pts * w > eb) { eb = pts * w; ew = m < 1 ? `${label} "${v}" (synonym of "${t}")` : `${label} "${v}"`; } };
           if (d.useExtra?.includes(v)) hit(WEIGHT.useExtra, 'use-when');
+          if (d.archetypeToks?.includes(v)) hit(WEIGHT.archetype, `archetype "${d.archetype}"`);
           for (const vr of d.variants || []) if (vr.t.includes(v)) hit(WEIGHT.variant, `variant ${vr.attr}`);
         }
         if (eb) { extraScore += eb; extraMatched++; extraWhy.push(ew); }
@@ -257,17 +243,20 @@ export function search(db, query, opts = {}) {
         const a = d.aka.find((a) => a.text.includes(qPhrase) || qPhrase.includes(a.text) && a.t.length > 1);
         if (a) add(WEIGHT.phrase, `aka "${a.text}"`);
       }
+      if (d.archetypeText && (d.archetypeText === qFull || d.archetypeText === qPhrase)) add(WEIGHT.akaPhrase, `archetype equals "${d.archetype}"`);
+      const anMatch = (d.analogies || []).find((a) => a.text === qFull || a.text === qPhrase || (q.length > 1 && a.t.length > 1 && (a.text.includes(qPhrase) || qPhrase.includes(a.text))));
+      if (anMatch) add(WEIGHT.phrase, `analogy "${anMatch.text}"`);
       if (q.length > 1 && (d.jobText.includes(qPhrase) || d.useText.includes(qPhrase))) add(WEIGHT.phrase, 'phrase in job or use-when');
       if (d.id.join(' ') === q.join(' ') || d.name.join(' ') === q.join(' ')) add(WEIGHT.akaPhrase, 'name equals the query');
       for (let i = 0; i + 1 < qw.length; i++) {
         if (STOP.has(qw[i]) || STOP.has(qw[i + 1])) continue;
         const bi = `${qw[i]} ${qw[i + 1]}`;
-        if (d.jobText.includes(bi) || d.useText.includes(bi) || d.aka.some((a) => a.text.includes(bi))) add(3, `"${bi}"`);
+        if (d.jobText.includes(bi) || d.useText.includes(bi) || d.aka.some((a) => a.text.includes(bi)) || (d.analogies || []).some((a) => a.text.includes(bi))) add(3, `"${bi}"`);
       }
       // Coverage: matching all words beats matching one.
       score *= 0.6 + 0.4 * (matched / q.length);
     }
-    out.push({ ...e, avoid: d.avoid, score: Math.round(score * 100) / 100, why: [...new Set(why)].join('; ') });
+    out.push({ ...e, ...(d.archetype ? { archetype: d.archetype } : {}), avoid: d.avoid, score: Math.round(score * 100) / 100, why: [...new Set(why)].join('; ') });
   }
   out.sort((a, b) => {
     const top = Math.max(a.score, b.score);
@@ -318,8 +307,8 @@ function main(argv) {
   const elsewhere = betterElsewhere(db, query, opts, res.length ? res : []);
   const note = betterNote(args.surface, elsewhere, res.length > 0);
   if (args.json) {
-    console.log(JSON.stringify(res.map(({ id, kind, family, surfaces, score, why, job, use, not, avoid, docs, picture }) => ({
-      id, kind, family, surfaces: surfaceList(surfaces), score, why, job, use, instead: not,
+    console.log(JSON.stringify(res.map(({ id, kind, archetype, family, surfaces, score, why, job, use, not, avoid, docs, picture }) => ({
+      id, kind, ...(archetype ? { archetype } : {}), family, surfaces: surfaceList(surfaces), score, why, job, use, instead: not,
       ...(avoid?.length ? { avoidWhen: avoid.slice(0, 3) } : {}), docs, ...(picture ? { picture } : {}),
     })), null, 2));
     if (note) console.error(note);   // stdout stays the plain array
@@ -337,6 +326,7 @@ function main(argv) {
   }
   for (const r of res) {
     console.log(`${r.id}  [${r.kind}]  ${surfaceList(r.surfaces).join(' · ')}  ${r.score}`);
+    if (r.archetype) console.log(`  archetype: ${r.archetype}`);
     console.log(`  matched: ${r.why}`);
     console.log(`  use when: ${r.use}`);
     if (r.avoid?.length) console.log(`  avoid when: ${r.avoid.slice(0, 2).map((a) => `${a.when} → ${a.instead}`).join('; ')}`);

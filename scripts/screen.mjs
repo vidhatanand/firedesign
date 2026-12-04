@@ -52,6 +52,8 @@ export function listScreens(root = ROOT) {
       const pic = `contract/pictures/template/${c.id}.png`;
       out.push({
         id: c.id,
+        archetype: c.archetype || null,
+        analogies: c.analogies || [],
         group,
         surfaces: c.surfaces,
         data: c.data,
@@ -174,6 +176,8 @@ export function loadScreen(id, { root = ROOT, outline = true } = {}) {
   const components = html ? extractComponents(html, root) : [];
   const out = {
     id: card.id,
+    archetype: card.archetype || null,
+    analogies: card.analogies || [],
     job: card.job,
     purpose: card.purpose,
     surfaces: card.surfaces || [],
@@ -212,7 +216,9 @@ export function formatScreenList(list) {
       lines.push(`## ${s.group}`);
       cur = s.group;
     }
-    lines.push(`- ${s.id} (${s.data.join(', ')}): ${s.job}`);
+    const arch = s.archetype ? ` [${s.archetype}]` : '';
+    const ex = s.analogies?.length ? ` — e.g. ${s.analogies.slice(0, 3).join(', ')}` : '';
+    lines.push(`- ${s.id}${arch} (${s.data.join(', ')}): ${s.job}${ex}`);
   }
   lines.push('', 'Run `fire screen <id>` for use-when, not-when, states and structural outline.');
   return lines.join('\n');
@@ -223,6 +229,8 @@ export function formatScreen(s) {
     `${s.id}  [template]  ${s.surfaces.join(', ')} · ${s.data.join(', ')}`,
     `  job: ${s.job}`,
   ];
+  if (s.archetype) lines.push(`  archetype: ${s.archetype}`);
+  if (s.analogies?.length) lines.push(`  fits domains like: ${s.analogies.join(', ')}`);
   if (s.useWhen.length) lines.push(`  use when: ${s.useWhen.join(' ')}`);
   if (s.avoidWhen.length) {
     lines.push(`  not when: ${s.avoidWhen.map((a) => `${a.when.replace(/\.$/, '')} -> ${a.instead}`).join('; ')}`);

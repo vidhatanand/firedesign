@@ -34,6 +34,12 @@ export function screens() {
   const entry = (c) => {
     const lines = [`### ${c.id}`, '', c.job, ''];
     lines.push(`- **For:** ${c.surfaces.join(', ')} · shows or collects ${c.data.join(', ')}`);
+    if (c.archetype || c.analogies?.length) {
+      const parts = [];
+      if (c.archetype) parts.push(`\`${c.archetype}\``);
+      if (c.analogies?.length) parts.push(`fits domains like ${c.analogies.join(', ')}`);
+      lines.push(`- **Archetype:** ${parts.join(' · ')}`);
+    }
     lines.push(`- **Use when:** ${c.useWhen.map(sentence).join('; ')}.`);
     if (c.avoidWhen.length) {
       lines.push(`- **Not when:** ${c.avoidWhen.map((a) => `${sentence(a.when)} → ${ids.has(a.instead) ? `\`${a.instead}\`` : a.instead.replace(/\.$/, '')}`).join('; ')}.`);
@@ -44,12 +50,17 @@ export function screens() {
     lines.push(`- **Open:** \`${c.example}\` · picture \`contract/pictures/template/${c.id}.png\` · card \`contract/cards/templates/${c.id}.json\``);
     return lines.join('\n');
   };
+  const indexLine = (c) => {
+    const arch = c.archetype ? ` [${c.archetype}]` : '';
+    const ex = c.analogies?.length ? ` — e.g. ${c.analogies.slice(0, 4).join(', ')}` : '';
+    return `- \`${c.id}\`${arch} (${c.data.join(', ')}): ${c.job}${ex}`;
+  };
   const index = [];
   const left = [...cards];
   const groups = GROUPS.map(([title, about, test, place]) => {
     const mine = left.filter(test);
     for (const c of mine) left.splice(left.indexOf(c), 1);
-    if (mine.length) index.push([place, [`**${title}**`, ...mine.map((c) => `- \`${c.id}\` (${c.data.join(', ')}): ${c.job}`)].join('\n')]);
+    if (mine.length) index.push([place, [`**${title}**`, ...mine.map(indexLine)].join('\n')]);
     return [place, mine.length ? [`## ${title}`, '', about, '', mine.map(entry).join('\n\n')].join('\n') : ''];
   }).filter(([, text]) => text).sort((a, b) => a[0] - b[0]).map(([, text]) => text);
   return `${HEAD('contract/cards/templates')}
@@ -78,16 +89,21 @@ ${groups.join('\n\n')}
 export function screensIndex() {
   const dir = path.join(ROOT, 'contract/cards/templates');
   const cards = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => read(`contract/cards/templates/${f}`));
+  const line = (c) => {
+    const arch = c.archetype ? ` [${c.archetype}]` : '';
+    const ex = c.analogies?.length ? ` — e.g. ${c.analogies.slice(0, 3).join(', ')}` : '';
+    return `- \`${c.id}\`${arch} (${c.data.join(', ')}): ${c.job}${ex}`;
+  };
   const left = [...cards];
   const sections = GROUPS.map(([title, , test, place]) => {
     const mine = left.filter(test);
     for (const c of mine) left.splice(left.indexOf(c), 1);
-    return [place, mine.length ? [`## ${title}`, '', ...mine.map((c) => `- \`${c.id}\` (${c.data.join(', ')}): ${c.job}`)].join('\n') : ''];
+    return [place, mine.length ? [`## ${title}`, '', ...mine.map(line)].join('\n') : ''];
   }).filter(([, text]) => text).sort((a, b) => a[0] - b[0]).map(([, text]) => text);
   return `${HEAD('contract/cards/templates')}
 # Fire's reference screen index (${cards.length}, Fire ${VERSION})
 
-Read every line below, pick the 2–3 nearest by the person's task and data shape, then run \`npx fire screen <id>\` for
+Read every line below, pick the 2–3 nearest by archetype, task and data shape (not Ember's domain words), then run \`npx fire screen <id>\` for
 the card (use when, not when, states, sections) and structural outline — or read the full entry in \`skills/fire/screens.md\`.
 
 ${sections.join('\n\n')}

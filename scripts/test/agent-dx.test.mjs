@@ -51,12 +51,19 @@ test('screen: listScreens, loadScreen, stripped outline, and CLI', () => {
 
   const logs = loadScreen('logs', { root: ROOT, outline: true });
   assert.equal(logs.id, 'logs');
+  assert.equal(logs.archetype, 'filterable-table-with-detail');
+  assert.ok(Array.isArray(logs.analogies) && logs.analogies.includes('invoices'));
   assert.ok(logs.job && logs.useWhen.length > 0 && logs.avoidWhen.length > 0);
   assert.ok(logs.states.some((s) => s.name === 'empty'));
   assert.equal(logs.picture, 'contract/pictures/template/logs.png');
   assert.ok(logs.outline.includes('<main class="fd-page">'));
   assert.ok(logs.outline.includes('fd-band'));
   assert.ok(!logs.outline.includes('<script'), 'outline strips <script> blocks');
+
+  const rText = spawnSync(process.execPath, [path.join(ROOT, 'scripts/screen.mjs'), 'logs', '--no-outline'], { encoding: 'utf8' });
+  assert.equal(rText.status, 0, rText.stderr);
+  assert.match(rText.stdout, /archetype: filterable-table-with-detail/);
+  assert.match(rText.stdout, /fits domains like: .*invoices/);
 
   const home = loadScreen('site-home', { root: ROOT, outline: true });
   assert.ok(Array.isArray(home.sections) && home.sections.length > 3);

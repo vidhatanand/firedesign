@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { screens, parts } from '../build-skill.mjs';
+import { screens, screensIndex, parts } from '../build-skill.mjs';
 import { where, describe } from '../../skills/fire/where.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -15,11 +15,31 @@ const text = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const json = (rel) => JSON.parse(text(rel));
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
-test('skill: screens.md and parts.md are current', () => {
+test('skill: screens.md, screens-index.md and parts.md are current', () => {
   assert.equal(text('skills/fire/screens.md'), screens(), 'run node scripts/build-skill.mjs');
+  assert.equal(text('skills/fire/screens-index.md'), screensIndex(), 'run node scripts/build-skill.mjs');
   assert.equal(text('skills/fire/parts.md'), parts(), 'run node scripts/build-skill.mjs');
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/build-skill.mjs'), '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
+});
+
+test('skill: every template card defines a unique domain-neutral archetype and cross-domain analogies', () => {
+  const dir = path.join(ROOT, 'contract/cards/templates');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+  const seen = new Set();
+  const md = text('skills/fire/screens.md');
+  const idx = text('skills/fire/screens-index.md');
+  for (const f of files) {
+    const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    assert.match(c.archetype || '', /^[a-z0-9]+(?:-[a-z0-9]+)+$/, `${f}: kebab-case archetype`);
+    assert.ok(!seen.has(c.archetype), `${f}: duplicate archetype "${c.archetype}"`);
+    seen.add(c.archetype);
+    assert.ok(Array.isArray(c.analogies) && c.analogies.length >= 3, `${f}: at least 3 cross-domain analogies`);
+    for (const a of c.analogies) assert.ok(typeof a === 'string' && a.trim().length > 1, `${f}: non-empty analogy`);
+    assert.ok(md.includes(`\`${c.archetype}\``), `screens.md surfaces ${c.archetype}`);
+    assert.ok(idx.includes(`[${c.archetype}]`), `screens-index.md surfaces ${c.archetype}`);
+  }
+  assert.equal([...md.matchAll(/^- \*\*Archetype:\*\*/gm)].length, files.length);
 });
 
 test('skill: screens.md has every reference screen once, with a file, a picture and a card that exist', () => {

@@ -33,7 +33,7 @@ Then open http://127.0.0.1:4747/docs/index.html.
 
 An agent that is only told to read this repository builds screens from valid parts in arrangements of its own. The skill in [skills/fire](skills/fire/SKILL.md) fixes the order of work:
 
-1. **Choose the reference screen first.** The agent reads [screens-index.md](skills/fire/screens-index.md) (~5 KB, never truncated) and inspects the nearest candidates with `npx fire screen <id>` (which prints the card, components used, adaptation invariants and a stripped structural outline), plus [choose.md](skills/fire/choose.md) and [recipes.md](skills/fire/recipes.md) for decision tables and multi-part seams.
+1. **Choose the reference screen first.** The agent reads [screens-index.md](skills/fire/screens-index.md) (~10 KB, never truncated, with domain-neutral archetypes and cross-domain analogies on every line) and inspects the nearest candidates with `npx fire screen <id>` (which prints the card, archetype, analogies, components used, adaptation invariants and a stripped structural outline), plus [choose.md](skills/fire/choose.md) and [recipes.md](skills/fire/recipes.md) for decision tables and multi-part seams.
 2. **Choose the parts.** `npx fire find "<what you need>"` searches by job, variants and cross-domain analogies; `npx fire snippet <id> --framework html|react|vue|lit` returns ready-to-use framework-adapted markup directly.
 3. **Build by the rules, then check.** [AGENT-RULES.md](AGENT-RULES.md), `npx fire lint --copy`, `npx fire lint-css`, and `npx fire review` (with keyboard, `>= 44px` touch targets, agent-readiness a11y checks, and side-by-side `"follows"` reference comparison). Editors and agents can also connect via `npx fire mcp`.
 4. **Propose what Fire lacks.** [contributing.md](skills/fire/contributing.md): build it with `x-` classes, then file it as an issue here with `npx fire propose`.
@@ -219,13 +219,13 @@ Then open `/scripts/style-diff.html?base=/.baseline&pages=templates/logs.html,do
 
 Read the **Upgrading** section of each entry in [CHANGELOG.md](CHANGELOG.md) newer than the tag your project currently pins.
 
-To upgrade from `0.16.x` (or earlier) to `0.17.0`:
+To upgrade from `0.16.x` (or `0.17.0`) to `0.17.1`:
 
-1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.0"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
-2. **Rebuild slim bundles:** run `npx fire slim` so updated CSS/JS (`nav`, `content`, `agent`, `chat`, `code`, `site`) and the `nocturne` look are picked up.
-3. **Pass explicit brand options to `chat.scaffold()` if needed:** `fire/js/chat.js` no longer ships hardcoded `Ember AI` / `ember.dev` defaults; set `data-fd-brand` / `data-fd-assistant` or pass `{ title, assistant, links }` explicitly.
+1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.1"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
+2. **Rebuild slim bundles (if upgrading from `0.16.x` or earlier):** run `npx fire slim` so updated CSS/JS (`nav`, `content`, `agent`, `chat`, `code`, `site`) and the `nocturne` look are picked up.
+3. **Pass explicit brand options to `chat.scaffold()` if needed (from `0.16.x`):** `fire/js/chat.js` no longer ships hardcoded `Ember AI` / `ember.dev` defaults; set `data-fd-brand` / `data-fd-assistant` or pass `{ title, assistant, links }` explicitly.
 4. **Run the upgraded checks:** run `npx fire lint <files> --copy`, `npx fire lint-css`, and `npx fire review`. Fix any new JSX/Vue `EXPORT.md` lint errors (bare `data-*` presence attrs in JSX → `data-x=""`, Vue `v-show` → `hidden`/`v-if`) and any `unlabeled-control` errors in `fire review`.
-5. **Refresh your agent skill:** if you copied `skills/fire/` into your project instead of symlinking it, copy it again to pick up `screens-index.md`, `choose.md`, `recipes.md`, `fire screen`, `fire snippet` and `fire mcp`.
+5. **Refresh your agent skill:** if you copied `skills/fire/` into your project instead of symlinking it, copy it again to pick up `screens-index.md` (with domain-neutral archetypes and analogies for all 49 screens), `choose.md`, `recipes.md`, `fire screen`, `fire snippet` and `fire mcp`.
 
 ## Browser support
 

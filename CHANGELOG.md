@@ -2,6 +2,24 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.17.1 — 4 Dec 2026
+
+**Domain-neutral archetypes and cross-domain analogies across all 49 reference screens.** Every template card now carries a unique structural `archetype` and cross-domain `analogies` surfaced in `skills/fire/screens-index.md`, `skills/fire/screens.md`, `npx fire screen`, and `npx fire find`, so agents choose the right reference screen on the first pass regardless of domain (invoices, customer 360 hubs, trust centers, approval queues, artifact editors, helpdesk portals, etc.). Zero CSS, JS, token, class, or rendered template changes.
+
+### Added
+- **Template card metadata (`contract/cards/templates/*.json`, `contract/cards/README.md`):** added unique kebab-case `archetype` (49/49) and cross-domain `analogies` (3–5 non-Ember examples per screen) to every reference screen card (e.g. `logs` → `filterable-table-with-detail` · `invoices, orders, support tickets, background jobs, master-detail ledger`; `record` → `entity-360-hub` · `customer profile, project hub, workspace detail, deal page, asset overview`; `site-security` → `enterprise-trust-center` · `trust center, soc2 compliance, ai data privacy, security posture, subprocessor list`).
+- **Skill lists (`scripts/build-skill.mjs`, `skills/fire/screens-index.md`, `skills/fire/screens.md`):** `screens-index.md` (~10 KB, readable whole without truncation) now shows `[<archetype>]` and top cross-domain analogies on every line; `screens.md` includes `- **Archetype:**` on every full entry and index line.
+- **`npx fire screen` (`scripts/screen.mjs`):** `listScreens()`, `loadScreen()`, text output, and `--json` now include `archetype` and `analogies` (`fits domains like: …`).
+- **`npx fire find` (`scripts/find.mjs`):** replaced the 14-entry hardcoded `TEMPLATE_ANALOGIES` map with direct card-driven lookup of `archetype` and `analogies` across all 49 templates, and includes `archetype` on template results in text and `--json` output while keeping `contract/index.json` unchanged and maintaining `>= 90%` first-place precision.
+- **Regression tests (`scripts/test/skill.test.mjs`, `scripts/test/find.test.mjs`, `scripts/test/agent-dx.test.mjs`):** enforces unique kebab-case `archetype` and `>= 3` `analogies` on every template card, verifies `screens-index.md` / `screens.md` / `fire screen` surface them, and asserts 20 cross-domain queries rank the expected reference screen first.
+
+### Upgrading from 0.17.0 (or earlier) to 0.17.1
+
+This is a drop-in patch release with **zero breaking changes** and zero CSS/JS/markup changes compared to `0.17.0`:
+1. **Update the dependency:** bump `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.1"` and run `npm install`.
+2. **Refresh your agent skill (only if copied rather than symlinked):** re-copy `skills/fire/` so your agents pick up the updated `screens-index.md` and `screens.md` with archetypes and analogies.
+3. **Coming from `0.16.x` or earlier?** Also follow the `0.17.0` upgrade steps below (rebuild `npx fire slim`, pass explicit brand options to `chat.scaffold()` if used, and run `npx fire lint --copy` / `npx fire review`).
+
 ## 0.17.0 — 4 Dec 2026
 
 **Fire becomes a complete agent-first UI development system for AI-native apps and their marketing websites: split AI workbenches, real chunk streaming, trace waterfalls, interactive marketing showcases, a dark-optimized Nocturne look, OG card generation, two new starters, a zero-dependency MCP server, framework-aware snippet extraction, copy/accessibility/keyboard review gates, and fixes for focus-ring bugs #27 and #28.** No existing class, attribute value, token, event or behaviour export was removed or renamed.

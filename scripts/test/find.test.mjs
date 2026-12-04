@@ -218,3 +218,34 @@ test('fire find (0.13): the words people use for what 0.13 added reach the right
   ]) assert.equal(first(query), id, query);
   assert.ok(['codeblock', 'snippet', 'copy-field'].includes(first('what to do after copying')), 'what to do after copying');
 });
+
+test('fire find (0.17.1): cross-domain analogies and archetypes from template cards match the right reference screen first', () => {
+  const first = (query, options) => search(db, query, options)[0]?.id;
+  for (const [query, id] of [
+    ['invoices', 'logs'],
+    ['customer profile', 'record'],
+    ['entity 360 hub', 'record'],
+    ['approval queue', 'decisions'],
+    ['rollout approval', 'decision-case'],
+    ['prompt benchmark', 'evals'],
+    ['artifact editor', 'workbench'],
+    ['plugin store', 'catalog'],
+    ['spend breakdown', 'usage'],
+    ['active devices', 'sessions'],
+    ['trust center', 'site-security'],
+    ['soc2 compliance', 'site-security'],
+    ['feature launch', 'site-product'],
+    ['incident status page', 'status'],
+    ['helpdesk inbox', 'support'],
+    ['document converter', 'parse'],
+    ['webhook secrets', 'api-keys'],
+    ['sdk quickstart', 'install'],
+    ['compliance trail', 'audit'],
+    ['playbook library', 'site-resources'],
+  ]) assert.equal(first(query), id, query);
+  const r = spawnSync(process.execPath, ['scripts/find.mjs', 'invoices', '--json', '--limit', '1'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const top = JSON.parse(r.stdout)[0];
+  assert.equal(top.id, 'logs');
+  assert.equal(top.archetype, 'filterable-table-with-detail');
+});

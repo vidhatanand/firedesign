@@ -193,12 +193,13 @@ test('fire find: results carry their surfaces, and a query that fits better else
   assert.match(j.stderr, /other surfaces: toc/);
 });
 
-test('fire find (0.13): a legal page finds the article on a website, and a skip link and numbered steps find their parts', () => {
+test('fire find (0.13): a legal page finds the legal template or article on a website, and a skip link and numbered steps find their parts', () => {
   for (const q of ['privacy policy', 'terms of service', 'legal page']) {
-    assert.equal(search(db, q, { surface: 'website' })[0]?.id, 'site-article', q);
+    assert.ok(['site-legal', 'site-article'].includes(search(db, q, { surface: 'website' })[0]?.id), q);
+    assert.equal(search(db, q, { surface: 'website', kind: 'section' })[0]?.id, 'site-article', `${q} section`);
   }
   const r = spawnSync(process.execPath, ['scripts/find.mjs', '--surface', 'website', 'privacy policy', '--json'], { cwd: ROOT, encoding: 'utf8' });
-  assert.equal(JSON.parse(r.stdout)[0].id, 'site-article');
+  assert.ok(['site-legal', 'site-article'].includes(JSON.parse(r.stdout)[0].id));
   assert.equal(search(db, 'skip to content')[0]?.id, 'skip');
   assert.equal(search(db, 'numbered steps', { surface: 'website' })[0]?.id, 'doc-steps');
 });

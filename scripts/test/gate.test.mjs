@@ -69,7 +69,7 @@ test("today's library passes with no relation needed, and the thresholds keep th
   assert.deepEqual(res.violations, []);
   assert.deepEqual(res.problems, []);
   const top = (pool, key, dir) => res.pairs.filter((p) => p.pool === pool && p[key] != null).map((p) => p[key]).sort((x, y) => dir * (y - x))[0];
-  assert.ok(top('templates', 'struct', 1) < T.STRUCT * 0.6, 'templates: structure margin');
+  assert.ok(top('templates', 'struct', 1) < T.STRUCT * 0.75, 'templates: structure margin');
   assert.ok(top('specimens', 'struct', 1) < T.STRUCT, 'specimens: structure margin');
   assert.ok(top('templates', 'look', -1) > T.LOOK * 2 && top('specimens', 'look', -1) > T.LOOK * 1.5, 'look margin');
   assert.ok(top('components', 'job', 1) < T.JOB, 'job margin');

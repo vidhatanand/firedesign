@@ -1,0 +1,53 @@
+{
+  "name": "fire-react-vite-starter",
+  "version": "0.17.0",
+  "private": true,
+  "description": "Fire starter: React 19, Vite 8 and TypeScript SPA for client-heavy AI-native apps.",
+  "type": "module",
+  "scripts": {
+    "theme": "node scripts/build-theme.mjs",
+    "prepare:fire": "node scripts/prepare.mjs",
+    "dev": "npm run prepare:fire && vite",
+    "build": "npm run prepare:fire && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint:markup": "node node_modules/fire-design/scripts/lint-markup.mjs --surface app src index.html",
+    "lint:css": "node node_modules/fire-design/scripts/lint-css.mjs src index.html",
+    "check": "node scripts/check.mjs",
+    "review": "npm run build && node node_modules/fire-design/scripts/review.mjs --states"
+  },
+  "dependencies": {
+    "@lit/react": "1.0.8",
+    "fire-design": "github:vidhatanand/firedesign#v0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  },
+  "fire": {
+    "slim": {
+      "sources": [
+        "src",
+        "index.html"
+      ],
+      "out": ".fire-slim",
+      "level": "component"
+    },
+    "review": {
+      "serve": "dist",
+      "spa": true,
+      "out": ".fire-review",
+      "routes": [
+        { "path": "/overview", "name": "overview", "states": ["ready", "loading", "empty", "error"] },
+        { "path": "/agent", "name": "agent", "states": ["ready", "loading", "empty", "error"] },
+        { "path": "/settings", "name": "settings", "states": ["ready", "loading", "error"] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en" data-fd-surface="app" data-fd-transition="fade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench · Ember</title>
+<link rel="stylesheet" href="../fire/fire.css">
+<link rel="stylesheet" href="../fire/transitions.css">
+<script src="../fire/boot.js"></script>
+<script type="module" blocking="render" src="../fire/fire.js"></script>
+<script type="module" blocking="render" src="./shell.js"></script>
+</head>
+<body data-shell data-active="agent" data-title="Workbench">
+
+<!-- Session pane. Moved beside the collapsed rail by the script. -->
+<aside class="fd-panel" data-variant="pane" id="wb-sessions-pane" aria-label="Sessions" hidden>
+  <div class="fd-panel-head">
+    <h2 class="fd-panel-title">Workbench</h2>
+    <div class="fd-row" data-gap="0-5">
+      <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Hide sessions" id="wb-hide-sessions"><i data-icon="panel-left"></i></button>
+    </div>
+  </div>
+  <div class="fd-panel-body">
+    <nav class="fd-session-list" aria-label="Workbench sessions">
+      <div class="fd-session-list-actions"><button class="fd-session-list-new" type="button" id="wb-new-session"><i data-icon="plus"></i>New workbench</button></div>
+      <div class="fd-session-list-body" id="wb-session-list">
+        <p class="fd-session-list-label fd-eyebrow">Today</p>
+        <div class="fd-session-list-item"><a class="fd-session-list-link" href="#s-webhook" data-wb-session="webhook" aria-current="page">Webhook retry helper with Retry-After</a><time class="fd-session-list-time">2:18 PM</time><button class="fd-session-list-more" type="button" aria-label="Session options"><i data-icon="ellipsis"></i></button></div>
+        <div class="fd-session-list-item"><a class="fd-session-list-link" href="#s-schema" data-wb-session="schema">Pricing table extraction JSON schema</a><time class="fd-session-list-time">11:40 AM</time><button class="fd-session-list-more" type="button" aria-label="Session options"><i data-icon="ellipsis"></i></button></div>
+        <p class="fd-session-list-label fd-eyebrow">Yesterday</p>
+        <div class="fd-session-list-item"><a class="fd-session-list-link" href="#s-crawl" data-wb-session="crawl">Crawl rate limiter for docs.ember.dev</a><time class="fd-session-list-time">5:04 PM</time><button class="fd-session-list-more" type="button" aria-label="Session options"><i data-icon="ellipsis"></i></button></div>
+      </div>
+    </nav>
+  </div>
+</aside>
+
+<main class="fd-page">
+  <div class="fd-workbench" id="wb-root" data-fill data-pane="open" data-view="thread">
+    <div class="fd-workbench-tabs" role="tablist" aria-label="Workspace view">
+      <button type="button" class="fd-workbench-tab" role="tab" data-view="thread" aria-selected="true">Thread</button>
+      <button type="button" class="fd-workbench-tab" role="tab" data-view="pane" aria-selected="false">Artifact</button>
+    </div>
+
+    <section class="fd-workbench-thread" aria-label="Conversation">
+      <header class="fd-agent-top">
+        <span class="fd-small fd-muted fd-truncate fd-agent-top-hide" id="wb-title">Webhook retry helper with Retry-After</span>
+        <div class="fd-segmented" data-size="sm" id="wb-state-switch" role="radiogroup" aria-label="Demo state">
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="ready">Ready</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="streaming">Stream</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="diff">Diff</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="loading">Loading</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="empty">Empty</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="error">Error</button>
+        </div>
+        <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" id="wb-toggle-sessions" aria-controls="wb-sessions-pane"><i data-icon="history"></i><span>Sessions</span></button>
+        <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" id="wb-toggle-pane" aria-pressed="true"><i data-icon="panel-right"></i><span>Artifact</span></button>
+      </header>
+
+      <div class="fd-agent-scroll" id="wb-scroll">
+        <h1 class="fd-sr-only">Workbench</h1>
+
+        <!-- Empty state -->
+        <div class="fd-composer-hero" id="wb-empty" hidden>
+          <h2 class="fd-h1">Draft <span class="fd-accent-text">code and schemas</span> side by side</h2>
+          <div class="fd-suggestions" data-target="#wb-composer">
+            <button type="button" class="fd-suggestions-item"><span class="fd-suggestions-text">Write a TypeScript retry helper for Ember crawl webhooks with Retry-After support</span><i data-icon="arrow-right"></i></button>
+            <button type="button" class="fd-suggestions-item"><span class="fd-suggestions-text">Generate a JSON Schema for pricing tiers with plan, monthly price and included credits</span><i data-icon="arrow-right"></i></button>
+            <button type="button" class="fd-suggestions-item"><span class="fd-suggestions-text">Build a token-bucket rate limiter for concurrent /scrape jobs</span><i data-icon="arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Loading state -->
+        <div class="fd-thread" id="wb-loading" hidden>
+          <div class="fd-skeleton-thread"></div>
+        </div>
+
+        <!-- Active thread -->
+        <div class="fd-thread" id="wb-thread">
+          <article class="fd-message" data-role="user">
+            <div class="fd-message-body">Write a retry helper for Ember crawl webhooks that honors Retry-After and backs off on 429 and 503.</div>
+          </article>
+
+          <article class="fd-message" data-role="assistant" id="wb-primary-msg">
+            <div class="fd-message-avatar" aria-hidden="true"><i data-icon="sparkle"></i></div>
+            <div class="fd-message-content">
+              <div class="fd-reasoning" data-state="done">
+                <button type="button" class="fd-reasoning-toggle" aria-expanded="false"><i data-icon="brain"></i><span class="fd-reasoning-label">Thought for 3s</span><i data-icon="chevron-right"></i></button>
+                <div class="fd-reasoning-panel"><div class="fd-reasoning-body"><div class="fd-reasoning-text">
+                  <p>Ember webhook deliveries send HTTP 429 with an optional Retry-After header in seconds, or transient 503 responses. Parse Retry-After first, fall back to capped exponential backoff with jitter, and avoid retrying 4xx validation errors.</p>
+                </div></div></div>
+              </div>
+              <div class="fd-toolcall-group">
+                <div class="fd-toolcall" data-state="done">
+                  <button type="button" class="fd-toolcall-head" aria-expanded="false"><span class="fd-toolcall-status"></span><span class="fd-toolcall-name">artifact.update</span><span class="fd-toolcall-args">webhook-retry.ts · v2 (+6 −2)</span><span class="fd-toolcall-meta">0.8s</span><i data-icon="chevron-down" class="fd-toolcall-chevron"></i></button>
+                  <div class="fd-toolcall-panel"><div class="fd-toolcall-body">
+                    <div class="fd-toolcall-label"><span class="fd-eyebrow">Patch summary</span></div>
+                    <div class="fd-json" data-depth="2" data-json='{"file":"webhook-retry.ts","version":2,"addedLines":6,"removedLines":2,"checks":"typecheck passed"}'></div>
+                  </div></div>
+                </div>
+              </div>
+              <div class="fd-message-body" id="wb-answer-body">
+                <p>I updated <code>webhook-retry.ts</code> to check <code>Retry-After</code> before computing exponential backoff and added <code>503</code> alongside <code>429</code> as retryable statuses.</p>
+                <ul>
+                  <li><strong>Header precedence</strong>: parses numeric <code>Retry-After</code> values in seconds.</li>
+                  <li><strong>Bounded backoff</strong>: doubles from 500ms up to a 30s cap.</li>
+                  <li><strong>Fail fast</strong>: non-retryable 4xx responses throw immediately.</li>
+                </ul>
+              </div>
+              <article class="fd-artifact" data-variant="card" id="wb-card">
+                <div class="fd-artifact-head">
+                  <span class="fd-artifact-icon"><i data-icon="file-code"></i></span>
+                  <div class="fd-artifact-info">
+                    <span class="fd-artifact-title">webhook-retry.ts</span>
+                    <span class="fd-artifact-meta" id="wb-card-meta">TypeScript · v2 · 28 lines</span>
+                  </div>
+                  <button type="button" class="fd-artifact-open" id="wb-card-open"><i data-icon="panel-right"></i><span>Open</span></button>
+                </div>
+              </article>
+              <div class="fd-message-foot">
+                <div class="fd-message-branch" id="wb-branch" data-index="2" data-total="2" aria-label="Response version">
+                  <button type="button" class="fd-message-branch-prev" aria-label="Previous version"><i data-icon="chevron-left"></i></button>
+                  <span class="fd-message-branch-count">2 / 2</span>
+                  <button type="button" class="fd-message-branch-next" aria-label="Next version"><i data-icon="chevron-right"></i></button>
+                </div>
+                <div class="fd-message-actions" role="toolbar" aria-label="Message actions">
+                  <button type="button" class="fd-message-action" data-action="copy" aria-label="Copy answer"><i data-icon="copy"></i></button>
+                  <button type="button" class="fd-message-action" data-action="retry" aria-label="Retry"><i data-icon="rotate-ccw"></i></button>
+                  <button type="button" class="fd-message-action" data-action="up" aria-label="Good answer" aria-pressed="false"><i data-icon="thumbs-up"></i></button>
+                  <button type="button" class="fd-message-action" data-action="down" aria-label="Bad answer" aria-pressed="false"><i data-icon="thumbs-down"></i></button>
+                </div>
+                <span class="fd-message-meta">v2 · 1,420 tokens · 2.1s</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Error turn (shown in ?state=error) -->
+          <article class="fd-message" data-role="assistant" data-state="error" id="wb-error" hidden>
+            <div class="fd-message-avatar" aria-hidden="true"><i data-icon="sparkle"></i></div>
+            <div class="fd-message-content">
+              <div class="fd-message-error" role="alert">
+                <i data-icon="circle-alert"></i>
+                <p class="fd-message-error-text"><span class="fd-message-error-title">Artifact patch failed to apply</span>The file changed while the patch was streaming. Retry to re-generate against v2.</p>
+                <button type="button" class="fd-btn" data-size="sm" id="wb-retry-error"><i data-icon="rotate-ccw"></i><span>Retry</span></button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="fd-agent-dock">
+        <button type="button" class="fd-jump-latest" id="wb-jump" hidden><i data-icon="arrow-down"></i><span>Jump to latest</span></button>
+        <div class="fd-composer-suggest" id="wb-suggest" role="listbox" aria-label="Workbench commands" hidden>
+          <p class="fd-composer-suggest-label">Commands</p>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="true" data-active data-kind="command" data-value="/diff"><i data-icon="file-diff"></i><span class="fd-composer-suggest-name">/diff</span><span class="fd-composer-suggest-meta">Compare current and previous version</span></button>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="false" data-kind="command" data-value="/test"><i data-icon="flask-conical"></i><span class="fd-composer-suggest-name">/test</span><span class="fd-composer-suggest-meta">Generate unit tests for the artifact</span></button>
+          <p class="fd-composer-suggest-label">Context</p>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="false" data-kind="mention" data-value="@webhook-retry.ts"><i data-icon="file-code"></i><span class="fd-composer-suggest-name">@webhook-retry.ts</span><span class="fd-composer-suggest-meta">Active artifact · v2</span></button>
+        </div>
+        <form class="fd-composer" id="wb-composer">
+          <textarea class="fd-composer-input" rows="1" placeholder="Ask for a revision, or type / for commands" aria-label="Workbench prompt" aria-controls="wb-suggest"></textarea>
+          <div class="fd-composer-tools">
+            <button type="button" class="fd-model-chip" popovertarget="wb-models"><i data-icon="sparkles"></i><span class="fd-model-chip-label">Spark 2</span><span class="fd-model-chip-tag">New</span></button>
+            <div class="fd-model-menu" id="wb-models" popover role="menu" aria-label="Model">
+              <p class="fd-model-menu-label fd-eyebrow">Model</p>
+              <button class="fd-model-menu-item" role="menuitemradio" aria-checked="true" data-value="Spark 2" data-new><i data-icon="sparkles"></i><span class="fd-model-menu-name">Spark 2 <span class="fd-model-chip-tag">New</span></span><i data-icon="check"></i><span class="fd-model-menu-desc">Best for multi-file edits and structured diffs</span></button>
+              <button class="fd-model-menu-item" role="menuitemradio" aria-checked="false" data-value="Spark 1"><i data-icon="sparkle"></i><span class="fd-model-menu-name">Spark 1</span><i data-icon="check"></i><span class="fd-model-menu-desc">Fast single-file revisions</span></button>
+            </div>
+            <span class="fd-composer-sep"></span>
+            <button type="button" class="fd-composer-tool" id="wb-cmd-btn"><i data-icon="terminal"></i><span>Commands</span></button>
+            <button type="button" class="fd-composer-voice" id="wb-voice" aria-label="Voice input"><i data-icon="mic"></i></button>
+            <span class="fd-context-meter" data-fd-vars="--value: 31" role="meter" aria-valuenow="31" aria-valuemin="0" aria-valuemax="100" aria-label="Context used"><span class="fd-context-meter-ring"></span><b>31%</b></span>
+            <button class="fd-composer-send" type="submit" aria-label="Send"><i data-icon="arrow-up"></i></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <div class="fd-workbench-handle" id="wb-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-valuenow="46" aria-valuemin="20" aria-valuemax="75" aria-label="Resize artifact pane"></div>
+
+    <section class="fd-workbench-pane" aria-label="Artifact viewer">
+      <section class="fd-artifact" id="wb-artifact" data-variant="panel" data-fd-views>
+        <header class="fd-artifact-bar">
+          <div class="fd-artifact-head">
+            <span class="fd-artifact-icon"><i data-icon="file-code"></i></span>
+            <div class="fd-artifact-info">
+              <span class="fd-artifact-title" id="wb-art-title">webhook-retry.ts</span>
+              <span class="fd-artifact-meta" id="wb-art-meta">TypeScript · 28 lines</span>
+            </div>
+          </div>
+          <span class="fd-artifact-versions" id="wb-art-version">v2 of 2</span>
+          <div class="fd-artifact-actions">
+            <div class="fd-viewswitch" id="wb-viewswitch" role="tablist" aria-label="Artifact view">
+              <button type="button" class="fd-viewswitch-item" role="tab" data-value="code" aria-selected="true">Code</button>
+              <button type="button" class="fd-viewswitch-item" role="tab" data-value="diff">Diff</button>
+            </div>
+            <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only id="wb-copy-artifact" aria-label="Copy artifact"><i data-icon="copy"></i></button>
+            <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only id="wb-close-pane" aria-label="Close artifact pane"><i data-icon="x"></i></button>
+          </div>
+        </header>
+
+        <div class="fd-artifact-body" data-view="code">
+          <div class="fd-stack" data-gap="4">
+            <div class="fd-codeblock" id="wb-codeblock" data-lang="ts" data-lines>
+              <pre><code>export interface RetryOptions {
+  maxAttempts?: number;
+  baseDelayMs?: number;
+  maxDelayMs?: number;
+}
+
+export async function deliverWebhook(
+  url: string,
+  payload: string,
+  opts: RetryOptions = {},
+): Promise&lt;Response&gt; {
+  const { maxAttempts = 5, baseDelayMs = 500, maxDelayMs = 30_000 } = opts;
+
+  for (let attempt = 0; attempt &lt; maxAttempts; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: payload,
+    });
+    if (res.ok) return res;
+    if (res.status !== 429 &amp;&amp; res.status !== 503) {
+      throw new Error(`Webhook rejected: HTTP ${res.status}`);
+    }
+    const retryAfter = Number(res.headers.get('retry-after')) * 1000;
+    const backoff = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);
+    await new Promise((r) =&gt; setTimeout(r, retryAfter || backoff));
+  }
+  throw new Error('Webhook delivery exhausted retries');
+}</code></pre>
+            </div>
+
+            <!-- Contextual Inline AI edit bar -->
+            <div class="fd-inline-ai" id="wb-inline-ai" data-state="idle">
+              <form class="fd-inline-ai-form">
+                <i data-icon="sparkles"></i>
+                <input class="fd-inline-ai-input" type="text" placeholder="Ask Ember for an inline edit on webhook-retry.ts…" aria-label="Inline AI instruction">
+                <button class="fd-btn" type="submit" data-variant="primary" data-size="sm">Edit</button>
+              </form>
+              <div class="fd-inline-ai-status" role="status">Drafting patch for deliverWebhook…</div>
+              <div class="fd-inline-ai-diff">
+                <span class="fd-inline-ai-del">- const backoff = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);</span>
+                <span class="fd-inline-ai-add">+ const jitter = Math.round(Math.random() * 250);</span>
+                <span class="fd-inline-ai-add">+ const backoff = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt + jitter);</span>
+              </div>
+              <div class="fd-inline-ai-actions">
+                <span class="fd-small fd-muted">2 lines added · 1 removed</span>
+                <button class="fd-btn" type="button" data-variant="primary" data-size="sm" data-action="accept"><i data-icon="check"></i><span>Accept</span></button>
+                <button class="fd-btn" type="button" data-size="sm" data-action="retry"><i data-icon="rotate-ccw"></i><span>Retry</span></button>
+                <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-action="reject">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fd-artifact-body" data-view="diff" hidden>
+          <div class="fd-diff" data-file="webhook-retry.ts" data-lang="ts">
+            <script type="text/plain" class="fd-diff-src">@@ -15,8 +15,10 @@
+     if (res.ok) return res;
+-    if (res.status !== 429) {
++    if (res.status !== 429 && res.status !== 503) {
+       throw new Error(`Webhook rejected: HTTP ${res.status}`);
+     }
+-    await new Promise((r) => setTimeout(r, baseDelayMs * (attempt + 1)));
++    const retryAfter = Number(res.headers.get('retry-after')) * 1000;
++    const backoff = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);
++    await new Promise((r) => setTimeout(r, retryAfter || backoff));
+   }</script>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { init, shell, agent, nav, overlays, copyText } from '../fire/fire.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const { toast } = overlays;
+
+/* Shell: collapse sidebar to rail and mount sessions pane beside it */
+const app = $('.fd-app');
+const sessionsPane = $('#wb-sessions-pane');
+if (app && sessionsPane) {
+  app.dataset.persist = 'false';
+  shell.setSidebar(app, 'collapsed', { persist: false, silent: true });
+  $('.fd-sidebar', app)?.after(sessionsPane);
+  sessionsPane.hidden = false;
+}
+
+const wb = $('#wb-root');
+const scroll = $('#wb-scroll');
+const jumpBtn = $('#wb-jump');
+const composer = $('#wb-composer');
+const suggest = $('#wb-suggest');
+const thread = $('#wb-thread');
+const primaryMsg = $('#wb-primary-msg');
+const emptyEl = $('#wb-empty');
+const loadingEl = $('#wb-loading');
+const errorEl = $('#wb-error');
+const artifact = $('#wb-artifact');
+const card = $('#wb-card');
+const inlineAi = $('#wb-inline-ai');
+const stateSwitch = $('#wb-state-switch');
+const togglePaneBtn = $('#wb-toggle-pane');
+const voiceBtn = $('#wb-voice');
+
+const follower = agent.followScroll(scroll, { button: jumpBtn });
+
+const setPaneOpen = (open) => {
+  wb.dataset.pane = open ? 'open' : 'closed';
+  togglePaneBtn.setAttribute('aria-pressed', String(open));
+};
+
+$('#wb-hide-sessions')?.addEventListener('click', () => { sessionsPane.hidden = true; });
+$('#wb-toggle-sessions')?.addEventListener('click', () => { sessionsPane.hidden = !sessionsPane.hidden; });
+togglePaneBtn?.addEventListener('click', () => setPaneOpen(wb.dataset.pane !== 'open'));
+$('#wb-close-pane')?.addEventListener('click', () => setPaneOpen(false));
+$('#wb-card-open')?.addEventListener('click', () => {
+  setPaneOpen(true);
+  wb.dataset.view = 'pane';
+  $$('.fd-workbench-tab', wb).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.view === 'pane')));
+});
+
+$('#wb-copy-artifact')?.addEventListener('click', async () => {
+  const code = $('#wb-codeblock pre')?.textContent || '';
+  if (await copyText(code)) toast({ title: 'Artifact copied', tone: 'success' });
+});
+
+$('#wb-cmd-btn')?.addEventListener('click', () => { suggest.hidden = !suggest.hidden; });
+suggest?.addEventListener('fd:select', (e) => {
+  const input = $('.fd-composer-input', composer);
+  if (input) {
+    input.value = `${e.detail.value} `;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  }
+});
+
+voiceBtn?.addEventListener('click', () => {
+  const listening = voiceBtn.dataset.state === 'listening';
+  if (listening) {
+    delete voiceBtn.dataset.state;
+    voiceBtn.innerHTML = '<i data-icon="mic"></i>';
+    init(voiceBtn);
+  } else {
+    voiceBtn.dataset.state = 'listening';
+    voiceBtn.innerHTML = '<span class="fd-composer-voice-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Listening…</span>';
+  }
+});
+
+inlineAi?.addEventListener('fd:submit', () => {
+  inlineAi.dataset.state = 'running';
+  setTimeout(() => { inlineAi.dataset.state = 'review'; }, 350);
+});
+inlineAi?.addEventListener('fd:action', (e) => {
+  const act = e.detail.action;
+  if (act === 'accept') {
+    inlineAi.dataset.state = 'idle';
+    toast({ title: 'Patch applied', description: 'Added jitter to deliverWebhook backoff.', tone: 'success' });
+  } else if (act === 'reject' || act === 'stop') {
+    inlineAi.dataset.state = 'idle';
+  } else if (act === 'retry') {
+    inlineAi.dataset.state = 'running';
+    setTimeout(() => { inlineAi.dataset.state = 'review'; }, 300);
+  }
+});
+
+const VERSIONS = {
+  1: '<p>Initial <code>webhook-retry.ts</code> helper retrying HTTP <code>429</code> with linear delay.</p>',
+  2: '<p>I updated <code>webhook-retry.ts</code> to check <code>Retry-After</code> before computing exponential backoff and added <code>503</code> alongside <code>429</code> as retryable statuses.</p><ul><li><strong>Header precedence</strong>: parses numeric <code>Retry-After</code> values in seconds.</li><li><strong>Bounded backoff</strong>: doubles from 500ms up to a 30s cap.</li><li><strong>Fail fast</strong>: non-retryable 4xx responses throw immediately.</li></ul>',
+};
+$('#wb-branch')?.addEventListener('fd:change', (e) => {
+  const idx = e.detail.index;
+  $('#wb-answer-body').innerHTML = VERSIONS[idx] || VERSIONS[2];
+  $('#wb-art-version').textContent = `v${idx} of 2`;
+  $('#wb-card-meta').textContent = `TypeScript · v${idx} · ${idx === 1 ? 22 : 28} lines`;
+});
+
+let streamTimer = null;
+function startStreamingDemo() {
+  clearTimeout(streamTimer);
+  const msg = agent.appendMessage(thread, 'assistant', '');
+  const body = $('.fd-message-body', msg);
+  const writer = agent.createStreamWriter(body);
+  artifact.dataset.state = 'streaming';
+  card.dataset.state = 'streaming';
+  agent.setRunning(composer, true);
+  const chunks = [
+    'Adding **randomised jitter** to avoid thundering-herd retries on shared webhook receivers [1].\n\n',
+    '- Keeps `Retry-After` authoritative when present.\n',
+    '- Adds up to `250ms` jitter on computed backoff.\n\n',
+    '```ts\nconst jitter = Math.round(Math.random() * 250);\nconst delay = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt + jitter);\n```',
+  ];
+  let idx = 0;
+  const tick = () => {
+    if (idx < chunks.length) {
+      writer.push(chunks[idx++]);
+      follower.follow();
+      streamTimer = setTimeout(tick, 180);
+    } else {
+      writer.done();
+      delete artifact.dataset.state;
+      delete card.dataset.state;
+      agent.setRunning(composer, false);
+    }
+  };
+  tick();
+}
+
+composer?.addEventListener('fd:submit', (e) => {
+  if (!e.detail.value) return;
+  if (emptyEl && !emptyEl.hidden) setState('ready');
+  agent.appendMessage(thread, 'user', e.detail.value.replace(/</g, '&lt;'));
+  follower.stick();
+  startStreamingDemo();
+});
+
+function setArtifactTab(val) {
+  const btn = $(`#wb-viewswitch .fd-viewswitch-item[data-value="${val}"]`);
+  if (btn) btn.click();
+}
+
+function setState(next) {
+  clearTimeout(streamTimer);
+  agent.setRunning(composer, false);
+  delete artifact.dataset.state;
+  delete card.dataset.state;
+  $$('.fd-message[data-new]', thread).forEach((m) => m.remove());
+  emptyEl.hidden = next !== 'empty';
+  loadingEl.hidden = next !== 'loading';
+  thread.hidden = next === 'empty' || next === 'loading';
+  primaryMsg.hidden = false;
+  errorEl.hidden = next !== 'error';
+  setPaneOpen(next !== 'empty');
+  inlineAi.dataset.state = next === 'diff' ? 'review' : 'idle';
+  setArtifactTab(next === 'diff' ? 'diff' : 'code');
+  if (next === 'streaming') {
+    artifact.dataset.state = 'streaming';
+    card.dataset.state = 'streaming';
+    agent.setRunning(composer, true);
+    const msg = agent.appendMessage(thread, 'assistant', '');
+    const w = agent.createStreamWriter($('.fd-message-body', msg));
+    w.push('Streaming patch to `webhook-retry.ts`:\n\n- Adding **250ms jitter** to exponential backoff [1]\n- Preserving `Retry-After` header precedence');
+    follower.follow();
+  }
+  const seg = $(`.fd-segmented-item[data-value="${next}"]`, stateSwitch);
+  if (seg) nav.selectSegment(seg, { silent: true });
+}
+
+stateSwitch?.addEventListener('fd:change', (e) => setState(e.detail.value));
+$('#wb-retry-error')?.addEventListener('click', () => setState('ready'));
+$('#wb-new-session')?.addEventListener('click', () => setState('empty'));
+
+const asked = new URLSearchParams(location.search).get('state');
+setState(['ready', 'streaming', 'diff', 'loading', 'empty', 'error'].includes(asked) ? asked : 'ready');
+</script>
+</body>
+</html>

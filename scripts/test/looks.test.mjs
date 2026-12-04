@@ -19,7 +19,7 @@ import { paletteFailures } from '../../fire/js/palette-rules.js';
 import { startServer } from '../render-equal.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const NAMES = ['steady', 'operator', 'folio', 'hearth', 'instrument', 'marquee', 'gentle', 'clear'];
+const NAMES = ['steady', 'operator', 'folio', 'hearth', 'instrument', 'marquee', 'gentle', 'clear', 'nocturne'];
 
 /* ---------- The records ---------- */
 

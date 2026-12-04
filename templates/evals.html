@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en" data-fd-surface="app" data-fd-transition="fade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evals · Ember</title>
+<link rel="stylesheet" href="../fire/fire.css">
+<link rel="stylesheet" href="../fire/transitions.css">
+<script src="../fire/boot.js"></script>
+<script type="module" blocking="render" src="../fire/fire.js"></script>
+<script type="module" blocking="render" src="./shell.js"></script>
+</head>
+<body data-shell data-active="logs" data-title="Evals">
+<main class="fd-page">
+  <div class="fd-frame">
+
+    <section class="fd-band fd-page-hero fd-rise">
+      <div class="fd-page-hero-art" aria-hidden="true"><div class="fd-ascii" data-fd-ascii="terrain"></div></div>
+      <div class="fd-row" data-wrap data-justify="between" data-align="end">
+        <div class="fd-stack" data-gap="2">
+          <p class="fd-eyebrow">Evaluation suite · v2.4 vs baseline v2.3</p>
+          <h1 class="fd-display">Prompt &amp; model evals</h1>
+          <p class="fd-page-hero-desc">Compare prompt revisions and models across golden extraction cases, score deltas and full execution traces.</p>
+        </div>
+        <div class="fd-row" data-gap="2">
+          <button class="fd-btn" type="button" id="ev-export"><i data-icon="download"></i><span>Export CSV</span></button>
+          <button class="fd-btn" type="button" data-variant="primary" id="ev-run-btn"><i data-icon="play"></i><span>Run eval suite</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-band fd-rise" data-fd-vars="--fd-i: 1" data-pad="sm" aria-label="Summary metrics">
+      <div class="fd-stats" data-variant="cards">
+        <div class="fd-stat-tile">
+          <span class="fd-stat-label">Pass rate</span>
+          <span class="fd-stat" id="ev-stat-pass">94.2%</span>
+          <span class="fd-stat-delta" data-dir="up" data-tone="success">+3.8% vs baseline</span>
+        </div>
+        <div class="fd-stat-tile">
+          <span class="fd-stat-label">Median latency</span>
+          <span class="fd-stat" id="ev-stat-lat">1.84 s</span>
+          <span class="fd-stat-delta" data-dir="down" data-tone="success">−240ms</span>
+        </div>
+        <div class="fd-stat-tile">
+          <span class="fd-stat-label">Cost / 100 runs</span>
+          <span class="fd-stat" id="ev-stat-cost">$0.42</span>
+          <span class="fd-stat-delta" data-dir="down" data-tone="success">−18%</span>
+        </div>
+        <div class="fd-stat-tile">
+          <span class="fd-stat-label">Regressions</span>
+          <span class="fd-stat" id="ev-stat-reg">2</span>
+          <span class="fd-stat-delta" data-dir="up" data-tone="danger">+1 since v2.3</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-band fd-rise" data-fd-vars="--fd-i: 2" data-pad="sm" aria-label="Filters">
+      <div class="fd-stack" data-gap="3">
+        <div class="fd-toolbar">
+          <div class="fd-search fd-toolbar-search" data-variant="soft">
+            <i data-icon="search"></i>
+            <input class="fd-search-input" id="ev-search" type="search" placeholder="Filter eval cases" aria-label="Filter eval cases" autocomplete="off" data-fd-search-hotkey>
+            <button type="button" class="fd-search-clear" aria-label="Clear search"><i data-icon="x"></i></button>
+            <kbd class="fd-kbd">/</kbd>
+          </div>
+          <div class="fd-filter" data-default="All models">
+            <button class="fd-filter-trigger" type="button" data-fd-popover="ev-pop-model" data-placement="bottom-start"><i data-icon="sparkles"></i><span class="fd-filter-value" data-fd-filter-label data-empty="All models">All models</span><i data-icon="chevron-down" data-size="14" class="fd-filter-chevron"></i></button>
+          </div>
+          <div class="fd-filter" data-default="All suites">
+            <button class="fd-filter-trigger" type="button" data-fd-popover="ev-pop-suite" data-placement="bottom-start"><i data-icon="flask-conical"></i><span class="fd-filter-value" data-fd-filter-label data-empty="All suites">All suites</span><i data-icon="chevron-down" data-size="14" class="fd-filter-chevron"></i></button>
+          </div>
+          <div class="fd-filter" data-default="All outcomes">
+            <button class="fd-filter-trigger" type="button" data-fd-popover="ev-pop-outcome" data-placement="bottom-start"><i data-icon="circle-dot"></i><span class="fd-filter-value" data-fd-filter-label data-empty="All outcomes">All outcomes</span><i data-icon="chevron-down" data-size="14" class="fd-filter-chevron"></i></button>
+          </div>
+        </div>
+        <div class="fd-filter-applied" id="ev-applied" aria-label="Applied filters" hidden></div>
+      </div>
+    </section>
+
+    <section class="fd-band" data-pad="none" data-surface="surface" aria-label="Eval comparison matrix">
+      <div class="fd-table-wrap" data-variant="plain">
+        <div class="fd-table-scroll">
+          <table class="fd-table" id="ev-table" data-stack aria-label="Eval runs">
+            <thead>
+              <tr>
+                <th aria-sort="none"><button class="fd-th-sort" type="button">Case</button></th>
+                <th aria-sort="none"><button class="fd-th-sort" type="button">Model · Prompt</button></th>
+                <th>Suite</th>
+                <th data-num aria-sort="descending" data-sort-type="number"><button class="fd-th-sort" type="button">Score</button></th>
+                <th data-num aria-sort="none" data-sort-type="number"><button class="fd-th-sort" type="button">Delta</button></th>
+                <th data-num aria-sort="none" data-sort-type="number"><button class="fd-th-sort" type="button">Latency</button></th>
+                <th data-num aria-sort="none" data-sort-type="number"><button class="fd-th-sort" type="button">Tokens</button></th>
+                <th>Outcome</th>
+                <th data-actions><span class="fd-sr-only">Inspect</span></th>
+              </tr>
+            </thead>
+            <tbody id="ev-body">
+              <tr data-value="ev_pricing_01" data-href="#ev_pricing_01" data-model="Spark 2" data-suite="Extraction" data-outcome="passed">
+                <td data-stack-title><span class="fd-table-trunc">Pricing tiers · multi-currency table</span></td>
+                <td data-mono>spark-2 · prompt_v2.4</td>
+                <td>Extraction</td>
+                <td data-num data-sort-value="98">98%</td>
+                <td data-num data-sort-value="6"><span class="fd-success-text">+6%</span></td>
+                <td data-num data-sort-value="1.42">1.42 s</td>
+                <td data-num data-sort-value="3840">3,840</td>
+                <td><span class="fd-status" data-tone="success">Passed</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_pricing_01"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_careers_02" data-href="#ev_careers_02" data-model="Spark 2" data-suite="Citations" data-outcome="passed">
+                <td data-stack-title><span class="fd-table-trunc">Careers pagination · remote filter</span></td>
+                <td data-mono>spark-2 · prompt_v2.4</td>
+                <td>Citations</td>
+                <td data-num data-sort-value="95">95%</td>
+                <td data-num data-sort-value="4"><span class="fd-success-text">+4%</span></td>
+                <td data-num data-sort-value="1.96">1.96 s</td>
+                <td data-num data-sort-value="4120">4,120</td>
+                <td><span class="fd-status" data-tone="success">Passed</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_careers_02"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_docs_03" data-href="#ev_docs_03" data-model="Spark 2" data-suite="Tool use" data-outcome="regressed">
+                <td data-stack-title><span class="fd-table-trunc">Rate-limit crawl · fallback snapshot</span></td>
+                <td data-mono>spark-2 · prompt_v2.4</td>
+                <td>Tool use</td>
+                <td data-num data-sort-value="72">72%</td>
+                <td data-num data-sort-value="-11"><span class="fd-danger-text">−11%</span></td>
+                <td data-num data-sort-value="4.28">4.28 s</td>
+                <td data-num data-sort-value="6412">6,412</td>
+                <td><span class="fd-status" data-tone="danger">Regressed</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_docs_03"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_schema_04" data-href="#ev_schema_04" data-model="Spark 1" data-suite="Extraction" data-outcome="passed">
+                <td data-stack-title><span class="fd-table-trunc">Changelog RSS · strict JSON schema</span></td>
+                <td data-mono>spark-1 · prompt_v2.4</td>
+                <td>Extraction</td>
+                <td data-num data-sort-value="96">96%</td>
+                <td data-num data-sort-value="2"><span class="fd-success-text">+2%</span></td>
+                <td data-num data-sort-value="1.18">1.18 s</td>
+                <td data-num data-sort-value="2290">2,290</td>
+                <td><span class="fd-status" data-tone="success">Passed</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_schema_04"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_pdf_05" data-href="#ev_pdf_05" data-model="Spark Mini" data-suite="Extraction" data-outcome="regressed">
+                <td data-stack-title><span class="fd-table-trunc">Quarterly PDF · nested footnote table</span></td>
+                <td data-mono>spark-mini · prompt_v2.4</td>
+                <td>Extraction</td>
+                <td data-num data-sort-value="68">68%</td>
+                <td data-num data-sort-value="-9"><span class="fd-danger-text">−9%</span></td>
+                <td data-num data-sort-value="0.94">0.94 s</td>
+                <td data-num data-sort-value="1840">1,840</td>
+                <td><span class="fd-status" data-tone="danger">Regressed</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_pdf_05"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_cite_06" data-href="#ev_cite_06" data-model="Spark 1" data-suite="Citations" data-outcome="passed">
+                <td data-stack-title><span class="fd-table-trunc">Vendor status · incident grounding</span></td>
+                <td data-mono>spark-1 · prompt_v2.4</td>
+                <td>Citations</td>
+                <td data-num data-sort-value="100">100%</td>
+                <td data-num data-sort-value="0"><span class="fd-muted">0%</span></td>
+                <td data-num data-sort-value="2.10">2.10 s</td>
+                <td data-num data-sort-value="3105">3,105</td>
+                <td><span class="fd-status" data-tone="success">Passed</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_cite_06"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+            </tbody>
+            <tbody id="ev-running" hidden>
+              <tr data-value="ev_pricing_01" data-model="Spark 2" data-suite="Extraction" data-outcome="running">
+                <td data-stack-title><span class="fd-table-trunc">Pricing tiers · multi-currency table</span></td>
+                <td data-mono>spark-2 · prompt_v2.5</td>
+                <td>Extraction</td>
+                <td data-num>—</td>
+                <td data-num>—</td>
+                <td data-num>1.10 s</td>
+                <td data-num>2,140</td>
+                <td><span class="fd-status" data-tone="info" data-live>Running</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_pricing_01"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_careers_02" data-model="Spark 2" data-suite="Citations" data-outcome="running">
+                <td data-stack-title><span class="fd-table-trunc">Careers pagination · remote filter</span></td>
+                <td data-mono>spark-2 · prompt_v2.5</td>
+                <td>Citations</td>
+                <td data-num>—</td>
+                <td data-num>—</td>
+                <td data-num>0.48 s</td>
+                <td data-num>860</td>
+                <td><span class="fd-status" data-tone="info" data-live>Running</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-inspect="ev_careers_02"><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+              <tr data-value="ev_docs_03" data-model="Spark 2" data-suite="Tool use" data-outcome="queued">
+                <td data-stack-title><span class="fd-table-trunc">Rate-limit crawl · fallback snapshot</span></td>
+                <td data-mono>spark-2 · prompt_v2.5</td>
+                <td>Tool use</td>
+                <td data-num>—</td>
+                <td data-num>—</td>
+                <td data-num>—</td>
+                <td data-num>—</td>
+                <td><span class="fd-status" data-tone="neutral">Queued</span></td>
+                <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" disabled><i data-icon="activity"></i><span>Trace</span></button></td>
+              </tr>
+            </tbody>
+            <tbody id="ev-skeleton" hidden aria-hidden="true">
+              <tr data-skeleton><td><span class="fd-table-skeleton" data-size="xl"></span></td><td><span class="fd-table-skeleton" data-size="md"></span></td><td><span class="fd-table-skeleton" data-size="sm"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td><span class="fd-table-skeleton" data-shape="pill" data-size="sm"></span></td><td data-actions></td></tr>
+              <tr data-skeleton><td><span class="fd-table-skeleton" data-size="lg"></span></td><td><span class="fd-table-skeleton" data-size="md"></span></td><td><span class="fd-table-skeleton" data-size="sm"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td><span class="fd-table-skeleton" data-shape="pill" data-size="sm"></span></td><td data-actions></td></tr>
+              <tr data-skeleton><td><span class="fd-table-skeleton" data-size="xl"></span></td><td><span class="fd-table-skeleton" data-size="md"></span></td><td><span class="fd-table-skeleton" data-size="sm"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td><span class="fd-table-skeleton" data-shape="pill" data-size="sm"></span></td><td data-actions></td></tr>
+              <tr data-skeleton><td><span class="fd-table-skeleton" data-size="lg"></span></td><td><span class="fd-table-skeleton" data-size="md"></span></td><td><span class="fd-table-skeleton" data-size="sm"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="2xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td data-num><span class="fd-table-skeleton" data-size="xs"></span></td><td><span class="fd-table-skeleton" data-shape="pill" data-size="sm"></span></td><td data-actions></td></tr>
+            </tbody>
+            <tbody id="ev-state" hidden></tbody>
+          </table>
+        </div>
+        <div class="fd-table-foot">
+          <span class="fd-table-foot-info" id="ev-info" aria-live="polite">6 cases · prompt_v2.4 vs baseline v2.3</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-band" data-pad="sm" data-grow aria-label="Demo state">
+      <div class="fd-row" data-wrap data-justify="between">
+        <span class="fd-eyebrow">Demo state</span>
+        <div class="fd-segmented" data-size="sm" id="ev-state-switch" role="radiogroup" aria-label="Eval screen state">
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="ready">Ready</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="running">Running</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="loading">Loading</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="empty">Empty</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="error">Error</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Filter popovers -->
+  <div class="fd-popover" id="ev-pop-model" popover data-fd-filter-list data-filter="model" data-size="sm" aria-label="Filter by model">
+    <div class="fd-popover-body">
+      <div class="fd-checklist" aria-label="Models">
+        <div class="fd-checklist-item" data-value="Spark 2"><span class="fd-checklist-label">Spark 2</span><span class="fd-checklist-count">3</span></div>
+        <div class="fd-checklist-item" data-value="Spark 1"><span class="fd-checklist-label">Spark 1</span><span class="fd-checklist-count">2</span></div>
+        <div class="fd-checklist-item" data-value="Spark Mini"><span class="fd-checklist-label">Spark Mini</span><span class="fd-checklist-count">1</span></div>
+      </div>
+    </div>
+    <div class="fd-popover-foot"><span data-fd-filter-summary>None selected</span><button class="fd-btn-text" type="button" data-fd-filter-clear>Clear</button></div>
+  </div>
+
+  <div class="fd-popover" id="ev-pop-suite" popover data-fd-filter-list data-filter="suite" data-size="sm" aria-label="Filter by suite">
+    <div class="fd-popover-body">
+      <div class="fd-checklist" aria-label="Suites">
+        <div class="fd-checklist-item" data-value="Extraction"><span class="fd-checklist-label">Extraction</span><span class="fd-checklist-count">3</span></div>
+        <div class="fd-checklist-item" data-value="Citations"><span class="fd-checklist-label">Citations</span><span class="fd-checklist-count">2</span></div>
+        <div class="fd-checklist-item" data-value="Tool use"><span class="fd-checklist-label">Tool use</span><span class="fd-checklist-count">1</span></div>
+      </div>
+    </div>
+    <div class="fd-popover-foot"><span data-fd-filter-summary>None selected</span><button class="fd-btn-text" type="button" data-fd-filter-clear>Clear</button></div>
+  </div>
+
+  <div class="fd-popover" id="ev-pop-outcome" popover data-fd-filter-list data-filter="outcome" data-size="sm" aria-label="Filter by outcome">
+    <div class="fd-popover-body">
+      <div class="fd-checklist" aria-label="Outcomes">
+        <div class="fd-checklist-item" data-value="passed"><span class="fd-checklist-label">Passed</span><span class="fd-checklist-count">4</span></div>
+        <div class="fd-checklist-item" data-value="regressed"><span class="fd-checklist-label">Regressed</span><span class="fd-checklist-count">2</span></div>
+      </div>
+    </div>
+    <div class="fd-popover-foot"><span data-fd-filter-summary>None selected</span><button class="fd-btn-text" type="button" data-fd-filter-clear>Clear</button></div>
+  </div>
+
+  <!-- Trace Inspector Sheet -->
+  <dialog class="fd-sheet" id="sheet-eval" data-side="right" data-size="lg" aria-labelledby="ev-sheet-title">
+    <div class="fd-sheet-head">
+      <div class="fd-sheet-bar">
+        <span class="fd-status" id="ev-sheet-status" data-tone="danger" data-variant="pill" data-size="sm">Regressed</span>
+        <h2 class="fd-sheet-title" id="ev-sheet-title">Rate-limit crawl · fallback snapshot</h2>
+        <button class="fd-btn fd-sheet-close" type="button" data-variant="ghost" data-size="sm" data-icon-only data-fd-dialog-close aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <p class="fd-sheet-desc" id="ev-sheet-desc">spark-2 · prompt_v2.4 · Score 72% (−11% vs baseline) · 4.28s · 6,412 tokens</p>
+      <div class="fd-tabs" role="tablist" aria-label="Eval inspection" data-size="sm">
+        <button class="fd-tab" type="button" role="tab" aria-selected="true" aria-controls="ev-tab-trace">Trace waterfall</button>
+        <button class="fd-tab" type="button" role="tab" aria-selected="false" aria-controls="ev-tab-diff">Output diff</button>
+        <button class="fd-tab" type="button" role="tab" aria-selected="false" aria-controls="ev-tab-grader">Grader</button>
+      </div>
+    </div>
+    <div class="fd-sheet-body">
+      <div class="fd-tab-panel fd-stack" role="tabpanel" id="ev-tab-trace" data-gap="4">
+        <dl class="fd-kv" data-cols="3" data-divided>
+          <div class="fd-kv-item"><dt class="fd-kv-key">Trace ID</dt><dd class="fd-kv-value" data-mono id="ev-kv-trace">tr_91a8c4</dd></div>
+          <div class="fd-kv-item"><dt class="fd-kv-key">Total tokens</dt><dd class="fd-kv-value" data-mono id="ev-kv-tokens">6,412</dd></div>
+          <div class="fd-kv-item"><dt class="fd-kv-key">Run cost</dt><dd class="fd-kv-value" data-mono id="ev-kv-cost">$0.019</dd></div>
+        </dl>
+        <div class="fd-trace" data-variant="plain" id="ev-trace-tree">
+          <div class="fd-trace-head">
+            <span class="fd-eyebrow">Execution spans</span>
+            <span class="fd-mono">5 spans · 4.28s</span>
+          </div>
+          <div class="fd-trace-list">
+            <div class="fd-trace-item">
+              <div class="fd-trace-row" data-depth="0" data-state="done">
+                <button type="button" class="fd-trace-toggle" aria-expanded="true" aria-label="Toggle root span"><i data-icon="chevron-right"></i></button>
+                <span class="fd-trace-kind" data-kind="agent">agent</span>
+                <span class="fd-trace-name">eval.rate_limit_crawl</span>
+                <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:0%;--_a-span:100%"></span></span>
+                <span class="fd-trace-meta">4.28s · $0.019</span>
+              </div>
+              <div class="fd-trace-children">
+                <div class="fd-trace-item">
+                  <div class="fd-trace-row" data-depth="1" data-state="done">
+                    <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle planner span"><i data-icon="chevron-right"></i></button>
+                    <span class="fd-trace-kind" data-kind="llm">llm</span>
+                    <span class="fd-trace-name">spark-2 · plan_crawl</span>
+                    <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:2%;--_a-span:16%"></span></span>
+                    <span class="fd-trace-meta">690ms · 840 tok</span>
+                  </div>
+                  <div class="fd-trace-detail" hidden>
+                    <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"model":"spark-2","promptVersion":"v2.4","promptTokens":590,"completionTokens":250}'></div>
+                  </div>
+                </div>
+                <div class="fd-trace-item">
+                  <div class="fd-trace-row" data-depth="1" data-state="done">
+                    <button type="button" class="fd-trace-toggle" aria-expanded="true" aria-label="Toggle fetch span"><i data-icon="chevron-right"></i></button>
+                    <span class="fd-trace-kind" data-kind="tool">tool</span>
+                    <span class="fd-trace-name">scrape · lumenapi.com/docs/limits</span>
+                    <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:20%;--_a-span:42%"></span></span>
+                    <span class="fd-trace-meta">1.80s · 1 cr</span>
+                  </div>
+                  <div class="fd-trace-children">
+                    <div class="fd-trace-item">
+                      <div class="fd-trace-row" data-depth="2" data-state="failed">
+                        <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle live fetch error"><i data-icon="chevron-right"></i></button>
+                        <span class="fd-trace-kind" data-kind="tool">tool</span>
+                        <span class="fd-trace-name">http.get · live_origin</span>
+                        <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:22%;--_a-span:24%"></span></span>
+                        <span class="fd-trace-meta">1.04s · 429</span>
+                      </div>
+                      <div class="fd-trace-detail" hidden>
+                        <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"status":429,"retryAfter":12,"fallback":"cache_lookup"}'></div>
+                      </div>
+                    </div>
+                    <div class="fd-trace-item">
+                      <div class="fd-trace-row" data-depth="2" data-state="done">
+                        <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle cache retrieval"><i data-icon="chevron-right"></i></button>
+                        <span class="fd-trace-kind" data-kind="retrieval">retrieval</span>
+                        <span class="fd-trace-name">cache.snapshot_lookup</span>
+                        <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:48%;--_a-span:14%"></span></span>
+                        <span class="fd-trace-meta">580ms · 4 chunks</span>
+                      </div>
+                      <div class="fd-trace-detail" hidden>
+                        <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"snapshotAge":"14h","chunks":4,"hit":true}'></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fd-trace-item">
+                  <div class="fd-trace-row" data-depth="1" data-state="done">
+                    <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle synthesis span"><i data-icon="chevron-right"></i></button>
+                    <span class="fd-trace-kind" data-kind="llm">llm</span>
+                    <span class="fd-trace-name">spark-2 · extract_answer</span>
+                    <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:64%;--_a-span:36%"></span></span>
+                    <span class="fd-trace-meta">1.54s · 5,572 tok</span>
+                  </div>
+                  <div class="fd-trace-detail" hidden>
+                    <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"model":"spark-2","promptTokens":4810,"completionTokens":762,"jsonValid":true}'></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-tab-panel" role="tabpanel" id="ev-tab-diff" hidden>
+        <div class="fd-diff" data-file="ev_docs_03.output.json" data-lang="json">
+          <script type="text/plain" class="fd-diff-src">@@ -1,5 +1,6 @@
+ {
+   "limitPerMinute": 120,
+-  "burst": 30,
+-  "source": "live"
++  "burst": 20,
++  "source": "cached_snapshot",
++  "staleWarning": true
+ }</script>
+        </div>
+      </div>
+
+      <div class="fd-tab-panel" role="tabpanel" id="ev-tab-grader" hidden>
+        <div class="fd-json" data-depth="3" data-json='{"rubric":"tool_fallback_v2","score":0.72,"baseline":0.83,"assertions":[{"name":"valid_json","pass":true},{"name":"uses_cached_fallback_on_429","pass":true},{"name":"matches_burst_limit_field","pass":false,"expected":30,"actual":20}]}'></div>
+      </div>
+    </div>
+    <div class="fd-sheet-foot">
+      <button class="fd-btn" type="button" data-variant="ghost" data-start data-fd-dialog-close>Close</button>
+      <button class="fd-btn" type="button" data-variant="primary" id="ev-rerun-case"><i data-icon="rotate-ccw"></i><span>Re-run case</span></button>
+    </div>
+  </dialog>
+</main>
+
+<script type="module">
+import { init, overlays, nav } from '../fire/fire.js';
+
+const { toast, openDialog } = overlays;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const table = $('#ev-table');
+const body = $('#ev-body');
+const runningBody = $('#ev-running');
+const skeleton = $('#ev-skeleton');
+const stateBody = $('#ev-state');
+const info = $('#ev-info');
+const searchInput = $('#ev-search');
+const applied = $('#ev-applied');
+const switcher = $('#ev-state-switch');
+const rows = $$('tr', body);
+
+const filters = { model: [], suite: [], outcome: [] };
+let state = 'ready';
+let query = '';
+
+const emptyRow = (filtered) => `<tr class="fd-table-state"><td colspan="9"><div class="fd-table-empty">
+  <span class="fd-table-empty-icon"><i data-icon="flask-conical"></i></span>
+  <p class="fd-table-empty-title">${filtered ? 'No eval cases match' : 'No eval runs yet'}</p>
+  <p class="fd-table-empty-text">${filtered ? 'Clear a filter or widen your search to see the remaining cases.' : 'Run your first prompt comparison suite to track pass rate, latency and regressions.'}</p>
+  ${filtered ? '<button class="fd-btn" type="button" data-ev-clear>Clear filters</button>' : '<button class="fd-btn" type="button" data-variant="primary" data-ev-start><i data-icon="play"></i><span>Run eval suite</span></button>'}
+</div></td></tr>`;
+
+const errorRow = () => `<tr class="fd-table-state" data-state="error"><td colspan="9"><div class="fd-table-empty" data-tone="danger" role="alert">
+  <span class="fd-table-empty-icon"><i data-icon="triangle-alert"></i></span>
+  <p class="fd-table-empty-title">Could not load eval comparison</p>
+  <p class="fd-table-empty-text">The grader worker timed out while aggregating baseline scores. Retry to reload the suite.</p>
+  <button class="fd-btn" type="button" data-ev-retry><i data-icon="refresh-cw"></i><span>Retry</span></button>
+</div></td></tr>`;
+
+function matches(tr, q) {
+  if (filters.model.length && !filters.model.includes(tr.dataset.model)) return false;
+  if (filters.suite.length && !filters.suite.includes(tr.dataset.suite)) return false;
+  if (filters.outcome.length && !filters.outcome.includes(tr.dataset.outcome)) return false;
+  return !q || tr.textContent.toLowerCase().includes(q);
+}
+
+function applyFilters() {
+  const q = query.trim().toLowerCase();
+  let shown = 0;
+  for (const tr of rows) {
+    tr.hidden = !matches(tr, q);
+    if (!tr.hidden) shown += 1;
+  }
+  if (state === 'ready') {
+    stateBody.hidden = shown > 0;
+    if (!shown) { stateBody.innerHTML = emptyRow(true); init(stateBody); }
+    info.textContent = `${shown} of ${rows.length} cases · prompt_v2.4 vs baseline v2.3`;
+  }
+}
+
+function renderTokens() {
+  const tokens = ['model', 'suite', 'outcome'].flatMap((k) => filters[k].map((v) => [k, v]));
+  applied.hidden = tokens.length === 0;
+  applied.innerHTML = tokens.map(([k, v]) => `<span class="fd-filter-token"><span class="fd-filter-token-key">${k}</span><span class="fd-filter-token-value">${esc(v)}</span><button class="fd-filter-token-remove" type="button" aria-label="Remove ${k}: ${esc(v)}"><i data-icon="x" data-size="12"></i></button></span>`).join('')
+    + '<button class="fd-btn-text" type="button" data-filter-clear-all>Clear all</button>';
+  init(applied);
+}
+
+function setState(next) {
+  state = next;
+  table.setAttribute('aria-busy', String(state === 'loading'));
+  body.hidden = state !== 'ready';
+  runningBody.hidden = state !== 'running';
+  skeleton.hidden = state !== 'loading';
+  stateBody.hidden = state !== 'empty' && state !== 'error';
+  if (state === 'empty') { stateBody.innerHTML = emptyRow(false); init(stateBody); info.textContent = '0 cases'; }
+  else if (state === 'error') { stateBody.innerHTML = errorRow(); init(stateBody); info.textContent = 'Eval scores unavailable'; }
+  else if (state === 'loading') info.textContent = 'Loading eval matrix…';
+  else if (state === 'running') info.textContent = 'Running prompt_v2.5 · 2 of 6 cases in progress';
+  else applyFilters();
+  const seg = $(`.fd-segmented-item[data-value="${state}"]`, switcher);
+  if (seg) nav.selectSegment(seg, { silent: true });
+}
+
+searchInput?.addEventListener('input', () => { query = searchInput.value; applyFilters(); });
+
+document.addEventListener('fd:change', (e) => {
+  const el = e.target;
+  if (!(el instanceof Element)) return;
+  const list = el.closest?.('[data-fd-filter-list]');
+  if (list && el === list) { filters[list.dataset.filter] = e.detail.value; renderTokens(); applyFilters(); return; }
+  if (el === applied && e.detail.source === 'filters') {
+    const left = new Set(e.detail.value.map((t) => `${t.key}:${t.value}`));
+    for (const k of ['model', 'suite', 'outcome']) {
+      for (const v of [...filters[k]]) {
+        if (!left.has(`${k}:${v}`)) $(`#ev-pop-${k} .fd-checklist-item[data-value="${CSS.escape(v)}"]`)?.click();
+      }
+    }
+    return;
+  }
+  if (el === switcher && e.detail.value !== state) setState(e.detail.value);
+});
+
+function inspectCase(tr, trigger) {
+  const title = $('.fd-table-trunc', tr)?.textContent.trim() || 'Eval case';
+  const model = tr.children[1]?.textContent.trim() || '';
+  const score = tr.children[3]?.textContent.trim() || '—';
+  const delta = tr.children[4]?.textContent.trim() || '—';
+  const lat = tr.children[5]?.textContent.trim() || '—';
+  const tok = tr.children[6]?.textContent.trim() || '—';
+  const regressed = tr.dataset.outcome === 'regressed';
+  $('#ev-sheet-title').textContent = title;
+  $('#ev-sheet-desc').textContent = `${model} · Score ${score} (${delta} vs baseline) · ${lat} · ${tok} tokens`;
+  const st = $('#ev-sheet-status');
+  st.dataset.tone = regressed ? 'danger' : 'success';
+  st.textContent = regressed ? 'Regressed' : 'Passed';
+  $('#ev-kv-trace').textContent = `tr_${(tr.dataset.value || '91a8c4').slice(-6)}`;
+  $('#ev-kv-tokens').textContent = tok;
+  openDialog('sheet-eval', { trigger });
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-inspect]');
+  if (btn) { inspectCase(btn.closest('tr'), btn); return; }
+  if (e.target.closest('[data-ev-clear]')) {
+    query = ''; searchInput.value = '';
+    for (const k of ['model', 'suite', 'outcome']) {
+      for (const v of [...filters[k]]) $(`#ev-pop-${k} .fd-checklist-item[data-value="${CSS.escape(v)}"]`)?.click();
+    }
+    applyFilters();
+    return;
+  }
+  if (e.target.closest('[data-ev-retry]') || e.target.closest('[data-ev-start]')) { setState('ready'); return; }
+});
+table?.addEventListener('fd:select', (e) => {
+  if (e.detail.action === 'open' && e.detail.row) inspectCase(e.detail.row, e.detail.row);
+});
+
+$('#ev-run-btn')?.addEventListener('click', () => {
+  setState('running');
+  toast({ title: 'Eval suite started', description: 'Running 6 golden cases against prompt_v2.5.', tone: 'info' });
+});
+$('#ev-rerun-case')?.addEventListener('click', () => {
+  toast({ title: 'Re-running case', description: 'Queued trace against spark-2 · prompt_v2.4.', tone: 'info' });
+});
+$('#ev-export')?.addEventListener('click', () => {
+  toast({ title: 'Exported eval_comparison.csv', tone: 'success' });
+});
+
+const asked = new URLSearchParams(location.search).get('state');
+setState(['ready', 'running', 'loading', 'empty', 'error'].includes(asked) ? asked : 'ready');
+</script>
+</body>
+</html>

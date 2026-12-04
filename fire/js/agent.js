@@ -30,13 +30,21 @@
  *                                   An input with data-fd-credits="0.2" drives `.fd-playground-credits b`.
  *  .fd-thread[data-fd-demo]         renders the final demo state at once, then replays it the first time it scrolls into view.
  *  [data-fd-replay="#thread"]       replays the demo in that thread.
+ *  .fd-workbench                    resizable split workspace: .fd-workbench-handle (pointer drag + ArrowLeft/Right/Home/End,
+ *                                   updates --_a-pane-w and aria-valuenow) and .fd-workbench-tab emit `fd:change`.
+ *  .fd-trace-toggle                 expands/collapses nested trace children or detail; emits `fd:open` / `fd:close`.
+ *  .fd-message-branch               version switcher (< 2 / 3 >) using data-index and data-total; emits `fd:change` ({ value, index, total }).
+ *  .fd-composer-suggest             @-mention and /-command listbox; Arrow keys, Enter, Escape; choosing emits `fd:select` ({ value, kind, item }).
+ *  .fd-inline-ai                    contextual inline AI bar: form submit emits `fd:submit`, action buttons emit `fd:action`.
  *
- * API: init(root), stream(el, html | text, { speed, keepCursor, signal }) → Promise, setRunning(composer, bool),
- *      setToolcall(el, { state, meta }), demoRun(thread, { prompt, instant }) → Promise, stopDemo(thread),
- *      appendMessage(thread, role, html) → element.
- * Events: fd:submit, fd:stop, fd:change, fd:action, fd:open, fd:close.
+ * API: init(root), stream(el, html | text, { speed, keepCursor, signal }) → Promise,
+ *      createStreamWriter(el, { sanitize, keepCursor, onChunk }) → { push, flush, done, abort, text },
+ *      followScroll(scroller, { button, threshold }) → { follow, stick, isStuck, destroy },
+ *      setRunning(composer, bool), setToolcall(el, { state, meta }),
+ *      demoRun(thread, { prompt, instant }) → Promise, stopDemo(thread), appendMessage(thread, role, html) → element.
+ * Events: fd:submit, fd:stop, fd:change, fd:select, fd:action, fd:open, fd:close.
  */
-import { $, $$, on, once, emit, copyText, ensureId, position, autoUpdate, reducedMotion, label } from './core.js';
+import { $, $$, on, once, emit, copyText, ensureId, position, autoUpdate, reducedMotion, label, clamp } from './core.js';
 import { icon } from './icons.js';
 import { init as initCode, renderJSON, getJSON, copied } from './code.js';
 
@@ -211,6 +219,185 @@ function cursor() {
   c.className = 'fd-cursor';
   c.setAttribute('aria-hidden', 'true');
   return c;
+}
+
+/* ---------- Incremental streaming writer (SSE / LLM chunks) ---------- */
+function inlineMarkdown(raw) {
+  const codeSpans = [];
+  let s = esc(raw).replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codeSpans.push(`<code>${code}</code>`) - 1;
+    return `\u0000C${idx}\u0000`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\[(\d{1,3})\]/g, '<span class="fd-citation" aria-label="Source $1">$1</span>');
+  return s.replace(/\u0000C(\d+)\u0000/g, (_, i) => codeSpans[Number(i)]);
+}
+
+function renderStreamMarkdown(src) {
+  const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i += 1; continue; }
+    const fence = /^```([a-z0-9_+-]*)\s*$/i.exec(line);
+    if (fence) {
+      const lang = fence[1];
+      const code = [];
+      i += 1;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) { code.push(lines[i]); i += 1; }
+      if (i < lines.length) i += 1;
+      out.push(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(code.join('\n'))}</code></pre>`);
+      continue;
+    }
+    const heading = /^(#{1,4})\s+(.+)$/.exec(line);
+    if (heading) {
+      const lvl = heading[1].length;
+      out.push(`<h${lvl}>${inlineMarkdown(heading[2].trim())}</h${lvl}>`);
+      i += 1;
+      continue;
+    }
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push(`<li>${inlineMarkdown(lines[i].replace(/^\s*[-*]\s+/, ''))}</li>`);
+        i += 1;
+      }
+      out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${inlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+        i += 1;
+      }
+      out.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+    const para = [];
+    while (
+      i < lines.length
+      && lines[i].trim()
+      && !/^```/.test(lines[i])
+      && !/^#{1,4}\s+/.test(lines[i])
+      && !/^\s*[-*]\s+/.test(lines[i])
+      && !/^\s*\d+\.\s+/.test(lines[i])
+    ) {
+      para.push(inlineMarkdown(lines[i]));
+      i += 1;
+    }
+    out.push(`<p>${para.join('<br>')}</p>`);
+  }
+  return out.join('');
+}
+
+function attachCursor(el, caret) {
+  const last = el.lastElementChild;
+  if (!last) { el.append(caret); return; }
+  if (last.tagName === 'UL' || last.tagName === 'OL') {
+    (last.lastElementChild || last).append(caret);
+  } else if (last.tagName === 'PRE') {
+    (last.firstElementChild || last).append(caret);
+  } else {
+    last.append(caret);
+  }
+}
+
+/**
+ * Create an incremental writer for live SSE / LLM token chunks.
+ * Escapes HTML by default and renders safe markdown blocks (paragraphs, headings,
+ * bullet/numbered lists, fenced code, inline code, bold, [1] citations) with a
+ * blinking .fd-cursor and aria-busy="true" until done() or abort().
+ */
+export function createStreamWriter(el, { sanitize = true, keepCursor = false, onChunk } = {}) {
+  let buffer = '';
+  let closed = false;
+  const caret = cursor();
+  el.setAttribute('aria-busy', 'true');
+
+  function render(showCaret) {
+    let html;
+    if (sanitize === false) html = buffer;
+    else {
+      html = renderStreamMarkdown(buffer);
+      if (typeof sanitize === 'function') html = sanitize(html);
+    }
+    el.innerHTML = html;
+    if (showCaret) attachCursor(el, caret);
+  }
+
+  return {
+    push(chunk) {
+      if (closed || chunk == null) return;
+      const part = String(chunk);
+      if (!part) return;
+      buffer += part;
+      el.setAttribute('aria-busy', 'true');
+      render(true);
+      onChunk?.(part, buffer);
+    },
+    flush() {
+      render(!closed || keepCursor);
+    },
+    done() {
+      if (closed) return buffer;
+      closed = true;
+      render(keepCursor);
+      el.removeAttribute('aria-busy');
+      return buffer;
+    },
+    abort() {
+      if (closed) return buffer;
+      closed = true;
+      render(false);
+      caret.remove();
+      el.removeAttribute('aria-busy');
+      return buffer;
+    },
+    get text() { return buffer; },
+  };
+}
+
+/**
+ * Keep `scroller` pinned to the bottom while content streams, disengaging as soon as
+ * the user scrolls up and revealing `button` (.fd-jump-latest) to jump back down.
+ */
+export function followScroll(scroller, { button = null, threshold = 48 } = {}) {
+  let stuck = true;
+  const atBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= threshold;
+  const syncButton = () => { if (button) button.hidden = stuck; };
+  syncButton();
+
+  const onScroll = () => {
+    const next = atBottom();
+    if (next !== stuck) {
+      stuck = next;
+      syncButton();
+    }
+  };
+  const onClick = () => stick();
+
+  scroller.addEventListener('scroll', onScroll, { passive: true });
+  button?.addEventListener('click', onClick);
+
+  function follow() {
+    if (stuck) scroller.scrollTop = scroller.scrollHeight;
+    return stuck;
+  }
+  function stick() {
+    stuck = true;
+    syncButton();
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+  function isStuck() {
+    return stuck;
+  }
+  function destroy() {
+    scroller.removeEventListener('scroll', onScroll);
+    button?.removeEventListener('click', onClick);
+  }
+  return { follow, stick, isStuck, destroy };
 }
 
 /* ==========================================================================
@@ -793,7 +980,7 @@ function bindGlobal() {
   });
   on(document, 'click', '.fd-result [data-action="download-result"]', (e, btn) => {
     const table = $('table', btn.closest('.fd-result'));
-    if (table) download(btn.dataset.filename || 'ember-result.csv', `${tableToCSV(table)}\n`, 'text/csv');
+    if (table) download(btn.dataset.filename || 'result.csv', `${tableToCSV(table)}\n`, 'text/csv');
   });
 
   // Playground
@@ -830,6 +1017,250 @@ function bindGlobal() {
     if (!composer) return;
     $$('.fd-thread').forEach((thread) => { const run = RUNS.get(thread); if (run && !run.done && run.composer === composer) stopDemo(thread); });
   });
+
+  // Workbench: pointer drag + keyboard resize + mobile tabs
+  const setWorkbenchPane = (wb, handle, pct) => {
+    const min = Number(handle.getAttribute('aria-valuemin')) || 20;
+    const max = Number(handle.getAttribute('aria-valuemax')) || 75;
+    const next = Math.round(clamp(pct, min, max));
+    wb.style.setProperty('--_a-pane-w', `${next}%`);
+    handle.setAttribute('aria-valuenow', String(next));
+    emit(wb, 'fd:change', { value: next });
+    return next;
+  };
+  on(document, 'pointerdown', '.fd-workbench-handle', (e, handle) => {
+    if (e.button !== 0) return;
+    const wb = handle.closest('.fd-workbench');
+    if (!wb) return;
+    e.preventDefault();
+    handle.setPointerCapture?.(e.pointerId);
+    wb.setAttribute('data-dragging', '');
+    const rtl = getComputedStyle(wb).direction === 'rtl';
+    const move = (ev) => {
+      const rect = wb.getBoundingClientRect();
+      if (!rect.width) return;
+      const raw = rtl ? ((ev.clientX - rect.left) / rect.width) * 100 : ((rect.right - ev.clientX) / rect.width) * 100;
+      setWorkbenchPane(wb, handle, raw);
+    };
+    const end = () => {
+      wb.removeAttribute('data-dragging');
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  });
+  on(document, 'keydown', '.fd-workbench-handle', (e, handle) => {
+    const wb = handle.closest('.fd-workbench');
+    if (!wb) return;
+    const min = Number(handle.getAttribute('aria-valuemin')) || 20;
+    const max = Number(handle.getAttribute('aria-valuemax')) || 75;
+    const cur = Number(handle.getAttribute('aria-valuenow')) || 46;
+    const step = e.shiftKey ? 1 : 5;
+    const rtl = getComputedStyle(wb).direction === 'rtl';
+    let next;
+    if (e.key === 'ArrowLeft') next = cur + (rtl ? -step : step);
+    else if (e.key === 'ArrowRight') next = cur + (rtl ? step : -step);
+    else if (e.key === 'Home') next = min;
+    else if (e.key === 'End') next = max;
+    else return;
+    e.preventDefault();
+    setWorkbenchPane(wb, handle, next);
+  });
+  on(document, 'click', '.fd-workbench-tab[data-view]', (e, tab) => {
+    const wb = tab.closest('.fd-workbench');
+    if (!wb) return;
+    const view = tab.dataset.view;
+    wb.dataset.view = view;
+    $$('.fd-workbench-tab', wb).forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    emit(wb, 'fd:change', { value: view });
+  });
+
+  // Trace waterfall: expand/collapse nested children or detail
+  on(document, 'click', '.fd-trace-toggle', (e, btn) => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    const ctrl = btn.getAttribute('aria-controls');
+    if (ctrl) {
+      const target = document.getElementById(ctrl);
+      if (target) target.hidden = !open;
+    } else {
+      const item = btn.closest('.fd-trace-item');
+      const children = item && $(':scope > .fd-trace-children', item);
+      const detail = item && $(':scope > .fd-trace-detail', item);
+      if (children) children.hidden = !open;
+      else if (detail) detail.hidden = !open;
+      else {
+        // Flat rows using data-depth siblings
+        const row = btn.closest('.fd-trace-row');
+        const depth = Number(row?.dataset.depth || 0);
+        let sib = row?.nextElementSibling;
+        while (sib && sib.classList.contains('fd-trace-row') && Number(sib.dataset.depth || 0) > depth) {
+          sib.hidden = !open;
+          sib = sib.nextElementSibling;
+        }
+      }
+    }
+    emit(btn, open ? 'fd:open' : 'fd:close');
+  });
+
+  // Trace waterfall: clicking a row with a detail panel toggles the detail
+  on(document, 'click', '.fd-trace-row', (e, row) => {
+    if (e.target.closest('button, a, input, select, textarea')) return;
+    const item = row.closest('.fd-trace-item');
+    const detail = item && $(':scope > .fd-trace-detail', item);
+    if (!detail) return;
+    const open = detail.hidden;
+    detail.hidden = !open;
+    const toggle = $(':scope > .fd-trace-toggle', row);
+    if (toggle && !$(':scope > .fd-trace-children', item)) toggle.setAttribute('aria-expanded', String(open));
+    emit(row, open ? 'fd:open' : 'fd:close');
+  });
+
+  // Message branch switcher (< 2 / 3 >)
+  on(document, 'click', '.fd-message-branch-prev, .fd-message-branch-next', (e, btn) => {
+    const branch = btn.closest('.fd-message-branch');
+    if (!branch) return;
+    const total = Math.max(1, Number(branch.dataset.total) || 1);
+    const current = clamp(Number(branch.dataset.index) || 1, 1, total);
+    const delta = btn.classList.contains('fd-message-branch-prev') ? -1 : 1;
+    const index = clamp(current + delta, 1, total);
+    if (index === current) return;
+    syncBranch(branch, index, total);
+    emit(branch, 'fd:change', { value: index, index, total });
+  });
+
+  // Composer suggest (@-mentions and /-commands)
+  const selectSuggestItem = (item) => {
+    const menu = item.closest('.fd-composer-suggest');
+    if (!menu) return;
+    const value = item.dataset.value || $('.fd-composer-suggest-name', item)?.textContent.trim() || item.textContent.trim();
+    const kind = item.dataset.kind || menu.dataset.kind || '';
+    $$('.fd-composer-suggest-item', menu).forEach((el) => {
+      el.setAttribute('aria-selected', String(el === item));
+      el.toggleAttribute('data-active', el === item);
+    });
+    emit(item, 'fd:select', { value, kind, item });
+    if (!menu.hasAttribute('data-static-demo')) {
+      if (menu.matches?.(':popover-open')) menu.hidePopover?.();
+      else menu.hidden = true;
+    }
+  };
+  on(document, 'click', '.fd-composer-suggest-item', (e, item) => selectSuggestItem(item));
+  const handleSuggestKey = (e, menu) => {
+    const items = $$('.fd-composer-suggest-item', menu).filter((el) => !el.hidden && !el.disabled);
+    if (!items.length) return false;
+    const activeIdx = Math.max(0, items.findIndex((el) => el.hasAttribute('data-active') || el.getAttribute('aria-selected') === 'true' || el === document.activeElement));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const nextIdx = e.key === 'ArrowDown' ? (activeIdx + 1) % items.length
+        : e.key === 'ArrowUp' ? (activeIdx - 1 + items.length) % items.length
+        : e.key === 'Home' ? 0 : items.length - 1;
+      items.forEach((el, idx) => {
+        el.toggleAttribute('data-active', idx === nextIdx);
+        el.setAttribute('aria-selected', String(idx === nextIdx));
+      });
+      items[nextIdx].scrollIntoView?.({ block: 'nearest' });
+      if (menu.contains(document.activeElement)) items[nextIdx].focus();
+      return true;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      selectSuggestItem(items[activeIdx]);
+      return true;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (!menu.hasAttribute('data-static-demo')) {
+        if (menu.matches?.(':popover-open')) menu.hidePopover?.();
+        else menu.hidden = true;
+      }
+      emit(menu, 'fd:close');
+      return true;
+    }
+    return false;
+  };
+  on(document, 'keydown', '.fd-composer-suggest', (e, menu) => { handleSuggestKey(e, menu); });
+  on(document, 'keydown', '.fd-composer-input[aria-controls]', (e, input) => {
+    const menu = document.getElementById(input.getAttribute('aria-controls'));
+    if (!menu?.classList.contains('fd-composer-suggest')) return;
+    const visible = menu.hasAttribute('popover') ? menu.matches(':popover-open') : !menu.hidden;
+    if (!visible) return;
+    if (handleSuggestKey(e, menu)) e.stopImmediatePropagation();
+  }, { capture: true });
+
+  // Inline AI bar
+  on(document, 'submit', '.fd-inline-ai-form', (e, form) => {
+    e.preventDefault();
+    const bar = form.closest('.fd-inline-ai');
+    if (!bar) return;
+    const input = $('.fd-inline-ai-input', form);
+    const value = input ? input.value.trim() : '';
+    if (!value) { input?.focus(); return; }
+    emit(bar, 'fd:submit', { value, composer: bar });
+  });
+  on(document, 'click', '.fd-inline-ai [data-action]', (e, btn) => {
+    const bar = btn.closest('.fd-inline-ai');
+    if (!bar) return;
+    emit(btn, 'fd:action', { action: btn.dataset.action, block: bar, message: bar });
+  });
+}
+
+function syncBranch(branch, index, total) {
+  branch.dataset.index = String(index);
+  branch.dataset.total = String(total);
+  const count = $('.fd-message-branch-count', branch);
+  if (count) count.textContent = `${index} / ${total}`;
+  const prev = $('.fd-message-branch-prev', branch);
+  const next = $('.fd-message-branch-next', branch);
+  if (prev) prev.disabled = index <= 1;
+  if (next) next.disabled = index >= total;
+}
+
+function initWorkbench(wb) {
+  if (!once(wb, 'fd-workbench')) return;
+  const handle = $(':scope > .fd-workbench-handle', wb);
+  if (handle) {
+    if (!handle.hasAttribute('role')) handle.setAttribute('role', 'separator');
+    if (!handle.hasAttribute('aria-orientation')) handle.setAttribute('aria-orientation', 'vertical');
+    if (!handle.hasAttribute('tabindex')) handle.setAttribute('tabindex', '0');
+    if (!handle.hasAttribute('aria-valuemin')) handle.setAttribute('aria-valuemin', '20');
+    if (!handle.hasAttribute('aria-valuemax')) handle.setAttribute('aria-valuemax', '75');
+    if (!handle.hasAttribute('aria-valuenow')) handle.setAttribute('aria-valuenow', '46');
+  }
+  $$(':scope > .fd-workbench-tabs > .fd-workbench-tab', wb).forEach((t) => { if (t.tagName === 'BUTTON' && !t.hasAttribute('type')) t.type = 'button'; });
+}
+
+function initTrace(trace) {
+  if (!once(trace, 'fd-trace')) return;
+  $$('.fd-trace-toggle', trace).forEach((btn) => {
+    if (btn.tagName === 'BUTTON' && !btn.hasAttribute('type')) btn.type = 'button';
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    const item = btn.closest('.fd-trace-item');
+    const children = item && $(':scope > .fd-trace-children', item);
+    const detail = item && $(':scope > .fd-trace-detail', item);
+    if (children) children.hidden = !open;
+    else if (detail) detail.hidden = !open;
+  });
+}
+
+function initBranch(branch) {
+  if (!once(branch, 'fd-branch')) return;
+  const total = Math.max(1, Number(branch.dataset.total) || 1);
+  const index = clamp(Number(branch.dataset.index) || 1, 1, total);
+  $$('button', branch).forEach((b) => { if (!b.hasAttribute('type')) b.type = 'button'; });
+  syncBranch(branch, index, total);
+}
+
+function initSuggest(menu) {
+  if (!once(menu, 'fd-suggest')) return;
+  if (!menu.hasAttribute('role')) menu.setAttribute('role', 'listbox');
+  $$('.fd-composer-suggest-item', menu).forEach((item) => {
+    if (!item.hasAttribute('role')) item.setAttribute('role', 'option');
+    if (item.tagName === 'BUTTON' && !item.hasAttribute('type')) item.type = 'button';
+  });
 }
 
 /** Wire every agent-family block inside `root`. Idempotent. */
@@ -841,6 +1272,10 @@ export function init(root = document) {
   scope(root, '.fd-composer').forEach(initComposer);
   scope(root, '.fd-toolcall').forEach(initToolcall);
   scope(root, '.fd-reasoning').forEach(initReasoning);
+  scope(root, '.fd-workbench').forEach(initWorkbench);
+  scope(root, '.fd-trace').forEach(initTrace);
+  scope(root, '.fd-message-branch').forEach(initBranch);
+  scope(root, '.fd-composer-suggest').forEach(initSuggest);
   scope(root, '[data-fd-elapsed]').forEach(initElapsed);
   scope(root, '[data-fd-playground]').forEach(initPlayground);
   scope(root, '.fd-model-menu').forEach((menu) => {

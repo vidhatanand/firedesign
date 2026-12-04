@@ -1,0 +1,127 @@
+{
+  "id": "inline-ai",
+  "job": "Invoke an AI edit directly on a selection and review the proposed diff in place.",
+  "purpose": "A compact floating prompt bar for contextual edits on text, code or records without leaving the working surface. It progresses through idle (prompt input), running (shimmering status and Stop) and review (compact inline diff with Accept, Retry and Reject actions). Submitting emits fd:submit; action buttons emit fd:action.",
+  "useWhen": [
+    "A user selects code, prose or a cell and asks the AI for a targeted rewrite or fix in place.",
+    "The proposed change should be reviewed as a compact diff with Accept, Retry and Reject right where it applies."
+  ],
+  "avoidWhen": [
+    {
+      "when": "The task is a multi-turn conversation that needs attachments, model selection and history.",
+      "instead": "composer"
+    },
+    {
+      "when": "Comparing a full multi-hunk file patch outside an AI prompt flow.",
+      "instead": "diff"
+    },
+    {
+      "when": "Confirming a tool call's cost or permission before execution.",
+      "instead": "approval-bar"
+    }
+  ],
+  "aka": [
+    "inline edit",
+    "command k bar",
+    "contextual prompt",
+    "AI quick edit",
+    "floating prompt bar"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "text",
+    "form"
+  ],
+  "states": [
+    {
+      "name": "idle",
+      "how": "data-state=\"idle\"; shows only the prompt input and submit button"
+    },
+    {
+      "name": "running",
+      "how": "data-state=\"running\"; shows shimmering .fd-inline-ai-status and Stop action"
+    },
+    {
+      "name": "review",
+      "how": "data-state=\"review\"; shows .fd-inline-ai-diff and Accept, Retry and Reject actions"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-state",
+      "value": "idle",
+      "useWhen": "Ready for the user to type an instruction."
+    },
+    {
+      "attribute": "data-state",
+      "value": "running",
+      "useWhen": "Waiting for the model to generate the edit."
+    },
+    {
+      "attribute": "data-state",
+      "value": "review",
+      "useWhen": "Showing the generated diff for Accept, Retry or Reject."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-inline-ai",
+      "role": "The floating prompt and diff review bar."
+    },
+    {
+      "class": "fd-inline-ai-form",
+      "role": "Single-line form holding the sparkle icon, instruction input and submit or stop button."
+    },
+    {
+      "class": "fd-inline-ai-input",
+      "role": "Single-line text input for the edit instruction."
+    },
+    {
+      "class": "fd-inline-ai-status",
+      "role": "Shimmering status line shown while data-state=\"running\"."
+    },
+    {
+      "class": "fd-inline-ai-diff",
+      "role": "Compact monospace diff preview shown while data-state=\"review\"."
+    },
+    {
+      "class": "fd-inline-ai-del",
+      "role": "Removed line inside .fd-inline-ai-diff."
+    },
+    {
+      "class": "fd-inline-ai-add",
+      "role": "Added line inside .fd-inline-ai-diff."
+    },
+    {
+      "class": "fd-inline-ai-actions",
+      "role": "Footer bar holding summary text and Accept, Retry and Reject buttons."
+    }
+  ],
+  "related": [
+    "composer",
+    "diff",
+    "workbench",
+    "artifact",
+    "approval-bar"
+  ],
+  "keyboard": [
+    {
+      "keys": "Enter",
+      "does": "Submits the instruction in .fd-inline-ai-form and emits fd:submit."
+    }
+  ],
+  "example": "docs/agent.html#inline-ai",
+  "relation": {
+    "distinctFrom": "composer",
+    "because": "Use inline-ai for a compact contextual prompt bar anchored to a selection with an inline accept/reject diff rather than a full thread composer."
+  },
+  "provenance": [
+    "docs/agent.html",
+    "fire/components/agent.css",
+    "fire/js/agent.js",
+    "templates/workbench.html"
+  ],
+  "since": "0.17.0"
+}

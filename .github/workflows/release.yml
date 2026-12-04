@@ -1,0 +1,73 @@
+# Creates a GitHub Release automatically whenever a v* tag is pushed, using the matching
+# version section from CHANGELOG.md as the release notes.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check if release already exists
+        id: check
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Release $TAG already exists; skipping creation."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Extract release notes from CHANGELOG.md
+        if: steps.check.outputs.exists != 'true'
+        id: notes
+        run: |
+          export VERSION="${TAG#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("node:fs");
+            const version = process.env.VERSION.replace(/^v/, "");
+            const changelog = fs.readFileSync("CHANGELOG.md", "utf8");
+            const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const heading = new RegExp(`^## ${escaped}(?:\\s+—.*|\\s*)$`, "m");
+            const match = heading.exec(changelog);
+            if (!match) {
+              console.error(`CHANGELOG.md has no section for version ${version}`);
+              process.exit(1);
+            }
+            const start = match.index + match[0].length;
+            const rest = changelog.slice(start);
+            const next = rest.search(/^## /m);
+            const body = (next === -1 ? rest : rest.slice(0, next)).trim();
+            if (!body) {
+              console.error(`CHANGELOG.md section for version ${version} is empty`);
+              process.exit(1);
+            }
+            fs.writeFileSync("notes.md", body + "\n");
+          '
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          VERSION="${TAG#v}"
+          gh release create "$TAG" --title "Fire $VERSION" --notes-file notes.md

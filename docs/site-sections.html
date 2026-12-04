@@ -15,7 +15,7 @@
   <header class="doc-hero">
     <p class="fd-eyebrow">Website</p>
     <h1 class="fd-display">Sections</h1>
-    <p class="doc-lede">Fifteen section types for public pages, each with variants that differ in structure. Every specimen below is a contained site at desktop width, with the most changed variant again at phone width.</p>
+    <p class="doc-lede">Seventeen section types for public pages, each with variants that differ in structure. Every specimen below is a contained site at desktop width, with the most changed variant again at phone width.</p>
   </header>
 
   <section class="doc-section" id="header">
@@ -162,6 +162,58 @@
       <li>Sticky. Once the page scrolls, <code class="fd-code">site.js</code> sets <code class="fd-code">data-scrolled</code> and the bar takes the page colour, a blur and a hairline.</li>
       <li>Below desktop the links move into a full-width sheet opened by the menu button (<code class="fd-code">aria-expanded</code>); Escape closes it and focus returns to the button. A link marked <code class="fd-code">data-sheet</code> shows only in the sheet.</li>
       <li>A link may open a menu: give it <code class="fd-code">data-fd-menu</code> and put an <code class="fd-code">fd-menu</code> beside it. The announcement line above is an <code class="fd-code">fd-banner</code>.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="announce">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Announce</h2>
+      <p>A slim top ribbon above <code class="fd-code">.fd-site-header</code> for one release, launch or live event. Choose <code class="fd-code">data-ground="inverse|accent|sunken"</code> and add an optional dismiss button.</p>
+    </div>
+    <h3 class="doc-sub">inverse, accent and sunken grounds</h3>
+    <div class="doc-specimen" data-code data-layout="bleed">
+      <div class="fd-site" data-contained>
+        <div class="fd-site-announce" data-ground="inverse" role="region" aria-label="Launch announcement">
+          <div class="fd-site-container"><div class="fd-site-announce-bar">
+            <span class="fd-site-announce-tag">New</span>
+            <p class="fd-site-announce-text"><strong>Ember Agent 2.0</strong> now extracts structured records across 10,000 pages in one run.</p>
+            <a class="fd-site-announce-link" href="#">Read the release<i data-icon="arrow-right" data-nudge></i></a>
+            <button class="fd-site-announce-close" type="button" aria-label="Dismiss announcement"><i data-icon="x"></i></button>
+          </div></div>
+        </div>
+        <div class="fd-site-announce" data-ground="accent" role="region" aria-label="Event announcement">
+          <div class="fd-site-container"><div class="fd-site-announce-bar">
+            <span class="fd-site-announce-tag">Live</span>
+            <p class="fd-site-announce-text"><strong>Zero data retention</strong> is now included on every Scale and Enterprise key.</p>
+            <a class="fd-site-announce-link" href="#">See security posture<i data-icon="arrow-right" data-nudge></i></a>
+            <button class="fd-site-announce-close" type="button" aria-label="Dismiss announcement"><i data-icon="x"></i></button>
+          </div></div>
+        </div>
+        <div class="fd-site-announce" data-ground="sunken" role="region" aria-label="Maintenance notice">
+          <div class="fd-site-container"><div class="fd-site-announce-bar">
+            <span class="fd-site-announce-tag">SDK</span>
+            <p class="fd-site-announce-text">TypeScript SDK v2.14 adds resumable crawls and signed monitor webhooks.</p>
+            <a class="fd-site-announce-link" href="#">View changelog<i data-icon="arrow-right" data-nudge></i></a>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <h3 class="doc-sub">Phone: wraps cleanly with the dismiss button anchored at the end</h3>
+    <div class="doc-specimen" data-code data-layout="bleed" data-surface="sunken">
+      <div class="fd-site" data-contained data-frame="phone" data-frame-center>
+        <div class="fd-site-announce" data-ground="inverse" role="region" aria-label="Launch announcement">
+          <div class="fd-site-container"><div class="fd-site-announce-bar">
+            <span class="fd-site-announce-tag">New</span>
+            <p class="fd-site-announce-text"><strong>Ember Agent 2.0</strong> extracts structured records in one run.</p>
+            <a class="fd-site-announce-link" href="#">Read the release<i data-icon="arrow-right" data-nudge></i></a>
+            <button class="fd-site-announce-close" type="button" aria-label="Dismiss announcement"><i data-icon="x"></i></button>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>Clicking <code class="fd-code">.fd-site-announce-close</code> fires a cancelable <code class="fd-code">fd:close</code> event on <code class="fd-code">.fd-site-announce</code> and sets <code class="fd-code">hidden</code>.</li>
+      <li>Add <code class="fd-code">data-persist-key="release-2-0"</code> to remember the dismissal in <code class="fd-code">sessionStorage</code> for the rest of the session.</li>
     </ul>
   </section>
 
@@ -633,7 +685,176 @@
     </div>
     <ul class="doc-notes">
       <li><code class="fd-code">fd-site-points</code> is the list that goes with a split: a title and a line per row, ruled.</li>
-      <li>With <code class="fd-code">data-sticky</code> the text column sticks under the header while a taller column scrolls past it; below desktop it stacks and stops sticking.</li>
+      <li>With <code class="fd-code">data-sticky</code> on the section or on <code class="fd-code">.fd-site-split-media</code>, the shorter column sticks under the header at desktop width (<code class="fd-code">--fd-site-sticky-top</code>) with pure CSS; below desktop it stacks and stops sticking.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="showcase">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Showcase</h2>
+      <p>Interactive tabbed capability showcase: three to five product or AI capabilities beside or above a live stage holding an <code class="fd-code">fd-site-shot</code>, <code class="fd-code">fd-site-media</code>, code or an interactive <code class="fd-code">fd-thread</code>.</p>
+    </div>
+    <h3 class="doc-sub">split: vertical capability list beside an interactive AI stage</h3>
+    <div class="doc-specimen" data-code data-layout="bleed">
+      <div class="fd-site" data-contained>
+        <section class="fd-site-section fd-site-showcase" data-layout="split">
+          <div class="fd-site-container">
+            <div class="fd-site-head" data-layout="split">
+              <p class="fd-site-eyebrow">Capabilities</p>
+              <h2 class="fd-site-title">Three ways agents read the live web.</h2>
+              <p class="fd-site-lead">Switch capabilities to inspect the live run, the JSON schema response or the monitor diff.</p>
+            </div>
+            <div class="fd-site-showcase-body">
+              <div class="fd-site-showcase-tabs" role="tablist" aria-label="Ember capabilities">
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-split-t1" aria-selected="true" aria-controls="sc-split-p1" data-value="agent">
+                  <span class="fd-site-showcase-tab-title">Autonomous research</span>
+                  <span class="fd-site-showcase-tab-text">Plan searches, read pages and cite every source in one thread.</span>
+                </button>
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-split-t2" aria-selected="false" aria-controls="sc-split-p2" data-value="extract">
+                  <span class="fd-site-showcase-tab-title">Schema extraction</span>
+                  <span class="fd-site-showcase-tab-text">Return validated JSON matching your schema with zero hand-written selectors.</span>
+                </button>
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-split-t3" aria-selected="false" aria-controls="sc-split-p3" data-value="monitor">
+                  <span class="fd-site-showcase-tab-title">Change monitors</span>
+                  <span class="fd-site-showcase-tab-text">Filter noisy HTML diffs and deliver signed webhooks on real edits.</span>
+                </button>
+              </div>
+              <div class="fd-site-showcase-stage">
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-split-p1" aria-labelledby="sc-split-t1">
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot" data-fd-demo-scope>
+                    <div class="fd-thread" id="sc-demo-thread" data-fd-demo></div>
+                    <form class="fd-composer" data-fd-demo-target="#sc-demo-thread">
+                      <textarea class="fd-composer-input" rows="1" placeholder="Ask Ember to research a site" aria-label="Ask Ember"></textarea>
+                      <div class="fd-composer-tools">
+                        <span class="fd-model-chip"><i data-icon="sparkles"></i><span class="fd-model-chip-label">Spark 2</span></span>
+                        <span class="fd-composer-sep"></span>
+                        <button class="fd-composer-send" type="submit" aria-label="Send"><i data-icon="arrow-up"></i></button>
+                      </div>
+                    </form>
+                  </div></div></figure>
+                </div>
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-split-p2" aria-labelledby="sc-split-t2" hidden>
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <figure class="fd-codeblock">
+                      <div class="fd-codeblock-head"><span class="fd-codeblock-file"><i data-icon="file-json"></i>extract.json</span><div class="fd-codeblock-actions"><button class="fd-codeblock-copy" type="button" aria-label="Copy code"><i data-icon="copy"></i></button></div></div>
+                      <pre class="fd-codeblock-body"><code data-lang="json">{
+  "source": "https://northwind.dev/pricing",
+  "tiers": [
+    { "name": "Starter", "monthly": 0, "seats": 2 },
+    { "name": "Team", "monthly": 19, "seats": 10 },
+    { "name": "Scale", "monthly": 99, "seats": null }
+  ],
+  "credits": 5
+}</code></pre>
+                    </figure>
+                  </div></div></figure>
+                </div>
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-split-p3" aria-labelledby="sc-split-t3" hidden>
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <div class="fd-row" data-justify="between" data-wrap><span class="fd-eyebrow">monitor.changed</span><span class="fd-badge" data-tone="success">Signed webhook · 200</span></div>
+                    <div class="fd-diff" data-file="northwind.dev/pricing.md" data-lang="markdown">
+                      <script type="text/plain" class="fd-diff-src">@@ -8,4 +8,4 @@
+ | Starter  | $0/mo   | 2 seats  |
+-| Team     | $19/mo  | 10 seats |
++| Team     | $24/mo  | 15 seats |
+ | Scale    | $99/mo  | Unlimited |</script>
+                    </div>
+                  </div></div></figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <h3 class="doc-sub">stack: horizontal capability strip above a full-width stage</h3>
+    <div class="doc-specimen" data-code data-layout="bleed">
+      <div class="fd-site" data-contained>
+        <section class="fd-site-section fd-site-showcase" data-layout="stack" data-ground="sunken">
+          <div class="fd-site-container">
+            <div class="fd-site-head"><h2 class="fd-site-title">One key from prototype to scale.</h2></div>
+            <div class="fd-site-showcase-body">
+              <div class="fd-site-showcase-tabs" role="tablist" aria-label="Workflow stages">
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-stack-t1" aria-selected="true" aria-controls="sc-stack-p1" data-value="scrape">
+                  <span class="fd-site-showcase-tab-title">Scrape</span>
+                  <span class="fd-site-showcase-tab-text">Clean Markdown in 842 ms.</span>
+                </button>
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-stack-t2" aria-selected="false" aria-controls="sc-stack-p2" data-value="crawl">
+                  <span class="fd-site-showcase-tab-title">Crawl</span>
+                  <span class="fd-site-showcase-tab-text">10,000 pages with resume.</span>
+                </button>
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-stack-t3" aria-selected="false" aria-controls="sc-stack-p3" data-value="credits">
+                  <span class="fd-site-showcase-tab-title">Spend caps</span>
+                  <span class="fd-site-showcase-tab-text">Per-key limits before every run.</span>
+                </button>
+              </div>
+              <div class="fd-site-showcase-stage">
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-stack-p1" aria-labelledby="sc-stack-t1">
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <figure class="fd-codeblock"><pre class="fd-codeblock-body"><code data-lang="typescript">const page = await ember.scrape("https://northwind.dev/docs");
+console.log(page.markdown.slice(0, 240));</code></pre></figure>
+                  </div></div></figure>
+                </div>
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-stack-p2" aria-labelledby="sc-stack-t2" hidden>
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <figure class="fd-codeblock"><pre class="fd-codeblock-body"><code data-lang="typescript">const job = await ember.crawl("https://northwind.dev/docs", { limit: 10000, resumable: true });
+console.log(job.pagesCompleted, job.creditsUsed);</code></pre></figure>
+                  </div></div></figure>
+                </div>
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-stack-p3" aria-labelledby="sc-stack-t3" hidden>
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <div class="fd-table-wrap"><table class="fd-table" aria-label="Key spend caps">
+                      <thead><tr><th>Key</th><th data-num>Used</th><th data-num>Cap</th></tr></thead>
+                      <tbody>
+                        <tr><td data-mono>production</td><td data-num>61,204</td><td data-num>80,000</td></tr>
+                        <tr><td data-mono>ci-nightly</td><td data-num>41,533</td><td data-num>50,000</td></tr>
+                      </tbody>
+                    </table></div>
+                  </div></div></figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <h3 class="doc-sub">Phone: split stacks the tabs above the stage</h3>
+    <div class="doc-specimen" data-code data-layout="bleed" data-surface="sunken">
+      <div class="fd-site" data-contained data-frame="phone" data-frame-center>
+        <section class="fd-site-section fd-site-showcase" data-layout="split">
+          <div class="fd-site-container">
+            <div class="fd-site-head"><h2 class="fd-site-title">Three ways agents read the web.</h2></div>
+            <div class="fd-site-showcase-body">
+              <div class="fd-site-showcase-tabs" role="tablist" aria-label="Capabilities on phone">
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-phone-t1" aria-selected="true" aria-controls="sc-phone-p1" data-value="scrape">
+                  <span class="fd-site-showcase-tab-title">Scrape</span>
+                  <span class="fd-site-showcase-tab-text">Clean Markdown in under a second.</span>
+                </button>
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="sc-phone-t2" aria-selected="false" aria-controls="sc-phone-p2" data-value="extract">
+                  <span class="fd-site-showcase-tab-title">Extract</span>
+                  <span class="fd-site-showcase-tab-text">JSON that matches your schema.</span>
+                </button>
+              </div>
+              <div class="fd-site-showcase-stage">
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-phone-p1" aria-labelledby="sc-phone-t1">
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <figure class="fd-codeblock"><pre class="fd-codeblock-body"><code data-lang="bash">curl https://api.ember.dev/v1/scrape -d url=https://northwind.dev</code></pre></figure>
+                  </div></div></figure>
+                </div>
+                <div class="fd-site-showcase-panel" role="tabpanel" id="sc-phone-p2" aria-labelledby="sc-phone-t2" hidden>
+                  <figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot">
+                    <figure class="fd-codeblock"><pre class="fd-codeblock-body"><code data-lang="json">{ "plans": 3, "credits": 5 }</code></pre></figure>
+                  </div></div></figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li><code class="fd-code">site.js</code> wires click and keyboard arrows (Up, Down, Left, Right, Home, End) on <code class="fd-code">.fd-site-showcase-tab[role="tab"]</code> and emits <code class="fd-code">fd:change</code> with <code class="fd-code">{ value, index }</code>.</li>
+      <li>Below desktop <code class="fd-code">split</code> stacks the tabs above the stage; on a phone <code class="fd-code">stack</code> converts its horizontal strip into ruled rows so tabs never overflow sideways.</li>
     </ul>
   </section>
 
@@ -756,6 +977,7 @@ console.log(page.markdown);</code></pre></figure></div></div></div></li>
     </div>
     <ul class="doc-notes">
       <li>The row's marker is <code class="fd-code">fd-step-marker</code> and the rail is <code class="fd-code">fd-doc-steps</code>: the section draws no marker of its own.</li>
+      <li>Add <code class="fd-code">data-sticky</code> on <code class="fd-code">rail</code> (or on <code class="fd-code">.fd-site-head</code> / <code class="fd-code">.fd-site-steps-aside</code>) to keep the heading or media pinned at desktop width (<code class="fd-code">--fd-site-sticky-top</code>) with pure CSS.</li>
     </ul>
   </section>
 
@@ -1728,7 +1950,14 @@ console.log(page.markdown);</code></pre></figure></div></div></div></li>
     </div>
     <div class="doc-specimen" data-code data-layout="bleed">
       <div class="fd-site" data-contained id="composed">
-
+        <div class="fd-site-announce" data-ground="inverse" role="region" aria-label="Launch announcement">
+          <div class="fd-site-container"><div class="fd-site-announce-bar">
+            <span class="fd-site-announce-tag">New</span>
+            <p class="fd-site-announce-text"><strong>Ember Agent 2.0</strong> is live with structured extraction across 10,000 pages.</p>
+            <a class="fd-site-announce-link" href="#">Read the release<i data-icon="arrow-right" data-nudge></i></a>
+            <button class="fd-site-announce-close" type="button" aria-label="Dismiss announcement"><i data-icon="x"></i></button>
+          </div></div>
+        </div>
         <header class="fd-site-header" data-layout="inline">
           <div class="fd-site-container"><div class="fd-site-header-bar">
             <a class="fd-brand" href="#" aria-label="Ember home"><span class="fd-brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4.5" y="7.5" width="12" height="12" rx="3.25" transform="rotate(45 10.5 13.5)"/><circle cx="19" cy="5" r="2.5"/><circle cx="14.25" cy="2.25" r="1.25" opacity=".55"/></svg></span><span class="fd-brand-name">Ember</span></a>
@@ -1787,6 +2016,21 @@ console.log(page.markdown);</code></pre></figure></div></div></div></li>
               <li class="fd-site-features-item"><span class="fd-site-index">03</span><h3 class="fd-site-features-title">Extract fields</h3><p class="fd-site-features-text">Describe the fields you need and get JSON that matches your schema.</p><a class="fd-btn-text fd-site-features-link" href="#">Read the <code class="fd-code">/extract</code> reference<i data-icon="arrow-right" data-nudge></i></a></li>
               <li class="fd-site-features-item"><span class="fd-site-index">04</span><h3 class="fd-site-features-title">Monitor a page</h3><p class="fd-site-features-text">Watch a page on a schedule and get a signed webhook when it changes.</p><a class="fd-btn-text fd-site-features-link" href="#">Read the <code class="fd-code">/monitor</code> reference<i data-icon="arrow-right" data-nudge></i></a></li>
             </ol>
+          </div>
+        </section>
+        <section class="fd-site-section fd-site-showcase" data-layout="stack" data-rule>
+          <div class="fd-site-container">
+            <div class="fd-site-head"><h2 class="fd-site-title">See each endpoint in action.</h2></div>
+            <div class="fd-site-showcase-body">
+              <div class="fd-site-showcase-tabs" role="tablist" aria-label="Endpoint showcase">
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="comp-sc-t1" aria-selected="true" aria-controls="comp-sc-p1" data-value="scrape"><span class="fd-site-showcase-tab-title">Scrape</span><span class="fd-site-showcase-tab-text">Clean Markdown in 842 ms.</span></button>
+                <button class="fd-site-showcase-tab" type="button" role="tab" id="comp-sc-t2" aria-selected="false" aria-controls="comp-sc-p2" data-value="extract"><span class="fd-site-showcase-tab-title">Extract</span><span class="fd-site-showcase-tab-text">Validated JSON output.</span></button>
+              </div>
+              <div class="fd-site-showcase-stage">
+                <div class="fd-site-showcase-panel" role="tabpanel" id="comp-sc-p1" aria-labelledby="comp-sc-t1"><figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot"><figure class="fd-codeblock"><pre class="fd-codeblock-body"><code data-lang="bash">curl https://api.ember.dev/v1/scrape -d url=https://northwind.dev/pricing</code></pre></figure></div></div></figure></div>
+                <div class="fd-site-showcase-panel" role="tabpanel" id="comp-sc-p2" aria-labelledby="comp-sc-t2" hidden><figure class="fd-doc-frame"><div class="fd-doc-frame-media"><div class="fd-site-shot"><figure class="fd-codeblock"><pre class="fd-codeblock-body"><code data-lang="json">{ "url": "https://northwind.dev/pricing", "plans": 3, "credits": 5 }</code></pre></figure></div></div></figure></div>
+              </div>
+            </div>
           </div>
         </section>
         <section class="fd-site-section fd-site-split" data-ground="sunken">

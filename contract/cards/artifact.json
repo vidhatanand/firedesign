@@ -1,0 +1,131 @@
+{
+  "id": "artifact",
+  "job": "Surface a generated file, schema, document or diff as an inline card or a full viewer panel.",
+  "purpose": "Represents a versioned output produced by an agent. As a card (data-variant=\"card\") inside a message, it summarizes the title, type, version and line count with an Open button. As a panel (data-variant=\"panel\") in a workbench pane or sheet, it renders a top bar with version indicator, view switch and actions above a scrollable body.",
+  "useWhen": [
+    "An assistant turn produces a standalone file, code module, JSON schema or diff that the person inspects, versions or downloads.",
+    "A workbench pane needs a consistent header bar for version state, code/diff switching and copy/download actions."
+  ],
+  "avoidWhen": [
+    {
+      "when": "The output is structured query rows toggled between a table and JSON.",
+      "instead": "result"
+    },
+    {
+      "when": "The turn shows a short inline code snippet with no versioning or side-pane workflow.",
+      "instead": "codeblock"
+    },
+    {
+      "when": "The block reports a tool invocation's arguments and return value.",
+      "instead": "toolcall"
+    }
+  ],
+  "aka": [
+    "canvas card",
+    "generated file",
+    "artifact viewer",
+    "document card",
+    "code artifact"
+  ],
+  "surfaces": [
+    "app",
+    "phone"
+  ],
+  "data": [
+    "text",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "streaming",
+      "how": "data-state=\"streaming\"; highlights the edge and icon tile while content is still being written"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-variant",
+      "value": "card",
+      "useWhen": "A compact clickable summary inside a message that opens the full viewer."
+    },
+    {
+      "attribute": "data-variant",
+      "value": "panel",
+      "useWhen": "The full viewer surface with toolbar, version label and scrollable body."
+    },
+    {
+      "attribute": "data-state",
+      "value": "streaming",
+      "useWhen": "The agent is still writing or updating the artifact."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-artifact",
+      "role": "The card or panel container."
+    },
+    {
+      "class": "fd-artifact-head",
+      "role": "Row holding the icon tile, title/meta block and optional open button."
+    },
+    {
+      "class": "fd-artifact-icon",
+      "role": "Square icon tile marking the artifact kind."
+    },
+    {
+      "class": "fd-artifact-info",
+      "role": "Stacked title and metadata wrapper."
+    },
+    {
+      "class": "fd-artifact-title",
+      "role": "File or document name, truncated to one line."
+    },
+    {
+      "class": "fd-artifact-meta",
+      "role": "Mono summary such as language, version and line count."
+    },
+    {
+      "class": "fd-artifact-open",
+      "role": "Action button on a card that opens or focuses the artifact in the workbench pane."
+    },
+    {
+      "class": "fd-artifact-bar",
+      "role": "Top toolbar of a panel holding the head, version switcher and actions."
+    },
+    {
+      "class": "fd-artifact-versions",
+      "role": "Mono version badge or switcher such as \"v2 of 2\"."
+    },
+    {
+      "class": "fd-artifact-actions",
+      "role": "Right-aligned toolbar actions such as view switch, copy and download."
+    },
+    {
+      "class": "fd-artifact-body",
+      "role": "Scrollable content area holding code, diff, JSON or preview markup."
+    }
+  ],
+  "related": [
+    "workbench",
+    "result",
+    "codeblock",
+    "diff",
+    "viewswitch"
+  ],
+  "keyboard": [
+    {
+      "keys": "Enter, Space",
+      "does": "Activates the card's open button or any panel toolbar action."
+    }
+  ],
+  "example": "docs/agent.html#artifact",
+  "relation": {
+    "distinctFrom": "result",
+    "because": "Use artifact for editable, versioned code, diffs or documents opened in a side pane rather than tabular query output."
+  },
+  "provenance": [
+    "docs/agent.html",
+    "fire/components/agent.css",
+    "templates/workbench.html"
+  ],
+  "since": "0.17.0"
+}

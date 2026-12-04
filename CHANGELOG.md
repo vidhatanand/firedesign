@@ -2,6 +2,70 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.17.0 — 4 Dec 2026
+
+**Fire becomes a complete agent-first UI development system for AI-native apps and their marketing websites: split AI workbenches, real chunk streaming, trace waterfalls, interactive marketing showcases, a dark-optimized Nocturne look, OG card generation, two new starters, a zero-dependency MCP server, framework-aware snippet extraction, copy/accessibility/keyboard review gates, and fixes for focus-ring bugs #27 and #28.** No existing class, attribute value, token, event or behaviour export was removed or renamed.
+
+### Added
+
+#### AI-native app primitives (`fire/components/agent.css`, `fire/js/agent.js`, `docs/agent.html`)
+- **Split AI workbench (`fd-workbench`) and artifact viewer (`fd-artifact`).** Resizable split layout pairing an agent thread beside a live artifact, code, preview or diff pane with a keyboard-accessible separator (`ArrowLeft`/`ArrowRight`/`Home`/`End`, pointer drag via `--_a-pane-w` with no inline `style`) and phone tab switching. `fd-artifact` provides both an inline card variant (`data-variant="card"`) and full viewer panel (`data-variant="panel"`) with version controls and actions.
+- **Production chunk streaming (`createStreamWriter`) and sticky scroll (`followScroll` + `fd-jump-latest`).** `createStreamWriter(el, { sanitize, keepCursor, onChunk })` streams incremental SSE/LLM chunks safely with incremental Markdown block handling (headings, lists, fenced code, inline code, bold, citations), `aria-busy`, and blinking caret. `followScroll(scroller, { button, threshold })` sticks to the bottom during streaming, yields when a person scrolls up, and shows `fd-jump-latest` to jump back.
+- **Nested AI trace waterfall (`fd-trace`).** Expandable hierarchy of `agent`, `llm`, `tool` and `retrieval` spans (`data-depth="0|1|2|3"`, `data-kind`, `data-state`) with relative timeline bars (`data-fd-vars`), latency/token/cost metadata, and collapsible detail panels.
+- **Contextual inline AI bar (`fd-inline-ai`).** Compact selection-anchored prompt bar with `idle`, `running` and `review` states and inline diff Accept/Reject/Retry actions.
+- **Composer and message upgrades.** `@`-mention and `/`-command typeahead menu (`fd-composer-suggest`), voice input toggle and reduced-motion-safe listening/transcribing bars (`fd-composer-voice`), and message version branching (`fd-message-branch`, `< 2 / 3 >` switcher emitting `fd:change`).
+- **Pre-flight cost confirmation specimen (#14)** in `docs/agent.html#composer` showing metered run estimation composed from `fd-decision`, `fd-kv`, `fd-callout` and `fd-commit`.
+- **Two new app reference screens:** `templates/workbench.html` (Sessions | Thread | Live Artifact/Diff; `?state=ready|streaming|diff|loading|empty|error`) and `templates/evals.html` (Prompt & model eval matrix + Trace Inspector sheet; `?state=ready|running|loading|empty|error`).
+
+#### AI-native marketing websites (`fire/components/site.css`, `fire/js/site.js`, `docs/site-sections.html`)
+- **Announcement ribbon (`fd-site-announce`).** Slim top bar above `fd-site-header` on `inverse`, `accent` or `sunken` ground with optional dismiss (`dismissAnnounce()`, cancelable `fd:close`, `data-persist-key` in `sessionStorage`).
+- **Interactive capability showcase (`fd-site-showcase`).** Tabbed `split` or `stack` section pairing descriptive capability tabs with a live stage (`fd-site-shot`, looping video or interactive `fd-thread[data-fd-demo]`); full keyboard arrow/Home/End navigation (`selectShowcase()`, `fd:change`).
+- **Looping product `<video>` in `fd-site-media`.** Supports `<video>` with `data-ratio`, `data-frame`, `data-treatment`, accessible `.fd-site-media-toggle` pause/play button (`setMediaPaused()`), and automatic pause under `prefers-reduced-motion: reduce`.
+- **Pure-CSS sticky editorial rhythm (`data-sticky`).** Pins `.fd-site-split-media` and `.fd-site-steps[data-layout="rail"]` media at desktop width (`>= 900px`) with zero JavaScript and zero scroll-jacking.
+- **Ninth named look: `nocturne`.** High-craft AI launch look combining `midnight` palette, `cyber` type set (`Oxanium` + `JetBrains Mono`), outlined surfaces/controls, mono headings and corner frame marks (`contract/looks/named/nocturne.json`).
+- **Open Graph card generator (`npx fire og`).** Generates on-brand 1200×630 PNG social cards (or `--html` strict-CSP markup) directly from a product's `theme.json` or named look (`scripts/og.mjs`).
+- **Three new website reference screens:** `templates/site-product.html` (AI capability launch with announcement bar, live interactive hero demo, tabbed showcase and sticky walkthrough), `templates/site-security.html` (Enterprise AI security, zero-retention guarantees, compliance facts and subprocessors), and `templates/site-legal.html` (Privacy policy / terms with effective date, sticky TOC and version history).
+
+#### Agent-DX, CLI, MCP, verification & single-shot selection
+- **New `fire` CLI subcommands (`scripts/fire.mjs`):**
+  - `npx fire screen <id>` (`--list`, `--outline`, `--json`) — prints card metadata, auto-extracted component inventory, keep-fixed vs adapt-freely guidance, and a stripped structural HTML outline without demo scripts.
+  - `npx fire snippet <id> --framework html|react|vue|lit` (`--variant`, `--json`) — extracts live docs specimens and transforms them via `spec/export-map.json` into framework-ready markup alongside `useWhen`, `avoidWhen`, `states` and `events`.
+  - `npx fire theme create|css|validate|looks` — builds, validates and compiles strict-CSP CSS from `theme.json` or named looks.
+  - `npx fire init` — non-destructively scaffolds `theme.json`, idempotent `AGENTS.md` pointer, `fire-local.css` and `package.json` `fire` config.
+  - `npx fire lint-copy <files>` (and `npx fire lint --copy <files>`) — advisory linter enforcing `WRITING.md` and anti-slop marketing rules (banned filler words, AI clichés like *"Unlock the power of…"* / *"Seamlessly"* / *"Supercharge"*, placeholder fake data like *"Acme"* / *"John Doe"* / *"Lorem ipsum"*, generic button labels, exclamation marks, `"Enter…"` placeholders, button word budgets).
+  - `npx fire mcp` — zero-dependency JSON-RPC 2.0 MCP server over stdio exposing `fire_find`, `fire_screen`, `fire_snippet`, `fire_lint`, `fire_lint_css`, `fire_lint_copy`, `fire_theme` and `fire_propose_check`.
+- **Single-shot skill & search upgrades (`skills/fire/`, `scripts/find.mjs`):**
+  - Generated compact `skills/fire/screens-index.md` (~5 KB, never truncated) alongside `screens.md` and `parts.md`.
+  - Added `skills/fire/choose.md` (4 Pick-By-Shape decision tables: navigation, overlays/confirmations, data display, website sections & grounds) and `skills/fire/recipes.md` (15 canonical multi-component composition recipes).
+  - Updated `skills/fire/SKILL.md` with a 6-line Pre-Flight Architecture Block before code generation.
+  - Enhanced `fire find` with secondary `useWhen` / variant fallback matching, cross-domain template analogies (e.g. invoices, trust center, artifact editor), and full `avoidWhen` (`when → instead`) reasons.
+- **`lint-markup.mjs` `EXPORT.md` framework-trap rules:** catches `jsx-boolean-data-attr`, `jsx-empty-boolean-attr`, `vue-v-show`, and `framework-table-scroll` statically in `.jsx`/`.tsx`/`.vue`/Lit files.
+- **`fire review` verification upgrades (`scripts/review.mjs`):**
+  - Keyboard & focus ring clipping check (`focus-clipped`), heading-level skip check (`heading-skip`), phone touch-target `>= 44px` check (`touch-target`), and host-agnostic agent-readiness accessibility checks (`unlabeled-control`, `generic-action-name`, `hover-only-action`, `state-not-in-dom`).
+  - Route `"follows": "<template-id>"` option embeds Fire's reference PNG side by side in `.fire-review/index.html` and checks core reference states (`missing-reference-state`) under `--states`.
+- **`WRITING.md` section 9:** added "Public websites and marketing copy" anti-slop rules.
+- **Two new starters & automated GitHub Releases:** `starters/site-static/` (multi-page plain HTML + Vite marketing & docs starter with SEO/JSON-LD and `fire slim`), `starters/react-vite/` (React 19 + Vite + TypeScript SPA starter), and `.github/workflows/release.yml` to publish GitHub Releases automatically from `CHANGELOG.md` on `v*` tag pushes.
+
+### Fixed
+- **Segmented control focus ring clipping (#27).** `.fd-segmented-item:focus-visible` and `:has(> input:focus-visible)` now use `--fd-ring-inset` (matching `.fd-tab`, `.fd-chip` and `.fd-toc-item`), preventing `overflow-x: auto` from slicing off top, bottom and outer edges at desktop and phone widths.
+- **Card accordion inset focus ring overlap (#28).** Moved inline padding onto `.fd-accordion-trigger` and `.fd-accordion-panel` inside `.fd-accordion[data-variant="card"]` and aligned corner radii so the inset focus ring never collides with trigger text or chevrons.
+- **Neutralized hardcoded Ember brand strings in production runtime (`fire/js/chat.js`, `fire/js/code.js`, `fire/js/agent.js`).** `chat.js` now reads `data-fd-brand` / `data-fd-assistant` / options with neutral `'Assistant'` and `'Support'` fallbacks (no hardcoded `Ember AI`, `docs.ember.dev`, `status.ember.dev`, or `Ember` ICS metadata unless explicitly passed or in demo mode); `code.js` defaults log downloads to `'logs.txt'` and `agent.js` defaults CSV downloads to `'result.csv'`.
+
+### Upgrading from Fire 0.16.x (or earlier) to 0.17.0
+
+1. **Update your Fire dependency or copy:**
+   - Package install: update `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.0"` and run `npm install`.
+   - Vendored copy: replace your project's `fire/` folder with `v0.17.0`'s `fire/` folder (refresh CSS, JS and `boot.js` together so the `nocturne` look and new modules stay in sync), and copy updated `AGENT-RULES.md`, `GUIDE.md`, `WRITING.md` and `docs/_ref/CLASSES.md`.
+   - Slim bundles: rebuild your slim output (`npx fire slim`) if you use `nav`, `content`, `agent`, `chat`, `code` or `site`.
+2. **Check `chat.js` custom branding (if using `chat.scaffold()` without explicit options):**
+   - `scaffold()` and `Chat` now default to neutral `'Support'` / `'Assistant'` copy with no hardcoded `ember.dev` links. Pass `{ title, assistant, brand, links, history }` or set `data-fd-brand` / `data-fd-assistant` on `.fd-chat` if you relied on the old defaults.
+3. **Adopt the new verification checks incrementally:**
+   - Run `npx fire lint <files> --copy`: the new JSX/Vue `EXPORT.md` checks (`jsx-boolean-data-attr`, `jsx-empty-boolean-attr`, `vue-v-show`) are errors in React/Vue files — fix bare `data-block` to `data-block=""` in JSX and replace `v-show` with `hidden`/`v-if` in Vue. Copy checks are advisory warnings unless `--strict` is passed.
+   - Run `npx fire review`: `unlabeled-control` is now an error (add `aria-label` or `<label>` to any bare control). `heading-skip`, `touch-target`, `focus-clipped`, `generic-action-name`, `hover-only-action` and `state-not-in-dom` are warnings. Optionally add `"follows": "<template-id>"` to routes in `package.json` under `fire.review.routes` for side-by-side reference comparisons.
+4. **Update your AI agent setup:**
+   - If you symlinked `skills/fire`, pulling `v0.17.0` automatically activates `screens-index.md`, `choose.md`, `recipes.md`, `fire screen`, `fire snippet` and `fire mcp`. If you copied the skill folder, copy `skills/fire/` again.
+   - From `0.15.x` or older: also review the `0.16.0`, `0.15.0` and `0.13.0` upgrade notes below (especially `boot.js` placement after stylesheets from `0.12.3`, `fd-skeleton-app` from `0.13.0`, and `data-stack="hide"` from `0.15.1`).
+
 ## 0.16.0 — 2 Dec 2026
 
 **Fire adds a folder tree, a video player, citation times, a static docs page and two more decision states.**

@@ -1,0 +1,123 @@
+{
+  "id": "site-showcase",
+  "job": "Present three to five product capabilities as selectable tabs beside or above a live stage.",
+  "purpose": "A website section pairing a list of descriptive capability tabs (fd-site-showcase-tabs) with a live stage (fd-site-showcase-stage) that holds an fd-site-shot, fd-site-media, code block or interactive fd-thread demo per panel. site.js handles clicks, keyboard arrows, Home and End, and emits fd:change with { value, index }.",
+  "useWhen": [
+    "Three to five product or AI capabilities each need a live specimen, code sample or demo.",
+    "Visitors should explore capabilities in place without scrolling past several stacked splits."
+  ],
+  "avoidWhen": [
+    {
+      "when": "Switching compact views of one record inside an application.",
+      "instead": "tabs"
+    },
+    {
+      "when": "A single claim beside one frame.",
+      "instead": "site-split"
+    },
+    {
+      "when": "Features that need no live interactive stage per item.",
+      "instead": "site-features"
+    }
+  ],
+  "aka": [
+    "feature tabs",
+    "capability showcase",
+    "interactive demo",
+    "product tabs",
+    "tabbed showcase"
+  ],
+  "surfaces": [
+    "website"
+  ],
+  "data": [
+    "none"
+  ],
+  "states": [
+    {
+      "name": "selected",
+      "how": "aria-selected=\"true\" and tabindex=\"0\" on the active fd-site-showcase-tab; inactive panels carry hidden"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-layout",
+      "value": "split",
+      "useWhen": "A vertical rail of descriptive tabs beside a wide stage (the default)."
+    },
+    {
+      "attribute": "data-layout",
+      "value": "stack",
+      "useWhen": "Horizontal capability tabs above a full-width product stage."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-site-showcase",
+      "role": "The section."
+    },
+    {
+      "class": "fd-site-showcase-body",
+      "role": "The grid pairing the tab list and the stage.",
+      "inside": ["fd-site-showcase"]
+    },
+    {
+      "class": "fd-site-showcase-tabs",
+      "role": "The tablist (role=\"tablist\") holding capability tabs."
+    },
+    {
+      "class": "fd-site-showcase-tab",
+      "role": "One selectable capability button (role=\"tab\", aria-selected, aria-controls).",
+      "inside": ["fd-site-showcase-tabs"]
+    },
+    {
+      "class": "fd-site-showcase-tab-title",
+      "role": "The capability title inside a tab."
+    },
+    {
+      "class": "fd-site-showcase-tab-text",
+      "role": "One short line describing the capability."
+    },
+    {
+      "class": "fd-site-showcase-stage",
+      "role": "The stage holding one panel per capability."
+    },
+    {
+      "class": "fd-site-showcase-panel",
+      "role": "One tabpanel (role=\"tabpanel\") holding an fd-doc-frame, fd-site-media or live demo; hidden when inactive.",
+      "inside": ["fd-site-showcase-stage"]
+    }
+  ],
+  "related": [
+    "tabs",
+    "site-features",
+    "site-split",
+    "doc-frame",
+    "site-media"
+  ],
+  "keyboard": [
+    {
+      "keys": "Arrow keys",
+      "does": "Move to the next or previous capability tab and show its panel (wraps)."
+    },
+    {
+      "keys": "Home, End",
+      "does": "Select the first or last capability tab."
+    },
+    {
+      "keys": "Tab",
+      "does": "Moves focus from the selected tab into its panel."
+    }
+  ],
+  "example": "docs/site-sections.html#showcase",
+  "relation": {
+    "distinctFrom": "tabs",
+    "because": "A site showcase is a website section pairing descriptive capability tabs with a live product stage; tabs is a compact underline strip for switching views of one object."
+  },
+  "provenance": [
+    "docs/site-sections.html",
+    "fire/components/site.css",
+    "fire/js/site.js"
+  ],
+  "since": "0.17.0"
+}

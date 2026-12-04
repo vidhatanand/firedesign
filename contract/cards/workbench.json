@@ -1,0 +1,137 @@
+{
+  "id": "workbench",
+  "job": "Edit or inspect a live artifact beside an agent conversation in a resizable split workspace.",
+  "purpose": "A two-pane AI workspace pairing a scrolling thread and docked composer on the left with a live artifact, editor or diff viewer on the right. A keyboard-operable separator resizes the pane via --_a-pane-w and fires fd:change. Setting data-pane=\"closed\" collapses to the thread alone; below 640px the two panes switch via a tab bar.",
+  "useWhen": [
+    "An agent conversation iteratively drafts, edits or reviews code, documents, schemas or diffs that stay visible beside the thread.",
+    "The person needs to resize the split between conversation and canvas or close the side pane when focusing on the thread."
+  ],
+  "avoidWhen": [
+    {
+      "when": "The conversation produces prose or a single result table with no persistent side-by-side artifact.",
+      "instead": "agent"
+    },
+    {
+      "when": "The screen selects from a list of records and displays one record's fields beside it.",
+      "instead": "list-detail"
+    },
+    {
+      "when": "An endpoint is tested through a structured request form and response viewer.",
+      "instead": "playground"
+    }
+  ],
+  "aka": [
+    "split workspace",
+    "AI canvas",
+    "artifacts workspace",
+    "side-by-side chat",
+    "copilot editor"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "text",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "pane open",
+      "how": "data-pane=\"open\" (default); thread, resize handle and pane are visible"
+    },
+    {
+      "name": "pane closed",
+      "how": "data-pane=\"closed\"; hides the resize handle and artifact pane"
+    },
+    {
+      "name": "dragging",
+      "how": "data-dragging on .fd-workbench while the separator is dragged"
+    },
+    {
+      "name": "phone view",
+      "how": "data-view=\"thread\" or data-view=\"pane\"; controlled by .fd-workbench-tabs below 640px"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-pane",
+      "value": "open",
+      "useWhen": "The artifact viewer sits beside the conversation thread."
+    },
+    {
+      "attribute": "data-pane",
+      "value": "closed",
+      "useWhen": "Hide the artifact pane so the conversation takes the full width."
+    },
+    {
+      "attribute": "data-fill",
+      "value": "",
+      "useWhen": "The workbench fills the viewport height below the app top bar."
+    },
+    {
+      "attribute": "data-view",
+      "value": "thread",
+      "useWhen": "Show the conversation tab on narrow containers below 640px."
+    },
+    {
+      "attribute": "data-view",
+      "value": "pane",
+      "useWhen": "Show the artifact pane tab on narrow containers below 640px."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-workbench",
+      "role": "The resizable split container holding the thread, handle and artifact pane."
+    },
+    {
+      "class": "fd-workbench-tabs",
+      "role": "Mobile tab bar shown below 640px to switch between Thread and Artifact."
+    },
+    {
+      "class": "fd-workbench-tab",
+      "role": "A tab button inside .fd-workbench-tabs carrying data-view=\"thread|pane\"."
+    },
+    {
+      "class": "fd-workbench-thread",
+      "role": "The conversation column containing the scrolling thread and docked composer."
+    },
+    {
+      "class": "fd-workbench-handle",
+      "role": "The vertical separator (role=\"separator\") that resizes the artifact pane by pointer or keyboard."
+    },
+    {
+      "class": "fd-workbench-pane",
+      "role": "The side column holding the live artifact, code block, preview or diff."
+    }
+  ],
+  "related": [
+    "agent",
+    "artifact",
+    "composer",
+    "thread",
+    "session-list"
+  ],
+  "keyboard": [
+    {
+      "keys": "ArrowLeft, ArrowRight",
+      "does": "Widens or narrows the artifact pane in 5% steps (1% with Shift) when the handle has focus."
+    },
+    {
+      "keys": "Home, End",
+      "does": "Snaps the artifact pane to its minimum or maximum width."
+    }
+  ],
+  "example": "docs/agent.html#workbench",
+  "relation": {
+    "distinctFrom": "agent",
+    "because": "Use workbench when the conversation edits a live side-by-side artifact or diff pane rather than a single-column thread."
+  },
+  "provenance": [
+    "docs/agent.html",
+    "fire/components/agent.css",
+    "fire/js/agent.js",
+    "templates/workbench.html"
+  ],
+  "since": "0.17.0"
+}

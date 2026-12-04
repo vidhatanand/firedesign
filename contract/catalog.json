@@ -1,5 +1,5 @@
 {
-  "fire": "0.16.0",
+  "fire": "0.17.0",
   "components": [
     {
       "id": "accordion",
@@ -195,7 +195,8 @@
         "fd-agent-scroll",
         "fd-agent-side",
         "fd-agent-top",
-        "fd-agent-top-hide"
+        "fd-agent-top-hide",
+        "fd-jump-latest"
       ],
       "attributes": {
         "data-fill": [
@@ -287,6 +288,10 @@
           {
             "class": "fd-agent-dock-note",
             "role": "One muted line under the composer, such as \"can be wrong\"."
+          },
+          {
+            "class": "fd-jump-latest",
+            "role": "Floating button that jumps back to the latest streaming message when the user scrolled up."
           }
         ],
         "related": [
@@ -657,6 +662,171 @@
           "fire/components/agent.css"
         ],
         "since": "0.1.0"
+      }
+    },
+    {
+      "id": "artifact",
+      "name": "Artifact",
+      "family": "Agent",
+      "kind": "component",
+      "root": "fd-artifact",
+      "classes": [
+        "fd-artifact",
+        "fd-artifact-actions",
+        "fd-artifact-bar",
+        "fd-artifact-body",
+        "fd-artifact-head",
+        "fd-artifact-icon",
+        "fd-artifact-info",
+        "fd-artifact-meta",
+        "fd-artifact-open",
+        "fd-artifact-title",
+        "fd-artifact-versions"
+      ],
+      "attributes": {
+        "data-state": [
+          "streaming"
+        ],
+        "data-variant": [
+          "card",
+          "panel"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/agent.html#artifact",
+      "card": {
+        "id": "artifact",
+        "job": "Surface a generated file, schema, document or diff as an inline card or a full viewer panel.",
+        "purpose": "Represents a versioned output produced by an agent. As a card (data-variant=\"card\") inside a message, it summarizes the title, type, version and line count with an Open button. As a panel (data-variant=\"panel\") in a workbench pane or sheet, it renders a top bar with version indicator, view switch and actions above a scrollable body.",
+        "useWhen": [
+          "An assistant turn produces a standalone file, code module, JSON schema or diff that the person inspects, versions or downloads.",
+          "A workbench pane needs a consistent header bar for version state, code/diff switching and copy/download actions."
+        ],
+        "avoidWhen": [
+          {
+            "when": "The output is structured query rows toggled between a table and JSON.",
+            "instead": "result"
+          },
+          {
+            "when": "The turn shows a short inline code snippet with no versioning or side-pane workflow.",
+            "instead": "codeblock"
+          },
+          {
+            "when": "The block reports a tool invocation's arguments and return value.",
+            "instead": "toolcall"
+          }
+        ],
+        "aka": [
+          "canvas card",
+          "generated file",
+          "artifact viewer",
+          "document card",
+          "code artifact"
+        ],
+        "surfaces": [
+          "app",
+          "phone"
+        ],
+        "data": [
+          "text",
+          "record"
+        ],
+        "states": [
+          {
+            "name": "streaming",
+            "how": "data-state=\"streaming\"; highlights the edge and icon tile while content is still being written"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-variant",
+            "value": "card",
+            "useWhen": "A compact clickable summary inside a message that opens the full viewer."
+          },
+          {
+            "attribute": "data-variant",
+            "value": "panel",
+            "useWhen": "The full viewer surface with toolbar, version label and scrollable body."
+          },
+          {
+            "attribute": "data-state",
+            "value": "streaming",
+            "useWhen": "The agent is still writing or updating the artifact."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-artifact",
+            "role": "The card or panel container."
+          },
+          {
+            "class": "fd-artifact-head",
+            "role": "Row holding the icon tile, title/meta block and optional open button."
+          },
+          {
+            "class": "fd-artifact-icon",
+            "role": "Square icon tile marking the artifact kind."
+          },
+          {
+            "class": "fd-artifact-info",
+            "role": "Stacked title and metadata wrapper."
+          },
+          {
+            "class": "fd-artifact-title",
+            "role": "File or document name, truncated to one line."
+          },
+          {
+            "class": "fd-artifact-meta",
+            "role": "Mono summary such as language, version and line count."
+          },
+          {
+            "class": "fd-artifact-open",
+            "role": "Action button on a card that opens or focuses the artifact in the workbench pane."
+          },
+          {
+            "class": "fd-artifact-bar",
+            "role": "Top toolbar of a panel holding the head, version switcher and actions."
+          },
+          {
+            "class": "fd-artifact-versions",
+            "role": "Mono version badge or switcher such as \"v2 of 2\"."
+          },
+          {
+            "class": "fd-artifact-actions",
+            "role": "Right-aligned toolbar actions such as view switch, copy and download."
+          },
+          {
+            "class": "fd-artifact-body",
+            "role": "Scrollable content area holding code, diff, JSON or preview markup."
+          }
+        ],
+        "related": [
+          "workbench",
+          "result",
+          "codeblock",
+          "diff",
+          "viewswitch"
+        ],
+        "keyboard": [
+          {
+            "keys": "Enter, Space",
+            "does": "Activates the card's open button or any panel toolbar action."
+          }
+        ],
+        "example": "docs/agent.html#artifact",
+        "relation": {
+          "distinctFrom": "result",
+          "because": "Use artifact for editable, versioned code, diffs or documents opened in a side pane rather than tabular query output."
+        },
+        "provenance": [
+          "docs/agent.html",
+          "fire/components/agent.css",
+          "templates/workbench.html"
+        ],
+        "since": "0.17.0"
       }
     },
     {
@@ -5804,8 +5974,15 @@
         "fd-composer-sep",
         "fd-composer-source",
         "fd-composer-sources",
+        "fd-composer-suggest",
+        "fd-composer-suggest-item",
+        "fd-composer-suggest-label",
+        "fd-composer-suggest-meta",
+        "fd-composer-suggest-name",
         "fd-composer-tool",
         "fd-composer-tools",
+        "fd-composer-voice",
+        "fd-composer-voice-bars",
         "fd-context-meter",
         "fd-context-meter-ring",
         "fd-free-runs",
@@ -5825,6 +6002,12 @@
         "data-focus": [
           ""
         ],
+        "data-kind": [
+          "*"
+        ],
+        "data-value": [
+          "*"
+        ],
         "data-variant": [
           "playground"
         ]
@@ -5833,6 +6016,20 @@
         "fd-composer-hero": {
           "data-size": [
             "sm"
+          ]
+        },
+        "fd-composer-suggest": {
+          "data-side": [
+            "bottom"
+          ],
+          "data-static-demo": [
+            ""
+          ]
+        },
+        "fd-composer-voice": {
+          "data-state": [
+            "listening",
+            "transcribing"
           ]
         },
         "fd-context-meter": {
@@ -5848,6 +6045,9 @@
         }
       },
       "stateAttributes": {
+        "data-active": [
+          ""
+        ],
         "data-ready": [
           ""
         ],
@@ -5864,6 +6064,7 @@
       "element": null,
       "events": [
         "fd:change",
+        "fd:select",
         "fd:stop",
         "fd:submit"
       ],
@@ -5998,6 +6199,14 @@
           {
             "class": "fd-stop-btn",
             "role": "A \"Stop generating\" button outside the composer."
+          },
+          {
+            "class": "fd-composer-suggest",
+            "role": "Typeahead popover for @-mentions and /-commands above the composer."
+          },
+          {
+            "class": "fd-composer-voice",
+            "role": "Voice input toggle button with listening and transcribing states."
           }
         ],
         "related": [
@@ -12453,6 +12662,165 @@
       }
     },
     {
+      "id": "inline-ai",
+      "name": "Inline AI",
+      "family": "Agent",
+      "kind": "component",
+      "root": "fd-inline-ai",
+      "classes": [
+        "fd-inline-ai",
+        "fd-inline-ai-actions",
+        "fd-inline-ai-add",
+        "fd-inline-ai-del",
+        "fd-inline-ai-diff",
+        "fd-inline-ai-form",
+        "fd-inline-ai-input",
+        "fd-inline-ai-status"
+      ],
+      "attributes": {
+        "data-state": [
+          "idle",
+          "review",
+          "running"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:action",
+        "fd:submit"
+      ],
+      "docs": "docs/agent.html#inline-ai",
+      "card": {
+        "id": "inline-ai",
+        "job": "Invoke an AI edit directly on a selection and review the proposed diff in place.",
+        "purpose": "A compact floating prompt bar for contextual edits on text, code or records without leaving the working surface. It progresses through idle (prompt input), running (shimmering status and Stop) and review (compact inline diff with Accept, Retry and Reject actions). Submitting emits fd:submit; action buttons emit fd:action.",
+        "useWhen": [
+          "A user selects code, prose or a cell and asks the AI for a targeted rewrite or fix in place.",
+          "The proposed change should be reviewed as a compact diff with Accept, Retry and Reject right where it applies."
+        ],
+        "avoidWhen": [
+          {
+            "when": "The task is a multi-turn conversation that needs attachments, model selection and history.",
+            "instead": "composer"
+          },
+          {
+            "when": "Comparing a full multi-hunk file patch outside an AI prompt flow.",
+            "instead": "diff"
+          },
+          {
+            "when": "Confirming a tool call's cost or permission before execution.",
+            "instead": "approval-bar"
+          }
+        ],
+        "aka": [
+          "inline edit",
+          "command k bar",
+          "contextual prompt",
+          "AI quick edit",
+          "floating prompt bar"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "text",
+          "form"
+        ],
+        "states": [
+          {
+            "name": "idle",
+            "how": "data-state=\"idle\"; shows only the prompt input and submit button"
+          },
+          {
+            "name": "running",
+            "how": "data-state=\"running\"; shows shimmering .fd-inline-ai-status and Stop action"
+          },
+          {
+            "name": "review",
+            "how": "data-state=\"review\"; shows .fd-inline-ai-diff and Accept, Retry and Reject actions"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-state",
+            "value": "idle",
+            "useWhen": "Ready for the user to type an instruction."
+          },
+          {
+            "attribute": "data-state",
+            "value": "running",
+            "useWhen": "Waiting for the model to generate the edit."
+          },
+          {
+            "attribute": "data-state",
+            "value": "review",
+            "useWhen": "Showing the generated diff for Accept, Retry or Reject."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-inline-ai",
+            "role": "The floating prompt and diff review bar."
+          },
+          {
+            "class": "fd-inline-ai-form",
+            "role": "Single-line form holding the sparkle icon, instruction input and submit or stop button."
+          },
+          {
+            "class": "fd-inline-ai-input",
+            "role": "Single-line text input for the edit instruction."
+          },
+          {
+            "class": "fd-inline-ai-status",
+            "role": "Shimmering status line shown while data-state=\"running\"."
+          },
+          {
+            "class": "fd-inline-ai-diff",
+            "role": "Compact monospace diff preview shown while data-state=\"review\"."
+          },
+          {
+            "class": "fd-inline-ai-del",
+            "role": "Removed line inside .fd-inline-ai-diff."
+          },
+          {
+            "class": "fd-inline-ai-add",
+            "role": "Added line inside .fd-inline-ai-diff."
+          },
+          {
+            "class": "fd-inline-ai-actions",
+            "role": "Footer bar holding summary text and Accept, Retry and Reject buttons."
+          }
+        ],
+        "related": [
+          "composer",
+          "diff",
+          "workbench",
+          "artifact",
+          "approval-bar"
+        ],
+        "keyboard": [
+          {
+            "keys": "Enter",
+            "does": "Submits the instruction in .fd-inline-ai-form and emits fd:submit."
+          }
+        ],
+        "example": "docs/agent.html#inline-ai",
+        "relation": {
+          "distinctFrom": "composer",
+          "because": "Use inline-ai for a compact contextual prompt bar anchored to a selection with an inline accept/reject diff rather than a full thread composer."
+        },
+        "provenance": [
+          "docs/agent.html",
+          "fire/components/agent.css",
+          "fire/js/agent.js",
+          "templates/workbench.html"
+        ],
+        "since": "0.17.0"
+      }
+    },
+    {
       "id": "inline-code",
       "name": "Inline code",
       "family": "Base",
@@ -15003,6 +15371,10 @@
         "fd-message-actions",
         "fd-message-avatar",
         "fd-message-body",
+        "fd-message-branch",
+        "fd-message-branch-count",
+        "fd-message-branch-next",
+        "fd-message-branch-prev",
         "fd-message-content",
         "fd-message-dots",
         "fd-message-error",
@@ -15017,12 +15389,18 @@
         "data-actions": [
           "visible"
         ],
+        "data-index": [
+          "*"
+        ],
         "data-role": [
           "assistant",
           "user"
         ],
         "data-state": [
           "error"
+        ],
+        "data-total": [
+          "*"
         ]
       },
       "partAttributes": {
@@ -15047,7 +15425,8 @@
       },
       "element": null,
       "events": [
-        "fd:action"
+        "fd:action",
+        "fd:change"
       ],
       "docs": "docs/agent.html#streaming",
       "card": {
@@ -15170,6 +15549,10 @@
           {
             "class": "fd-message-error",
             "role": "The error block with title, text and retry."
+          },
+          {
+            "class": "fd-message-branch",
+            "role": "Version switcher (< 2 / 3 >) for edited or regenerated turns."
           }
         ],
         "related": [
@@ -22121,6 +22504,153 @@
       }
     },
     {
+      "id": "site-announce",
+      "name": "Announcement bar",
+      "family": "Website",
+      "kind": "section",
+      "root": "fd-site-announce",
+      "classes": [
+        "fd-site-announce",
+        "fd-site-announce-bar",
+        "fd-site-announce-close",
+        "fd-site-announce-link",
+        "fd-site-announce-tag",
+        "fd-site-announce-text"
+      ],
+      "attributes": {
+        "data-ground": [
+          "accent",
+          "inverse",
+          "sunken"
+        ],
+        "data-persist-key": [
+          "*"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:close"
+      ],
+      "docs": "docs/site-sections.html#announce",
+      "card": {
+        "id": "site-announce",
+        "job": "Announce one launch, release or event in a slim ribbon above the site header.",
+        "purpose": "A slim top ribbon that sits above fd-site-header on the inverse, accent or sunken ground. Holds an optional tag, one line of copy, an inline link and an optional dismiss button. Dismissing fires a cancelable fd:close event, sets hidden, and remembers the dismissal in sessionStorage when data-persist-key is set.",
+        "useWhen": [
+          "A launch, release or live event needs one line above the site header across public pages.",
+          "The notice can be dismissed for the rest of the browser session."
+        ],
+        "avoidWhen": [
+          {
+            "when": "An account-wide alert strip inside a signed-in app.",
+            "instead": "banner"
+          },
+          {
+            "when": "A full-width launch panel with artwork and multiple actions inside an overview.",
+            "instead": "announce"
+          },
+          {
+            "when": "A closing call to action at the bottom of a public page.",
+            "instead": "site-cta"
+          }
+        ],
+        "aka": [
+          "announcement bar",
+          "top ribbon",
+          "launch strip",
+          "promo bar",
+          "hello bar"
+        ],
+        "surfaces": [
+          "website"
+        ],
+        "data": [
+          "text"
+        ],
+        "states": [
+          {
+            "name": "dismissed",
+            "how": "clicking .fd-site-announce-close fires a cancelable fd:close and sets hidden"
+          },
+          {
+            "name": "remembered",
+            "how": "data-persist-key=\"name\" stores dismissal in sessionStorage and hides the ribbon on load"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-ground",
+            "value": "inverse",
+            "useWhen": "High-contrast dark-on-light or light-on-dark launch ribbon."
+          },
+          {
+            "attribute": "data-ground",
+            "value": "accent",
+            "useWhen": "A major release that takes the site's accent fill with contrast-checked text."
+          },
+          {
+            "attribute": "data-ground",
+            "value": "sunken",
+            "useWhen": "A quiet notice that sits on the sunken ground without competing with the hero."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-site-announce",
+            "role": "The top ribbon container."
+          },
+          {
+            "class": "fd-site-announce-bar",
+            "role": "The inner bar aligning tag, text, link and optional close button.",
+            "inside": [
+              "fd-site-announce"
+            ]
+          },
+          {
+            "class": "fd-site-announce-tag",
+            "role": "A short pill label such as New or Live."
+          },
+          {
+            "class": "fd-site-announce-text",
+            "role": "The single line of announcement copy."
+          },
+          {
+            "class": "fd-site-announce-link",
+            "role": "The inline link to the release or event."
+          },
+          {
+            "class": "fd-site-announce-close",
+            "role": "Optional dismiss button with aria-label."
+          }
+        ],
+        "related": [
+          "site-header",
+          "banner",
+          "announce",
+          "site-hero"
+        ],
+        "keyboard": [
+          {
+            "keys": "Enter, Space",
+            "does": "On the close button, dismisses the ribbon."
+          }
+        ],
+        "example": "docs/site-sections.html#announce",
+        "relation": {
+          "distinctFrom": "banner",
+          "because": "A site announce is a slim top ribbon above the website header on a site ground with session dismissal; a banner is an account-wide alert strip inside an application."
+        },
+        "provenance": [
+          "docs/site-sections.html",
+          "fire/components/site.css",
+          "fire/js/site.js"
+        ],
+        "since": "0.17.0"
+      }
+    },
+    {
       "id": "site-article",
       "name": "Article",
       "family": "Website",
@@ -23135,6 +23665,9 @@
         "data-layout": [
           "split",
           "stack"
+        ],
+        "data-sticky": [
+          ""
         ]
       },
       "partAttributes": {},
@@ -23660,7 +24193,8 @@
       "kind": "component",
       "root": "fd-site-media",
       "classes": [
-        "fd-site-media"
+        "fd-site-media",
+        "fd-site-media-toggle"
       ],
       "attributes": {
         "data-frame": [
@@ -23807,7 +24341,11 @@
         "parts": [
           {
             "class": "fd-site-media",
-            "role": "The figure: an img with alt, width and height, and an optional figcaption."
+            "role": "The figure: an img (with alt, width and height) or looping video, and an optional figcaption."
+          },
+          {
+            "class": "fd-site-media-toggle",
+            "role": "Pause or play toggle button for a looping product video inside fd-site-media."
           }
         ],
         "related": [
@@ -24371,6 +24909,168 @@
       }
     },
     {
+      "id": "site-showcase",
+      "name": "Showcase section",
+      "family": "Website",
+      "kind": "section",
+      "root": "fd-site-showcase",
+      "classes": [
+        "fd-site-showcase",
+        "fd-site-showcase-body",
+        "fd-site-showcase-panel",
+        "fd-site-showcase-stage",
+        "fd-site-showcase-tab",
+        "fd-site-showcase-tab-text",
+        "fd-site-showcase-tab-title",
+        "fd-site-showcase-tabs"
+      ],
+      "attributes": {
+        "data-layout": [
+          "split",
+          "stack"
+        ],
+        "data-value": [
+          "*"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:change"
+      ],
+      "docs": "docs/site-sections.html#showcase",
+      "card": {
+        "id": "site-showcase",
+        "job": "Present three to five product capabilities as selectable tabs beside or above a live stage.",
+        "purpose": "A website section pairing a list of descriptive capability tabs (fd-site-showcase-tabs) with a live stage (fd-site-showcase-stage) that holds an fd-site-shot, fd-site-media, code block or interactive fd-thread demo per panel. site.js handles clicks, keyboard arrows, Home and End, and emits fd:change with { value, index }.",
+        "useWhen": [
+          "Three to five product or AI capabilities each need a live specimen, code sample or demo.",
+          "Visitors should explore capabilities in place without scrolling past several stacked splits."
+        ],
+        "avoidWhen": [
+          {
+            "when": "Switching compact views of one record inside an application.",
+            "instead": "tabs"
+          },
+          {
+            "when": "A single claim beside one frame.",
+            "instead": "site-split"
+          },
+          {
+            "when": "Features that need no live interactive stage per item.",
+            "instead": "site-features"
+          }
+        ],
+        "aka": [
+          "feature tabs",
+          "capability showcase",
+          "interactive demo",
+          "product tabs",
+          "tabbed showcase"
+        ],
+        "surfaces": [
+          "website"
+        ],
+        "data": [
+          "none"
+        ],
+        "states": [
+          {
+            "name": "selected",
+            "how": "aria-selected=\"true\" and tabindex=\"0\" on the active fd-site-showcase-tab; inactive panels carry hidden"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-layout",
+            "value": "split",
+            "useWhen": "A vertical rail of descriptive tabs beside a wide stage (the default)."
+          },
+          {
+            "attribute": "data-layout",
+            "value": "stack",
+            "useWhen": "Horizontal capability tabs above a full-width product stage."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-site-showcase",
+            "role": "The section."
+          },
+          {
+            "class": "fd-site-showcase-body",
+            "role": "The grid pairing the tab list and the stage.",
+            "inside": [
+              "fd-site-showcase"
+            ]
+          },
+          {
+            "class": "fd-site-showcase-tabs",
+            "role": "The tablist (role=\"tablist\") holding capability tabs."
+          },
+          {
+            "class": "fd-site-showcase-tab",
+            "role": "One selectable capability button (role=\"tab\", aria-selected, aria-controls).",
+            "inside": [
+              "fd-site-showcase-tabs"
+            ]
+          },
+          {
+            "class": "fd-site-showcase-tab-title",
+            "role": "The capability title inside a tab."
+          },
+          {
+            "class": "fd-site-showcase-tab-text",
+            "role": "One short line describing the capability."
+          },
+          {
+            "class": "fd-site-showcase-stage",
+            "role": "The stage holding one panel per capability."
+          },
+          {
+            "class": "fd-site-showcase-panel",
+            "role": "One tabpanel (role=\"tabpanel\") holding an fd-doc-frame, fd-site-media or live demo; hidden when inactive.",
+            "inside": [
+              "fd-site-showcase-stage"
+            ]
+          }
+        ],
+        "related": [
+          "tabs",
+          "site-features",
+          "site-split",
+          "doc-frame",
+          "site-media"
+        ],
+        "keyboard": [
+          {
+            "keys": "Arrow keys",
+            "does": "Move to the next or previous capability tab and show its panel (wraps)."
+          },
+          {
+            "keys": "Home, End",
+            "does": "Select the first or last capability tab."
+          },
+          {
+            "keys": "Tab",
+            "does": "Moves focus from the selected tab into its panel."
+          }
+        ],
+        "example": "docs/site-sections.html#showcase",
+        "relation": {
+          "distinctFrom": "tabs",
+          "because": "A site showcase is a website section pairing descriptive capability tabs with a live product stage; tabs is a compact underline strip for switching views of one object."
+        },
+        "provenance": [
+          "docs/site-sections.html",
+          "fire/components/site.css",
+          "fire/js/site.js"
+        ],
+        "since": "0.17.0"
+      }
+    },
+    {
       "id": "site-split",
       "name": "Split section",
       "family": "Website",
@@ -24400,7 +25100,13 @@
           ""
         ]
       },
-      "partAttributes": {},
+      "partAttributes": {
+        "fd-site-split-media": {
+          "data-sticky": [
+            ""
+          ]
+        }
+      },
       "stateAttributes": {},
       "element": null,
       "events": [],
@@ -24658,9 +25364,18 @@
         "data-layout": [
           "rail",
           "row"
+        ],
+        "data-sticky": [
+          ""
         ]
       },
-      "partAttributes": {},
+      "partAttributes": {
+        "fd-site-steps-aside": {
+          "data-sticky": [
+            ""
+          ]
+        }
+      },
       "stateAttributes": {},
       "element": null,
       "events": [],
@@ -30734,6 +31449,255 @@
       }
     },
     {
+      "id": "trace",
+      "name": "Trace",
+      "family": "Agent",
+      "kind": "component",
+      "root": "fd-trace",
+      "classes": [
+        "fd-trace",
+        "fd-trace-bar",
+        "fd-trace-children",
+        "fd-trace-detail",
+        "fd-trace-head",
+        "fd-trace-item",
+        "fd-trace-kind",
+        "fd-trace-list",
+        "fd-trace-meta",
+        "fd-trace-name",
+        "fd-trace-row",
+        "fd-trace-span",
+        "fd-trace-toggle"
+      ],
+      "attributes": {
+        "data-variant": [
+          "plain"
+        ]
+      },
+      "partAttributes": {
+        "fd-trace-kind": {
+          "data-kind": [
+            "agent",
+            "llm",
+            "retrieval",
+            "tool"
+          ]
+        },
+        "fd-trace-row": {
+          "data-depth": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "data-state": [
+            "done",
+            "failed",
+            "running"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:close",
+        "fd:open"
+      ],
+      "docs": "docs/agent.html#trace",
+      "card": {
+        "id": "trace",
+        "job": "Inspect nested AI execution spans with proportional timing bars, latency, token cost and payloads.",
+        "purpose": "A hierarchical trace waterfall for debugging and evaluating agent runs. Each row carries a depth level, span kind (agent, llm, tool or retrieval), name, proportional timeline bar positioned via --_a-start and --_a-span, and right-aligned latency or token figures. Toggle buttons expand or collapse child spans and detail payloads and emit fd:open and fd:close.",
+        "useWhen": [
+          "Engineers inspect why an agent run was slow, failed or spent tokens across nested LLM, tool and retrieval spans.",
+          "An eval detail sheet or run inspector shows the full execution tree alongside prompt and response payloads."
+        ],
+        "avoidWhen": [
+          {
+            "when": "Showing inline steps inside a conversational assistant reply.",
+            "instead": "toolcall"
+          },
+          {
+            "when": "Showing a flat linear checklist of progress for an ongoing user-facing job.",
+            "instead": "run-steps"
+          }
+        ],
+        "aka": [
+          "trace waterfall",
+          "span tree",
+          "execution trace",
+          "telemetry spans",
+          "agent trace"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "list",
+          "record",
+          "series"
+        ],
+        "states": [
+          {
+            "name": "expanded",
+            "how": "aria-expanded=\"true\" on .fd-trace-toggle; reveals child spans or detail payload"
+          },
+          {
+            "name": "running",
+            "how": "data-state=\"running\" on .fd-trace-row; tints the row and pulses its span bar"
+          },
+          {
+            "name": "failed",
+            "how": "data-state=\"failed\" on .fd-trace-row; danger tint and danger span bar"
+          },
+          {
+            "name": "done",
+            "how": "data-state=\"done\" on .fd-trace-row; completed span"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-variant",
+            "value": "plain",
+            "useWhen": "Embed the waterfall flush inside a sheet or panel without an outer card border."
+          },
+          {
+            "attribute": "data-depth",
+            "value": "0",
+            "useWhen": "Root span row with no indentation."
+          },
+          {
+            "attribute": "data-depth",
+            "value": "1",
+            "useWhen": "First-level child span row."
+          },
+          {
+            "attribute": "data-depth",
+            "value": "2",
+            "useWhen": "Second-level nested span row."
+          },
+          {
+            "attribute": "data-depth",
+            "value": "3",
+            "useWhen": "Third-level nested span row."
+          },
+          {
+            "attribute": "data-kind",
+            "value": "agent",
+            "useWhen": "Orchestrator or sub-agent span."
+          },
+          {
+            "attribute": "data-kind",
+            "value": "llm",
+            "useWhen": "Language model generation call."
+          },
+          {
+            "attribute": "data-kind",
+            "value": "tool",
+            "useWhen": "External tool or API invocation."
+          },
+          {
+            "attribute": "data-kind",
+            "value": "retrieval",
+            "useWhen": "Vector search, index lookup or cache fetch."
+          },
+          {
+            "attribute": "data-state",
+            "value": "done",
+            "useWhen": "A span that completed normally."
+          },
+          {
+            "attribute": "data-state",
+            "value": "running",
+            "useWhen": "A span currently executing."
+          },
+          {
+            "attribute": "data-state",
+            "value": "failed",
+            "useWhen": "A span that errored or timed out."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-trace",
+            "role": "The waterfall container."
+          },
+          {
+            "class": "fd-trace-head",
+            "role": "Summary bar with trace identifier, span count, total duration and token cost."
+          },
+          {
+            "class": "fd-trace-list",
+            "role": "Vertical list holding root .fd-trace-item blocks."
+          },
+          {
+            "class": "fd-trace-item",
+            "role": "Groups one span row with its optional detail panel and nested children."
+          },
+          {
+            "class": "fd-trace-row",
+            "role": "One span line carrying data-depth and data-state."
+          },
+          {
+            "class": "fd-trace-toggle",
+            "role": "Disclosure chevron button toggling nested children or detail."
+          },
+          {
+            "class": "fd-trace-kind",
+            "role": "Toned mono badge marking agent, llm, tool or retrieval spans."
+          },
+          {
+            "class": "fd-trace-name",
+            "role": "Mono span name, truncated when space is tight."
+          },
+          {
+            "class": "fd-trace-bar",
+            "role": "Proportional timeline track hidden below 560px."
+          },
+          {
+            "class": "fd-trace-span",
+            "role": "Positioned timing bar styled via --_a-start and --_a-span percentages."
+          },
+          {
+            "class": "fd-trace-meta",
+            "role": "Right-aligned tabular latency, tokens or cost summary."
+          },
+          {
+            "class": "fd-trace-detail",
+            "role": "Expandable sunken panel showing span inputs, outputs or error JSON."
+          },
+          {
+            "class": "fd-trace-children",
+            "role": "Wrapper holding nested child .fd-trace-item elements."
+          }
+        ],
+        "related": [
+          "toolcall",
+          "run-steps",
+          "reasoning",
+          "sheet"
+        ],
+        "keyboard": [
+          {
+            "keys": "Enter, Space",
+            "does": "Expands or collapses a focused .fd-trace-toggle and emits fd:open or fd:close."
+          }
+        ],
+        "example": "docs/agent.html#trace",
+        "relation": {
+          "distinctFrom": "toolcall",
+          "because": "Use trace to inspect a nested multi-span execution waterfall with timing bars, latency and token cost rather than inline message steps."
+        },
+        "provenance": [
+          "docs/agent.html",
+          "fire/components/agent.css",
+          "fire/js/agent.js",
+          "templates/evals.html"
+        ],
+        "since": "0.17.0"
+      }
+    },
+    {
       "id": "tree",
       "name": "Tree",
       "family": "Navigation",
@@ -31757,6 +32721,189 @@
         ],
         "since": "0.1.0"
       }
+    },
+    {
+      "id": "workbench",
+      "name": "Workbench",
+      "family": "Agent",
+      "kind": "pattern",
+      "root": "fd-workbench",
+      "classes": [
+        "fd-workbench",
+        "fd-workbench-handle",
+        "fd-workbench-pane",
+        "fd-workbench-tab",
+        "fd-workbench-tabs",
+        "fd-workbench-thread"
+      ],
+      "attributes": {
+        "data-fill": [
+          ""
+        ],
+        "data-pane": [
+          "closed",
+          "open"
+        ],
+        "data-view": [
+          "pane",
+          "thread"
+        ]
+      },
+      "partAttributes": {
+        "fd-workbench-tab": {
+          "data-view": [
+            "pane",
+            "thread"
+          ]
+        }
+      },
+      "stateAttributes": {
+        "data-dragging": [
+          ""
+        ]
+      },
+      "element": null,
+      "events": [
+        "fd:change"
+      ],
+      "docs": "docs/agent.html#workbench",
+      "card": {
+        "id": "workbench",
+        "job": "Edit or inspect a live artifact beside an agent conversation in a resizable split workspace.",
+        "purpose": "A two-pane AI workspace pairing a scrolling thread and docked composer on the left with a live artifact, editor or diff viewer on the right. A keyboard-operable separator resizes the pane via --_a-pane-w and fires fd:change. Setting data-pane=\"closed\" collapses to the thread alone; below 640px the two panes switch via a tab bar.",
+        "useWhen": [
+          "An agent conversation iteratively drafts, edits or reviews code, documents, schemas or diffs that stay visible beside the thread.",
+          "The person needs to resize the split between conversation and canvas or close the side pane when focusing on the thread."
+        ],
+        "avoidWhen": [
+          {
+            "when": "The conversation produces prose or a single result table with no persistent side-by-side artifact.",
+            "instead": "agent"
+          },
+          {
+            "when": "The screen selects from a list of records and displays one record's fields beside it.",
+            "instead": "list-detail"
+          },
+          {
+            "when": "An endpoint is tested through a structured request form and response viewer.",
+            "instead": "playground"
+          }
+        ],
+        "aka": [
+          "split workspace",
+          "AI canvas",
+          "artifacts workspace",
+          "side-by-side chat",
+          "copilot editor"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "text",
+          "record"
+        ],
+        "states": [
+          {
+            "name": "pane open",
+            "how": "data-pane=\"open\" (default); thread, resize handle and pane are visible"
+          },
+          {
+            "name": "pane closed",
+            "how": "data-pane=\"closed\"; hides the resize handle and artifact pane"
+          },
+          {
+            "name": "dragging",
+            "how": "data-dragging on .fd-workbench while the separator is dragged"
+          },
+          {
+            "name": "phone view",
+            "how": "data-view=\"thread\" or data-view=\"pane\"; controlled by .fd-workbench-tabs below 640px"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-pane",
+            "value": "open",
+            "useWhen": "The artifact viewer sits beside the conversation thread."
+          },
+          {
+            "attribute": "data-pane",
+            "value": "closed",
+            "useWhen": "Hide the artifact pane so the conversation takes the full width."
+          },
+          {
+            "attribute": "data-fill",
+            "value": "",
+            "useWhen": "The workbench fills the viewport height below the app top bar."
+          },
+          {
+            "attribute": "data-view",
+            "value": "thread",
+            "useWhen": "Show the conversation tab on narrow containers below 640px."
+          },
+          {
+            "attribute": "data-view",
+            "value": "pane",
+            "useWhen": "Show the artifact pane tab on narrow containers below 640px."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-workbench",
+            "role": "The resizable split container holding the thread, handle and artifact pane."
+          },
+          {
+            "class": "fd-workbench-tabs",
+            "role": "Mobile tab bar shown below 640px to switch between Thread and Artifact."
+          },
+          {
+            "class": "fd-workbench-tab",
+            "role": "A tab button inside .fd-workbench-tabs carrying data-view=\"thread|pane\"."
+          },
+          {
+            "class": "fd-workbench-thread",
+            "role": "The conversation column containing the scrolling thread and docked composer."
+          },
+          {
+            "class": "fd-workbench-handle",
+            "role": "The vertical separator (role=\"separator\") that resizes the artifact pane by pointer or keyboard."
+          },
+          {
+            "class": "fd-workbench-pane",
+            "role": "The side column holding the live artifact, code block, preview or diff."
+          }
+        ],
+        "related": [
+          "agent",
+          "artifact",
+          "composer",
+          "thread",
+          "session-list"
+        ],
+        "keyboard": [
+          {
+            "keys": "ArrowLeft, ArrowRight",
+            "does": "Widens or narrows the artifact pane in 5% steps (1% with Shift) when the handle has focus."
+          },
+          {
+            "keys": "Home, End",
+            "does": "Snaps the artifact pane to its minimum or maximum width."
+          }
+        ],
+        "example": "docs/agent.html#workbench",
+        "relation": {
+          "distinctFrom": "agent",
+          "because": "Use workbench when the conversation edits a live side-by-side artifact or diff pane rather than a single-column thread."
+        },
+        "provenance": [
+          "docs/agent.html",
+          "fire/components/agent.css",
+          "fire/js/agent.js",
+          "templates/workbench.html"
+        ],
+        "since": "0.17.0"
+      }
     }
   ],
   "modules": [
@@ -32125,6 +33272,17 @@
     "fd-approval-bar": "approval-bar",
     "fd-approval-bar-actions": "approval-bar",
     "fd-approval-bar-text": "approval-bar",
+    "fd-artifact": "artifact",
+    "fd-artifact-actions": "artifact",
+    "fd-artifact-bar": "artifact",
+    "fd-artifact-body": "artifact",
+    "fd-artifact-head": "artifact",
+    "fd-artifact-icon": "artifact",
+    "fd-artifact-info": "artifact",
+    "fd-artifact-meta": "artifact",
+    "fd-artifact-open": "artifact",
+    "fd-artifact-title": "artifact",
+    "fd-artifact-versions": "artifact",
     "fd-ascii": "texture",
     "fd-ascii-canvas": "texture",
     "fd-avatar": "avatar",
@@ -32487,8 +33645,15 @@
     "fd-composer-sep": "composer",
     "fd-composer-source": "composer",
     "fd-composer-sources": "composer",
+    "fd-composer-suggest": "composer",
+    "fd-composer-suggest-item": "composer",
+    "fd-composer-suggest-label": "composer",
+    "fd-composer-suggest-meta": "composer",
+    "fd-composer-suggest-name": "composer",
     "fd-composer-tool": "composer",
     "fd-composer-tools": "composer",
+    "fd-composer-voice": "composer",
+    "fd-composer-voice-bars": "composer",
     "fd-confirm": "confirm",
     "fd-confirm-inline": "confirm-inline",
     "fd-confirm-inline-rule": "confirm-inline",
@@ -32900,6 +34065,14 @@
     "fd-impact-more": "impact",
     "fd-impact-text": "impact",
     "fd-initial": "initial",
+    "fd-inline-ai": "inline-ai",
+    "fd-inline-ai-actions": "inline-ai",
+    "fd-inline-ai-add": "inline-ai",
+    "fd-inline-ai-del": "inline-ai",
+    "fd-inline-ai-diff": "inline-ai",
+    "fd-inline-ai-form": "inline-ai",
+    "fd-inline-ai-input": "inline-ai",
+    "fd-inline-ai-status": "inline-ai",
     "fd-input": "input",
     "fd-input-affix": "input-group",
     "fd-input-group": "input-group",
@@ -32922,6 +34095,7 @@
     "fd-json-toggle": "json",
     "fd-json-tools": "json",
     "fd-json-tree": "json",
+    "fd-jump-latest": "agent",
     "fd-kbd": "inline-code",
     "fd-keys-hint": "shortcuts",
     "fd-kv": "kv",
@@ -33000,6 +34174,10 @@
     "fd-message-actions": "message",
     "fd-message-avatar": "message",
     "fd-message-body": "message",
+    "fd-message-branch": "message",
+    "fd-message-branch-count": "message",
+    "fd-message-branch-next": "message",
+    "fd-message-branch-prev": "message",
     "fd-message-content": "message",
     "fd-message-dots": "message",
     "fd-message-error": "message",
@@ -33343,6 +34521,12 @@
     "fd-sidebar-head": "sidebar",
     "fd-sidebar-toggle": "sidebar",
     "fd-site": "site",
+    "fd-site-announce": "site-announce",
+    "fd-site-announce-bar": "site-announce",
+    "fd-site-announce-close": "site-announce",
+    "fd-site-announce-link": "site-announce",
+    "fd-site-announce-tag": "site-announce",
+    "fd-site-announce-text": "site-announce",
     "fd-site-article": "site-article",
     "fd-site-article-actions": "site-article",
     "fd-site-article-aside": "site-article",
@@ -33416,6 +34600,7 @@
     "fd-site-logos-pause": "site-logos",
     "fd-site-logos-track": "site-logos",
     "fd-site-media": "site-media",
+    "fd-site-media-toggle": "site-media",
     "fd-site-notes": "site-article",
     "fd-site-notes-back": "site-article",
     "fd-site-notes-ref": "site-article",
@@ -33460,6 +34645,14 @@
     "fd-site-refs": "site-article",
     "fd-site-section": "site",
     "fd-site-shot": "site",
+    "fd-site-showcase": "site-showcase",
+    "fd-site-showcase-body": "site-showcase",
+    "fd-site-showcase-panel": "site-showcase",
+    "fd-site-showcase-stage": "site-showcase",
+    "fd-site-showcase-tab": "site-showcase",
+    "fd-site-showcase-tab-text": "site-showcase",
+    "fd-site-showcase-tab-title": "site-showcase",
+    "fd-site-showcase-tabs": "site-showcase",
     "fd-site-split": "site-split",
     "fd-site-split-media": "site-split",
     "fd-site-split-text": "site-split",
@@ -33729,6 +34922,19 @@
     "fd-topbar-brand": "topbar",
     "fd-topbar-dot": "topbar",
     "fd-topbar-title": "topbar",
+    "fd-trace": "trace",
+    "fd-trace-bar": "trace",
+    "fd-trace-children": "trace",
+    "fd-trace-detail": "trace",
+    "fd-trace-head": "trace",
+    "fd-trace-item": "trace",
+    "fd-trace-kind": "trace",
+    "fd-trace-list": "trace",
+    "fd-trace-meta": "trace",
+    "fd-trace-name": "trace",
+    "fd-trace-row": "trace",
+    "fd-trace-span": "trace",
+    "fd-trace-toggle": "trace",
     "fd-tree": "tree",
     "fd-tree-count": "tree",
     "fd-tree-icon": "tree",
@@ -33795,7 +35001,13 @@
     "fd-viewswitch": "viewswitch",
     "fd-viewswitch-item": "viewswitch",
     "fd-warning-text": "text",
-    "fd-wordmark": "brand"
+    "fd-wordmark": "brand",
+    "fd-workbench": "workbench",
+    "fd-workbench-handle": "workbench",
+    "fd-workbench-pane": "workbench",
+    "fd-workbench-tab": "workbench",
+    "fd-workbench-tabs": "workbench",
+    "fd-workbench-thread": "workbench"
   },
   "elements": [
     {
@@ -34466,6 +35678,9 @@
     "fd:change": {
       "detail": "{ value }",
       "shapes": {
+        "agent": [
+          "{ value, index, total }"
+        ],
         "charts": [
           "{ value: seriesName, index, visible }"
         ],
@@ -34518,7 +35733,8 @@
           "{ value: period }",
           "{ value: n }",
           "{ value: { kind, q, …, page }, shown, total }",
-          "{ value: state }"
+          "{ value: state }",
+          "{ value, index }"
         ],
         "texture": [
           "{ value: 'loading' | 'ready' }"
@@ -34542,6 +35758,9 @@
         ],
         "nav": [
           "{ open, item }"
+        ],
+        "site": [
+          "{ key }"
         ]
       }
     },
@@ -34669,6 +35888,9 @@
     "fd:select": {
       "detail": "{ value, item }",
       "shapes": {
+        "agent": [
+          "{ value, kind, item }"
+        ],
         "charts": [
           "{ index, label, values }",
           "{ index, name, x, y, href }"
@@ -35447,6 +36669,11 @@
       "job": "Write a docs page on Fire's doc shell at build time, readable before any script runs."
     },
     {
+      "path": "templates/evals.html",
+      "title": "Evals and traces",
+      "job": "Compare prompt and model runs side by side and inspect each execution trace."
+    },
+    {
       "path": "templates/form.html",
       "title": "Register an app",
       "job": "A long create form in sections: choices, switches, lists and pairs, with no JSON in sight."
@@ -35542,6 +36769,11 @@
       "job": "The public home: the product beside the headline, what it does, cost control, numbers and a quote."
     },
     {
+      "path": "templates/site-legal.html",
+      "title": "Legal and privacy",
+      "job": "A privacy policy or terms page with an effective date, sticky contents rail and version history."
+    },
+    {
       "path": "templates/site-newsletter.html",
       "title": "Newsletter",
       "job": "The sign-up, a sample issue and past issues."
@@ -35557,6 +36789,11 @@
       "job": "Plans with a monthly or yearly switch, a comparison table, usage prices per endpoint and questions."
     },
     {
+      "path": "templates/site-product.html",
+      "title": "Product launch",
+      "job": "An AI capability page with an announcement bar, live prompt demo, tabbed showcase and sticky walkthrough."
+    },
+    {
       "path": "templates/site-report.html",
       "title": "Report",
       "job": "Key facts, findings, charts and a gated PDF."
@@ -35570,6 +36807,11 @@
       "path": "templates/site-resources.html",
       "title": "Resources library",
       "job": "Reports and guides with drawn covers, filtered and paged."
+    },
+    {
+      "path": "templates/site-security.html",
+      "title": "Security and trust",
+      "job": "Data handling, zero-retention guarantees, compliance facts, subprocessors and security questions."
     },
     {
       "path": "templates/status-admin.html",
@@ -35590,6 +36832,11 @@
       "path": "templates/usage.html",
       "title": "Usage",
       "job": "Credits, success rates, concurrency and a 20-week activity grid."
+    },
+    {
+      "path": "templates/workbench.html",
+      "title": "Agent workbench",
+      "job": "Prompt an agent beside a live artifact, version switcher and diff pane."
     }
   ],
   "nativeWrappers": {

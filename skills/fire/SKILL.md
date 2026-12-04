@@ -24,14 +24,19 @@ Everything below is inside `$FIRE`:
 
 | What | Where |
 |---|---|
-| Every reference screen, with when to use each | `skills/fire/screens.md` |
+| Compact index of every reference screen (~5 KB) | `skills/fire/screens-index.md` |
+| Full reference screen entries, with when to use each | `skills/fire/screens.md` |
 | Every part, one line each | `skills/fire/parts.md` |
+| Pick-by-shape decision tables (nav, overlays, data, website) | `skills/fire/choose.md` |
+| Top 15 multi-component composition recipes | `skills/fire/recipes.md` |
 | The reference screens themselves | `templates/<id>.html` |
 | A picture of every screen and part | `contract/pictures/<kind>/<id>.png` |
 | Docs pages with live specimens and their markup | `docs/<page>.html` |
 | The rules | `AGENT-RULES.md`, then `GUIDE.md` and `WRITING.md` |
 | Every class and attribute value | `docs/_ref/CLASSES.md` |
-| Search, lint, review, propose | `scripts/fire.mjs` (`npx fire …` in a project that has installed Fire) |
+| CLI & MCP tools (`find`, `screen`, `snippet`, `theme`, `init`, `lint`, `lint-copy`, `review`, `propose`, `mcp`) | `scripts/fire.mjs` (`npx fire …` in a project that has installed Fire) |
+
+In a new project, run `npx fire init` to scaffold `theme.json`, `AGENTS.md` and `fire-local.css`, and `npx fire theme create` / `npx fire theme css` to generate strict-CSP theme CSS. Editors and agents can also connect directly over stdio via `npx fire mcp`.
 
 ## 2. Choose the reference screen, before any markup
 
@@ -39,18 +44,21 @@ Every screen follows a reference screen. Choosing it is your job, by meaning, an
 
 1. For the screen you are building, write down the person's task in one sentence, the shape of the data (one record,
    a list, a series, a form, text) and where it is used (app, website, phone, email).
-2. Read the index at the top of `$FIRE/skills/fire/screens.md`: one line for each of the reference screens, about
-   sixty lines in all. Read every line. If your reader cuts the file short, read it in parts; do not search it for a
-   word instead, because the right screen is often one whose name you would not have guessed.
-3. Pick the two or three nearest by task and shape, and read their full entries further down the same file. The
-   subject does not have to match: a list of invoices follows `logs`, one customer's page follows `record`, a set-up
-   flow follows `onboarding`. Each entry's "Not when" line names the screen to use instead.
-4. Open its picture with your file reader (`$FIRE/contract/pictures/template/<id>.png`) and look at it. Then read
-   `$FIRE/templates/<id>.html`: its regions in order (page head, toolbar, table or sections, foot), the parts in
-   each, and the markup of every state you need (`?state=<name>`; the card lists them).
-5. Say your choice before you build, in one line: the screen, the reference it follows, why, and the runner-up you
-   rejected. When nothing is close, say that instead: a screen with no reference is a gap to raise, not a licence to
-   invent a layout.
+2. Read `$FIRE/skills/fire/screens-index.md` whole (about 5 KB, never truncated): one line for each of the reference
+   screens, grouped by surface. Read every line — do not search it for a word instead, because the right screen is
+   often one whose name you would not have guessed. (You can also run `npx fire screen --list`.)
+3. Pick the two or three nearest by task and shape, and run `npx fire screen <id>` on each (or read their full entries
+   in `$FIRE/skills/fire/screens.md`): it prints `useWhen`, `avoidWhen`, `states`, `sections`, the picture path, and a
+   stripped structural HTML outline without loading thousands of lines of demo data.
+4. Open its picture with your file reader (`$FIRE/contract/pictures/template/<id>.png`) and look at it. Check the
+   regions in order (page head, toolbar, table or sections, foot) and every state you need (`?state=<name>`).
+5. Before writing markup, emit a 6-line **Pre-Flight Architecture Block** so layout, states and adaptations are locked upfront:
+   - **Surface & look:** `app|website|phone|email` · `theme.json` or look name
+   - **Follows:** `<template-id>` (why it fits; runner-up rejected)
+   - **Regions:** ordered region stack (e.g., `page-head → toolbar → table[data-stack] → detail sheet`)
+   - **Key components:** exact `fd-*` parts from `fire find` / `choose.md` / `recipes.md`
+   - **States:** `ready`, `loading`, `empty`, `error`, plus any screen-specific states
+   - **Adaptations:** what changes from the reference and why (keep invariants fixed; never invent an unreferenced layout)
 
 Then build the screen fresh in the reference's structure, each part written from Fire's own markup. A reference
 screen is read, never copied and edited: its data, names and text are a demo product's.
@@ -59,17 +67,18 @@ For an app with several screens, map every screen to its reference first (a tabl
 the table where everyone building the app reads it. One page head, one form pattern and one way to show a list for
 the whole app.
 
-A public page is composed from website sections: the website screens in `screens.md` list their sections in order.
+A public page is composed from website sections: `npx fire screen <id>` and `screens.md` list their sections in order.
 
 ## 3. Choose the parts
 
 1. Search by what the part does, in two or three different phrasings:
-   `node $FIRE/scripts/find.mjs "<what it does>" --surface app` (`--kind`, `--data` and `--json` narrow it; `--json`
-   gives each result's picture). A "drawer" is a `sheet`, a "pill" is a `badge`, a "wizard" is `steps`.
+   `npx fire find "<what it does>" --surface app` (`--kind`, `--data` and `--json` narrow it; `--json` gives each
+   result's picture). A "drawer" is a `sheet`, a "pill" is a `badge`, a "wizard" is `steps`.
 2. When the search gives nothing close, read the part's family in `$FIRE/skills/fire/parts.md`.
-3. Read the chosen part's card in `$FIRE/contract/catalog.json` (`useWhen`, `avoidWhen`, variants, states, keyboard),
-   look at its picture, and copy its markup from the docs section the card's `example` names. Never write a part
-   from memory, and never use a class that `docs/_ref/CLASSES.md` does not list.
+3. Run `npx fire snippet <id> --framework <html|react|vue|lit>` (optionally `--variant <v>`) to get clean,
+   framework-ready markup transformed via `spec/export-map.json` along with `useWhen`, `avoidWhen`, `states` and
+   `events`, instead of reading a 60 KB docs page. Look at the part's picture too. Never write a part from memory,
+   and never use a class that `docs/_ref/CLASSES.md` does not list.
 
 ## 4. Build by the rules
 
@@ -81,12 +90,12 @@ are broken most often:
 - Every state is built: empty, loading, error, disabled, and each state the reference screen has that applies to
   yours. Loading keeps the shell and shows a skeleton shaped like the content.
 - One primary button per view. A dangerous action is confirmed in place; a reversible one offers Undo.
-- Text follows `WRITING.md`: sentence case, a verb on every button, no filler.
+- Text follows `WRITING.md`: sentence case, a verb on every button, no filler, clichés or fake placeholder data.
 
 ## 5. Check before you say it is done
 
-1. `npx fire lint <files>` and, if you wrote CSS, `npx fire lint-css <files> --prefix <yours>`. Fix every finding.
-2. `npx fire review` opens every screen at 1440 and 375, light and dark, and writes a gallery. Fix every error.
+1. `npx fire lint <files> --copy` (or `npx fire lint-copy <files>`) and, if you wrote CSS, `npx fire lint-css <files> --prefix <yours>`. Fix every finding.
+2. `npx fire review` opens every screen at 1440 and 375, light and dark, and writes a gallery. Set `"follows": "<template-id>"` on each route in `fire.review.routes` to place the reference screen side by side in the gallery and verify core states with `--states`. Fix every error.
 3. Open your screen's picture from the gallery beside the reference screen's picture and compare them region by
    region: the page head, the spacing between regions, where the primary action sits, how the list or form is held.
    A difference you cannot give a reason for is a fault. Then use the keyboard.

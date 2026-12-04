@@ -1,0 +1,88 @@
+{
+  "id": "site-legal",
+  "job": "Publish a Privacy Policy or Terms of Service with effective date, version history, sticky contents and a plain-English summary.",
+  "purpose": "Ember's legal reading page built on fd-site-article aside: breadcrumb, title, effective date, version metadata in an fd-kv, a sticky left rail holding the scrollspy table of contents and recent version dates (collapsing into a disclosure below desktop), a plain-English info callout, eight numbered legal prose sections with a breakout retention table and full version history, and related legal links with Copy link at the foot.",
+  "useWhen": [
+    "Publishing a Privacy Policy, Terms of Service, Cookie Policy or Acceptable Use Policy.",
+    "Long-form legal documents that need clear effective dates, version history and section navigation."
+  ],
+  "avoidWhen": [
+    {
+      "when": "An architectural security overview, certifications and subprocessors list.",
+      "instead": "site-security"
+    },
+    {
+      "when": "A research paper with citations and footnotes.",
+      "instead": "site-research"
+    },
+    {
+      "when": "A blog post or product announcement.",
+      "instead": "site-post"
+    }
+  ],
+  "aka": [
+    "privacy policy",
+    "terms of service",
+    "legal page",
+    "DPA",
+    "policy document"
+  ],
+  "surfaces": [
+    "website"
+  ],
+  "data": [
+    "text",
+    "record"
+  ],
+  "sections": [
+    {
+      "section": "site-header",
+      "variant": "centered",
+      "why": "Quiet centered header shared with reading and editorial pages."
+    },
+    {
+      "section": "site-article",
+      "variant": "aside, side=start",
+      "why": "Keeps the section table of contents and version dates pinned beside the legal prose on desktop, collapsing to a disclosure on narrow screens."
+    },
+    {
+      "section": "site-footer",
+      "variant": "compact",
+      "why": "One quiet footer row after binding legal text."
+    }
+  ],
+  "states": [
+    {
+      "name": "default",
+      "how": "the policy as published with the contents rail open on desktop"
+    },
+    {
+      "name": "version history",
+      "how": "?state=history scrolls directly to the version history section"
+    },
+    {
+      "name": "contents closed",
+      "how": "?state=toc-closed or below 900px shows the contents rail as a closed disclosure"
+    },
+    {
+      "name": "link copied",
+      "how": "clicking Copy link copies the canonical policy URL and announces it"
+    },
+    {
+      "name": "menu open",
+      "how": "below 900px wide, the header menu button opens the links as a sheet (data-state=\"open\")"
+    }
+  ],
+  "example": "templates/site-legal.html",
+  "relation": {
+    "distinctFrom": "site-research",
+    "because": "site-legal is a binding policy document with effective dates, version history kv, plain-English summary callout and retention schedule; site-research is an academic paper with authors, figures, footnotes and citation block."
+  },
+  "provenance": [
+    "docs/site-sections.html",
+    "fire/components/site.css",
+    "fire/js/site.js",
+    "templates/site-shell.js"
+  ],
+  "since": "0.17.0"
+}

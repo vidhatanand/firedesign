@@ -269,7 +269,7 @@ export type TypeSetName =
   | 'loud' | 'gallery';
 
 /** The named looks (LOOKS in fire/js/looks.js, from contract/looks/named). */
-export type LookName = 'steady' | 'operator' | 'folio' | 'hearth' | 'instrument' | 'marquee' | 'gentle' | 'clear';
+export type LookName = 'steady' | 'operator' | 'folio' | 'hearth' | 'instrument' | 'marquee' | 'gentle' | 'clear' | 'nocturne';
 
 /** The colour tokens a palette sets (PALETTE_TOKENS). */
 export type PaletteToken =
@@ -706,12 +706,18 @@ export interface TweaksChangeDetail {
   name: 'tweaks';
   value: TweaksState;
 }
+/** agent: a .fd-message-branch switched message versions. */
+export interface BranchChangeDetail {
+  value: number;
+  index: number;
+  total: number;
+}
 /** fd:change detail: a union of what each module sends (see each member). Narrow with `'source' in`, `'kind' in`, … */
 export type FireChangeDetail =
   | ValueChangeDetail | ItemChangeDetail | DisclosureChangeDetail | OtpChangeDetail | ComboboxChangeDetail
   | MenuChangeDetail | DateRangeChangeDetail | DialogStepChangeDetail | NotificationsChangeDetail
   | TableSortChangeDetail | TableSelectionChangeDetail | FilterChangeDetail | FiltersChangeDetail
-  | ChatChangeDetail | ChartChangeDetail | TweaksChangeDetail | StateChangeDetail | FieldChangeDetail | ViewChangeDetail;
+  | ChatChangeDetail | ChartChangeDetail | TweaksChangeDetail | StateChangeDetail | FieldChangeDetail | ViewChangeDetail | BranchChangeDetail;
 
 /** One series value at a chart point. */
 export interface ChartPointValue {
@@ -743,6 +749,8 @@ export interface FireSelectDetail {
   values?: ChartPointValue[];
   tone?: ChartTone | null;
   name?: string;
+  /** Composer suggest kind (for example "mention" or "command"). */
+  kind?: string;
   /** Quadrant point. */
   x?: number;
   y?: number;
@@ -1445,13 +1453,53 @@ export declare namespace code {
 /** Tool call states. */
 export type ToolcallState = 'queued' | 'running' | 'done' | 'failed' | 'approval';
 
-/** Composer, suggestions, streaming, tool calls, reasoning, citations, sessions, results, playground, demo run. */
+/** Options for createStreamWriter(). */
+export interface StreamWriterOptions {
+  /** True (default) escapes HTML and renders safe incremental markdown; false writes raw HTML; a function transforms rendered HTML. */
+  sanitize?: boolean | ((html: string) => string);
+  /** Keep the blinking .fd-cursor after done(). */
+  keepCursor?: boolean;
+  /** Called after each non-empty chunk is pushed with the chunk and full accumulated text. */
+  onChunk?: (chunk: string, text: string) => void;
+}
+/** Incremental SSE / LLM token writer returned by createStreamWriter(). */
+export interface StreamWriter {
+  push(chunk: string): void;
+  flush(): void;
+  done(): string;
+  abort(): string;
+  readonly text: string;
+}
+/** Options for followScroll(). */
+export interface FollowScrollOptions {
+  /** A .fd-jump-latest button revealed when the user scrolls up and hidden when pinned to bottom. */
+  button?: HTMLElement | null;
+  /** Distance from the bottom in pixels still treated as pinned (default 48). */
+  threshold?: number;
+}
+/** Sticky scroll controller returned by followScroll(). */
+export interface FollowScrollController {
+  /** Scroll to the bottom if currently stuck. Returns whether it is stuck. */
+  follow(): boolean;
+  /** Jump to the bottom and re-engage sticky scrolling. */
+  stick(): void;
+  /** True while pinned to the bottom. */
+  isStuck(): boolean;
+  /** Remove scroll and click listeners. */
+  destroy(): void;
+}
+
+/** Composer, suggestions, streaming, tool calls, reasoning, citations, sessions, results, playground, workbench, trace, inline AI, demo run. */
 export declare namespace agent {
   export function init(root?: ParentNode): void;
   /** Mark a composer as running (send becomes stop) or idle. */
   export function setRunning(composer: HTMLElement | null | undefined, running: boolean): void;
   /** Type `content` (HTML or plain text) into `el` word by word with a caret. Resolves when done. */
   export function stream(el: Element, content: string, options?: { speed?: number; keepCursor?: boolean; signal?: { readonly aborted: boolean } }): Promise<void>;
+  /** Create an incremental SSE / LLM token stream writer with safe markdown rendering and a live caret. */
+  export function createStreamWriter(el: Element, options?: StreamWriterOptions): StreamWriter;
+  /** Auto-scroll `scroller` while pinned to bottom, disengaging on user scroll up and revealing `button` (.fd-jump-latest). */
+  export function followScroll(scroller: HTMLElement, options?: FollowScrollOptions): FollowScrollController;
   /** Update a tool call's state and its meta text. */
   export function setToolcall(tc: HTMLElement, options?: { state?: ToolcallState; meta?: string }): void;
   /** Append a message to a thread; `html` fills the body. Returns the article. */
@@ -1867,6 +1915,12 @@ export declare namespace site {
   export function filterPosts(section: HTMLElement | null | undefined, filters?: Record<string, string>, options?: { page?: number; push?: boolean; replace?: boolean; focus?: boolean | 'more'; silent?: boolean }): void;
   /** Show a sign-up form (form.fd-site-cta-form) in one of its states (0.8); fd:change { value } unless silent. */
   export function setSignup(form: HTMLFormElement | HTMLElement | null | undefined, state?: '' | 'invalid' | 'busy' | 'sent' | 'subscribed' | 'failed', options?: { silent?: boolean }): void;
+  /** Dismiss a site announcement ribbon (0.17). Sets hidden, saves sessionStorage key if set, fires cancelable fd:close. */
+  export function dismissAnnounce(announce: HTMLElement | null | undefined, options?: { silent?: boolean }): boolean;
+  /** Select a tab/panel in an .fd-site-showcase section (0.17). Fires fd:change { value, index } unless silent. */
+  export function selectShowcase(section: HTMLElement | null | undefined, target: string | number | HTMLElement, options?: { focus?: boolean; silent?: boolean }): void;
+  /** Pause or resume a looping product video inside .fd-site-media (0.17). */
+  export function setMediaPaused(media: HTMLElement | null | undefined, paused: boolean): void;
 }
 
 /** The page-transition kinds (data-fd-transition). */

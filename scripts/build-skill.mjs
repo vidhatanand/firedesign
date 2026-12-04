@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Builds the two lists the Fire skill (skills/fire) reads whole, so an agent can choose by meaning and not by keyword:
-//   skills/fire/screens.md   every reference screen (templates/*.html): what it is for, when to use it, what to use
-//                            instead, its states, its file and its picture. From contract/cards/templates/*.json.
-//   skills/fire/parts.md     every component, pattern, layout, website section and module, one line each, by family.
-//                            From contract/index.json.
+// Builds the lists the Fire skill (skills/fire) reads whole, so an agent can choose by meaning and not by keyword:
+//   skills/fire/screens.md        every reference screen (templates/*.html): what it is for, when to use it, what to use
+//                                 instead, its states, its file and its picture. From contract/cards/templates/*.json.
+//   skills/fire/screens-index.md  compact (~4 KB) index of all reference screens grouped by surface, with 1-line job,
+//                                 data shape and `fire screen <id>` hint so readers never hit truncation.
+//   skills/fire/parts.md          every component, pattern, layout, website section and module, one line each, by family.
+//                                 From contract/index.json.
 // The rest of the skill (SKILL.md, contributing.md, where.mjs) is written by hand.
 // Usage: node scripts/build-skill.mjs [--check]     --check exits 1 when a committed list is stale.
 import fs from 'node:fs';
@@ -72,6 +74,26 @@ ${groups.join('\n\n')}
 `;
 }
 
+/* ---------- screens-index.md ---------- */
+export function screensIndex() {
+  const dir = path.join(ROOT, 'contract/cards/templates');
+  const cards = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => read(`contract/cards/templates/${f}`));
+  const left = [...cards];
+  const sections = GROUPS.map(([title, , test, place]) => {
+    const mine = left.filter(test);
+    for (const c of mine) left.splice(left.indexOf(c), 1);
+    return [place, mine.length ? [`## ${title}`, '', ...mine.map((c) => `- \`${c.id}\` (${c.data.join(', ')}): ${c.job}`)].join('\n') : ''];
+  }).filter(([, text]) => text).sort((a, b) => a[0] - b[0]).map(([, text]) => text);
+  return `${HEAD('contract/cards/templates')}
+# Fire's reference screen index (${cards.length}, Fire ${VERSION})
+
+Read every line below, pick the 2–3 nearest by the person's task and data shape, then run \`npx fire screen <id>\` for
+the card (use when, not when, states, sections) and structural outline — or read the full entry in \`skills/fire/screens.md\`.
+
+${sections.join('\n\n')}
+`;
+}
+
 /* ---------- parts.md ---------- */
 const KIND_NOTE = { pattern: 'pattern', layout: 'layout', section: 'website section', module: 'module' };
 
@@ -98,7 +120,7 @@ ${body}
 }
 
 /* ---------- run ---------- */
-const OUTPUTS = { 'skills/fire/screens.md': screens, 'skills/fire/parts.md': parts };
+const OUTPUTS = { 'skills/fire/screens.md': screens, 'skills/fire/screens-index.md': screensIndex, 'skills/fire/parts.md': parts };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check');

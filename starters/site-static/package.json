@@ -1,0 +1,46 @@
+{
+  "name": "fire-site-static-starter",
+  "version": "0.17.0",
+  "private": true,
+  "description": "Fire starter: static AI product marketing website and documentation with plain HTML and Vite.",
+  "type": "module",
+  "scripts": {
+    "theme": "node scripts/build-theme.mjs",
+    "prepare:fire": "node scripts/prepare.mjs",
+    "dev": "npm run prepare:fire && vite",
+    "build": "npm run prepare:fire && vite build",
+    "preview": "vite preview",
+    "lint:markup": "node node_modules/fire-design/scripts/lint-markup.mjs --surface website index.html pricing.html docs.html",
+    "lint:css": "node node_modules/fire-design/scripts/lint-css.mjs src index.html pricing.html docs.html",
+    "check": "node scripts/check.mjs",
+    "review": "npm run build && node node_modules/fire-design/scripts/review.mjs"
+  },
+  "dependencies": {
+    "fire-design": "github:vidhatanand/firedesign#v0.17.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  },
+  "fire": {
+    "slim": {
+      "sources": [
+        "index.html",
+        "pricing.html",
+        "docs.html",
+        "src"
+      ],
+      "out": ".fire-slim",
+      "level": "component"
+    },
+    "review": {
+      "serve": "dist",
+      "out": ".fire-review",
+      "routes": [
+        { "path": "/", "name": "home" },
+        { "path": "/pricing.html", "name": "pricing" },
+        { "path": "/docs.html", "name": "docs" }
+      ]
+    }
+  }
+}

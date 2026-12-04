@@ -13,9 +13,9 @@ npm run dev
 Then open http://127.0.0.1:4747/docs/index.html.
 
 - **Docs** (`/docs/index.html`): every component, live, with a "Markup" view to copy from.
-- **Templates** (`/templates/index.html`): 42 full screens for a fictional product, Ember, built only from Fire components and grouped by surface: the app, signed-out and system pages, public pages, a ten-page website (four product pages and six for publishing) and a documentation site.
+- **Templates** (`/templates/index.html`): 49 full screens for a fictional product, Ember, built only from Fire components and grouped by surface: the app (including split AI workbench and evals/traces), signed-out and system pages, public pages, a thirteen-page website (seven product/trust pages and six for publishing) and a documentation site.
 - **Catalogue** (`/docs/catalogue.html`): every part, pattern and template, filtered by surface, with a picture of each.
-- **Tweaks**: the button in the top bar of any page. Pick a whole look or a palette, bend its tone, switch the typeface, change density, corners, contrast, motion, texture and how pictures are treated. Choices are saved and follow you across pages.
+- **Tweaks**: the button in the top bar of any page. Pick a whole look (nine named looks, including `nocturne`) or a palette, bend its tone, switch the typeface, change density, corners, contrast, motion, texture and how pictures are treated. Choices are saved and follow you across pages.
 
 ## Read next
 
@@ -33,10 +33,10 @@ Then open http://127.0.0.1:4747/docs/index.html.
 
 An agent that is only told to read this repository builds screens from valid parts in arrangements of its own. The skill in [skills/fire](skills/fire/SKILL.md) fixes the order of work:
 
-1. **Choose the reference screen first.** The agent reads [screens.md](skills/fire/screens.md), which lists all 42 reference screens with when to use each and what to use instead, picks the nearest by the person's task and the shape of the data, opens its picture and its file, and says which screen it follows before it builds.
-2. **Choose the parts.** `fire find` searches by what a part does; [parts.md](skills/fire/parts.md) has one line for every part.
-3. **Build by the rules, then check.** [AGENT-RULES.md](AGENT-RULES.md), the lints and `fire review`, then the screen's picture beside the reference's.
-4. **Propose what Fire lacks.** [contributing.md](skills/fire/contributing.md): build it with `x-` classes, then file it as an issue here with `fire propose`.
+1. **Choose the reference screen first.** The agent reads [screens-index.md](skills/fire/screens-index.md) (~5 KB, never truncated) and inspects the nearest candidates with `npx fire screen <id>` (which prints the card, components used, adaptation invariants and a stripped structural outline), plus [choose.md](skills/fire/choose.md) and [recipes.md](skills/fire/recipes.md) for decision tables and multi-part seams.
+2. **Choose the parts.** `npx fire find "<what you need>"` searches by job, variants and cross-domain analogies; `npx fire snippet <id> --framework html|react|vue|lit` returns ready-to-use framework-adapted markup directly.
+3. **Build by the rules, then check.** [AGENT-RULES.md](AGENT-RULES.md), `npx fire lint --copy`, `npx fire lint-css`, and `npx fire review` (with keyboard, `>= 44px` touch targets, agent-readiness a11y checks, and side-by-side `"follows"` reference comparison). Editors and agents can also connect via `npx fire mcp`.
+4. **Propose what Fire lacks.** [contributing.md](skills/fire/contributing.md): build it with `x-` classes, then file it as an issue here with `npx fire propose`.
 
 Install it once and it works in every project that uses Fire. For Claude Code, from a checkout of this repository:
 
@@ -77,9 +77,9 @@ Fire's HTML and CSS are the contract. Everything else is built on them, generate
 | Part | Where | What it is for |
 |---|---|---|
 | Styles and behaviour | `fire/` | Copy it, or depend on `fire-design`. Plain CSS and ES modules, no build needed to use them. |
-| Package entries | `package.json` `exports`, `bin` | `fire-design` (`fire.js`), `/css`, `/boot`, `/transitions.css`, `/slim`, `/slim-map`, `/structure`, `/elements`, `/theme`, `/looks`, `/initial`, `/email`, `/fonts`, `/react`, `/vue`, `/contract`, `/catalog`, `/index`, `/fire/*` for any file, and the `fire` command (`find`, `lint`, `lint-css`, `render-equal`, `slim`, `review`, `propose`). The package also holds what an agent reads: the reference screens (`templates/`), the docs pages (`docs/`), a picture of every part (`contract/pictures/`) and the skill (`skills/fire/`). |
-| Theme record | `fire/js/theme.js`, `contract/theme.schema.json`, `contract/looks/` | A product's whole look as one JSON object: palette, tone, type, dials and signature; `paletteFrom()` makes a palette from an accent or brand colours that passes every contrast rule. |
-| Named looks | `contract/looks/named/`, `fire/js/looks.js`, `docs/looks.html` | Eight complete looks to start from, far apart in palette, type and structure; `?look=<name>` previews one; `scripts/looks-check.mjs` proves every look and 40 random themes keep contrast on real screens. |
+| Package entries | `package.json` `exports`, `bin` | `fire-design` (`fire.js`), `/css`, `/boot`, `/transitions.css`, `/slim`, `/slim-map`, `/structure`, `/elements`, `/theme`, `/looks`, `/initial`, `/email`, `/fonts`, `/react`, `/vue`, `/contract`, `/catalog`, `/index`, `/fire/*` for any file, and the `fire` command (`find`, `screen`, `snippet`, `theme`, `init`, `lint`, `lint-css`, `lint-copy`, `render-equal`, `slim`, `review`, `propose`, `og`, `mcp`). The package also holds what an agent reads: the reference screens (`templates/`), the docs pages (`docs/`), a picture of every part (`contract/pictures/`) and the skill (`skills/fire/`). |
+| Theme record | `fire/js/theme.js`, `contract/theme.schema.json`, `contract/looks/` | A product's whole look as one JSON object: palette, tone, type, dials and signature; `paletteFrom()` makes a palette from an accent or brand colours that passes every contrast rule. `npx fire theme create\|css\|validate\|looks` wraps it from the CLI. |
+| Named looks | `contract/looks/named/`, `fire/js/looks.js`, `docs/looks.html` | Nine complete looks to start from (including `nocturne` for AI launches), far apart in palette, type and structure; `?look=<name>` previews one; `scripts/looks-check.mjs` proves every look and 40 random themes keep contrast on real screens. |
 | Looks: fonts and dials | `contract/fonts.json`, `fire/typefaces.css`, `scripts/fonts.mjs`, `fire/tokens.css` | A catalogue of 53 open-licensed font families and twelve type sets; `fonts.mjs add "<family>"` puts a family in a product. Four structural dials (surfaces, elevation, controls, headings), the signature dials (texture field, mark, cell, ramp, frame marks, intensity) and an imagery dial for a site's pictures restyle every component. |
 | Combined filter | `fire/js/filters.js`, `fire/components/data.css`, `docs/data.html#combined` | One Filter button for a table or list with many fields: a menu that searches fields and values, chips for what is set, and the rows it hides itself. For up to three fields use the filter chips. |
 | Email | `fire/email/email.js`, `docs/email.html` | `renderEmail()` writes a transactional email or a newsletter issue, HTML and text, in the product's look. |
@@ -94,7 +94,7 @@ Fire's HTML and CSS are the contract. Everything else is built on them, generate
 | Custom elements | `fire/elements.js` (Lit), `fire/elements.d.ts` | `fd-icon`, `fd-chart`, `fd-code`, `fd-texture` for frameworks; each is its component's root. |
 | Types | `fire/fire.d.ts` | Every export of `fire.js`, the `fd:*` events, the theme record. |
 | Framework packages | `wrappers/react`, `wrappers/vue` | `fire-design/react` and `fire-design/vue`. |
-| Starters | `starters/lit-vite`, `starters/next`, `starters/vue-vite` | Wired apps, each proven to render like Fire's templates in three engines, each with `fire slim` in its production build. The Lit starter also has a production router (`src/lib/router.ts`: parameters, guards, screens loaded on first visit, not-found, a base path), a build split per route, size budgets its check enforces, and a going-to-production guide in its README. |
+| Starters | `starters/lit-vite`, `starters/next`, `starters/vue-vite`, `starters/react-vite`, `starters/site-static` | Wired apps and a marketing+docs website starter, each with `fire slim` in its production build and `fire review` as a gate. `lit-vite`, `next` and `vue-vite` are proven to render like Fire's templates in three engines; `react-vite` provides a React 19 SPA starter and `site-static` provides a multi-page marketing + static docs starter sharing one `theme.json`. |
 | Slim build | `scripts/slim.mjs`, `contract/slim-map.json`, `docs/frameworks.html#slim` | `npx fire slim <sources> --out <dir> --theme theme.json` reads a product's source and writes a Fire holding only the components, behaviour modules, palette and fonts it uses. `--report` lists what it could not read, `--check` fails when the output is stale, `--verify <build>` fails when a build still carries what was dropped. |
 | Review | `scripts/review.mjs`, `docs/frameworks.html#review` | `npx fire review` opens every screen of a product at 1440 and 375, light and dark, writes a gallery a person looks through, runs the structural rules on the rendered page and checks composition (one page head, one primary action, nothing cut off, no unstyled control). The starters run it as a gate. |
 | Export rules | `spec/EXPORT.md`, `spec/export-map.json` | How Fire markup is written in each framework; what an exporter implements. |
@@ -214,6 +214,18 @@ mkdir -p .baseline && git archive HEAD | tar -x -C .baseline
 ```
 
 Then open `/scripts/style-diff.html?base=/.baseline&pages=templates/logs.html,docs/forms.html`.
+
+## Upgrading from an earlier Fire
+
+Read the **Upgrading** section of each entry in [CHANGELOG.md](CHANGELOG.md) newer than the tag your project currently pins.
+
+To upgrade from `0.16.x` (or earlier) to `0.17.0`:
+
+1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.0"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
+2. **Rebuild slim bundles:** run `npx fire slim` so updated CSS/JS (`nav`, `content`, `agent`, `chat`, `code`, `site`) and the `nocturne` look are picked up.
+3. **Pass explicit brand options to `chat.scaffold()` if needed:** `fire/js/chat.js` no longer ships hardcoded `Ember AI` / `ember.dev` defaults; set `data-fd-brand` / `data-fd-assistant` or pass `{ title, assistant, links }` explicitly.
+4. **Run the upgraded checks:** run `npx fire lint <files> --copy`, `npx fire lint-css`, and `npx fire review`. Fix any new JSX/Vue `EXPORT.md` lint errors (bare `data-*` presence attrs in JSX → `data-x=""`, Vue `v-show` → `hidden`/`v-if`) and any `unlabeled-control` errors in `fire review`.
+5. **Refresh your agent skill:** if you copied `skills/fire/` into your project instead of symlinking it, copy it again to pick up `screens-index.md`, `choose.md`, `recipes.md`, `fire screen`, `fire snippet` and `fire mcp`.
 
 ## Browser support
 

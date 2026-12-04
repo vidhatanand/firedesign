@@ -28,8 +28,9 @@ const PLACES = [
   ['fire/js/theme.js', new RegExp(`(export const FIRE_VERSION = ')(${V})(')`)],
   ['spec/export-map.json', new RegExp(`("fire": ")(${V})(")`)],
   ...LOOKS.map((f) => [f, new RegExp(`("fire": ")(${V})(")`)]),
-  ...['GUIDE.md', 'docs/frameworks.html', 'spec/ARCHITECTURE.md', 'starters/next/next.config.ts', ...STARTERS.map((s) => `${s}/README.md`)]
+  ...['GUIDE.md', 'docs/frameworks.html', 'spec/ARCHITECTURE.md', 'starters/next/next.config.ts', 'starters/site-static/package.json', 'starters/react-vite/package.json', ...STARTERS.map((s) => `${s}/README.md`)]
     .map((f) => [f, new RegExp(`(firedesign#v)(${V})()`, 'g')]),
+  ...['starters/site-static/package.json', 'starters/react-vite/package.json'].map((f) => [f, new RegExp(`("version": ")(${V})(")`)]),
   ...STARTERS.flatMap((s) => [[`${s}/package.json`, new RegExp(`("version": ")(${V})(")`)], [`${s}/package-lock.json`, lockRoot], [`${s}/package-lock.json`, lockSelf]]),
   // the starters' dependency on the release (scripts/pin-starters.mjs locks it to the release commit)
   ...STARTERS.flatMap((s) => [[`${s}/package.json`, new RegExp(`(firedesign#v)(${V})()`, 'g')], [`${s}/package-lock.json`, new RegExp(`(firedesign#v)(${V})()`, 'g')]]),

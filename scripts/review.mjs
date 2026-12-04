@@ -60,12 +60,20 @@ export const RULES = {
   'console-error': ['error', 'Fix the error, or list its text in "allow" when it is expected.'],
   'failed-request': ['error', 'Fix the request, or list its URL in "allow" when the failure is the point of the screen.'],
   'empty-main': ['error', 'Render the screen\'s content, or its empty, loading or error state, in the main region.'],
+  'heading-skip': ['warning', 'Step headings one level at a time (h1 -> h2 -> h3) without skipping levels (GUIDE.md, "Heading levels").'],
+  'touch-target': ['warning', 'Give interactive touch controls at least a 44×44px target on phone widths (use data-size="lg"/"xl", data-block, or adequate padding).'],
+  'focus-clipped': ['warning', 'Ensure focused controls show a visible :focus-visible ring that is not clipped by an overflow: hidden/auto/scroll ancestor.'],
+  'unlabeled-control': ['error', 'Give every visible control an accessible name via visible text, <label for>, aria-label, or aria-labelledby.'],
+  'generic-action-name': ['warning', 'Replace vague action names ("OK", "Submit", "Yes", "Click here", "More", "Action", "Button") with a specific verb or verb + object (WRITING.md §4).'],
+  'hover-only-action': ['warning', 'Keep actions visible or reveal them on :focus-within as well as :hover so keyboard and touch users can reach them.'],
+  'state-not-in-dom': ['warning', 'Expose active/selected/expanded state in the DOM with aria-selected, aria-pressed, aria-current, or aria-expanded.'],
+  'missing-reference-state': ['warning', 'Build and list every core state (loading, empty, error) that the followed reference template defines.'],
 };
 
 /* ------------------------------------------------------------------ options */
 
 const DEFAULTS = { base: null, serve: null, spa: false, routes: null, widths: [1440, 375], themes: ['light', 'dark'], out: '.fire-review',
-  allow: [], setup: null, states: false, engine: 'chromium', shots: true, json: false, jobs: 4, settle: 4000 };
+  allow: [], setup: null, states: false, touchTarget: false, engine: 'chromium', shots: true, json: false, jobs: 4, settle: 4000 };
 
 export function parseArgs(argv, cwd = process.cwd()) {
   const cli = {};
@@ -82,6 +90,7 @@ export function parseArgs(argv, cwd = process.cwd()) {
       case '--widths': cli.widths = list(val()).map(Number); break;
       case '--themes': cli.themes = list(val()); break;
       case '--states': cli.states = true; break;
+      case '--touch-target': cli.touchTarget = true; break;
       case '--engine': cli.engine = val(); break;
       case '--no-shots': cli.shots = false; break;
       case '--json': cli.json = true; break;
@@ -117,13 +126,20 @@ function loadRoutes(spec, cwd) {
 /** One row of the gallery per route, and per state of a route (with --states). */
 export function expandRoutes(routes, { states = false, setup = null } = {}) {
   const out = [];
-  const add = (r, state) => {
+  const add = (r, state, primary) => {
     const name = r.name ? (state && state !== r.state ? `${r.name} ?state=${state}` : r.name) : `${r.path}${state ? ` ?state=${state}` : ''}`;
-    out.push({ path: r.path, state: state ?? null, name, setup: { ...setup, ...r.setup } });
+    out.push({
+      path: r.path,
+      state: state ?? null,
+      name,
+      setup: { ...setup, ...r.setup },
+      ...(r.follows ? { follows: r.follows } : {}),
+      ...(primary && r.follows ? { declaredStates: [...new Set([r.state, ...(r.states ?? [])].filter(Boolean))] } : {}),
+    });
   };
   for (const r of routes) {
-    add(r, r.state);
-    if (states) for (const s of r.states ?? []) if (s !== r.state) add(r, s);
+    add(r, r.state, true);
+    if (states) for (const s of r.states ?? []) if (s !== r.state) add(r, s, false);
   }
   return out;
 }
@@ -193,7 +209,7 @@ async function settle(cap) {
 }
 
 // Runs in the page: the composition checks, and the DOM serialised for the structural rules.
-function inspect({ structure }) {
+function inspect({ structure, touchTarget }) {
   const vw = document.documentElement.clientWidth;
   const vis = (el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   const box = (el) => el.getBoundingClientRect();
@@ -363,6 +379,182 @@ function inspect({ structure }) {
   const media = [...main.querySelectorAll('img, svg, canvas, video, input, select, textarea, button, iframe')].some(shown);
   if (!(main.innerText ?? '').trim() && !media) add('empty-main', main, 'the main region shows nothing');
 
+  // heading-skip (warning): rendered headings inside main skip a level (e.g. h1 directly to h3 with no h2 above it).
+  {
+    let prev = 0;
+    for (const h of main.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+      if (!vis(h) || h.closest(`.fd-message-body, ${overlay}`)) continue;
+      const lvl = Number(h.localName[1]);
+      if (prev > 0 && lvl > prev + 1) add('heading-skip', h, `h${lvl} follows h${prev} (skipped h${prev + 1})`);
+      prev = lvl;
+    }
+  }
+
+  // Accessible name helper for unlabeled-control and generic-action-name.
+  const accessibleName = (el) => {
+    const al = (el.getAttribute('aria-label') || '').trim();
+    if (al) return al;
+    const alb = (el.getAttribute('aria-labelledby') || '').trim();
+    if (alb) {
+      const text = alb.split(/\s+/).map((id) => document.getElementById(id)?.innerText || document.getElementById(id)?.textContent || '').join(' ').trim();
+      if (text) return text;
+    }
+    const tip = (el.getAttribute('data-fd-tooltip') || '').trim();
+    if (tip) return tip;
+    if (el.id) {
+      const lbl = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+      const t = (lbl?.innerText || lbl?.textContent || '').trim();
+      if (t) return t;
+    }
+    const wrapLabel = el.closest('label');
+    if (wrapLabel && wrapLabel !== el) {
+      const clone = wrapLabel.cloneNode(true);
+      for (const ctrl of clone.querySelectorAll('input, select, textarea, button')) ctrl.remove();
+      const t = (clone.textContent || '').trim();
+      if (t) return t;
+    }
+    if (el.localName === 'input' && /^(submit|button|reset)$/i.test(el.type) && (el.value || '').trim()) return el.value.trim();
+    const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text) return text;
+    const imgAlt = el.querySelector('img[alt]:not([alt=""])')?.getAttribute('alt')?.trim();
+    if (imgAlt) return imgAlt;
+    const svgLabel = el.querySelector('[aria-label]:not([aria-label=""])')?.getAttribute('aria-label')?.trim();
+    if (svgLabel) return svgLabel;
+    const title = (el.getAttribute('title') || '').trim();
+    if (title) return title;
+    return '';
+  };
+
+  // unlabeled-control (error): visible interactive button, input, select or textarea with empty accessible name.
+  for (const el of document.querySelectorAll('button, input:not([type="hidden"]), select, textarea')) {
+    if (!shown(el) || el.closest('[aria-hidden="true"]')) continue;
+    if (!accessibleName(el)) add('unlabeled-control', el, `visible <${el.localName}> has no accessible name`);
+  }
+
+  // generic-action-name (warning): visible interactive button/link whose accessible name is vague/non-verb-object.
+  {
+    const GENERIC_RE = /^(ok|submit|yes|click here|more|action|button)$/i;
+    for (const el of document.querySelectorAll('button, a[href], [role="button"]')) {
+      if (!shown(el) || el.closest('[aria-hidden="true"], .fd-doc-helpful, .fd-doc-top-end') || el.classList.contains('fd-tabbar-item')) continue;
+      const name = accessibleName(el).replace(/\s+/g, ' ').trim();
+      if (name && GENERIC_RE.test(name)) add('generic-action-name', el, `generic action name "${name}"`);
+    }
+  }
+
+  // touch-target (warning, vw <= 640): interactive touch control smaller than 44px in width or height.
+  // Runs on phone surfaces, pages without a declared desktop surface, or when --touch-target is set.
+  if (vw <= 640) {
+    const docSurface = document.documentElement.getAttribute('data-fd-surface');
+    const INLINE_PROSE = 'p, li, td, dd, figcaption, .fd-prose, .fd-card-desc, .fd-setting-desc, .fd-field-hint, .fd-site-legal';
+    for (const el of document.querySelectorAll('button, a.fd-btn, a[href], [role="button"], [role="tab"], [role="switch"], input[type="submit"], input[type="button"]')) {
+      if (!shown(el) || el.classList.contains('fd-skip') || el.classList.contains('fd-sr-only')) continue;
+      if (el.localName === 'a' && !el.classList.contains('fd-btn') && !el.matches('[role="button"], [role="tab"]') && el.closest(INLINE_PROSE)) continue;
+      const elSurface = el.closest('[data-fd-surface]')?.getAttribute('data-fd-surface') ?? docSurface;
+      if (!touchTarget && elSurface && elSurface !== 'phone') continue;
+      const r = box(el);
+      if (r.width < 43.5 || r.height < 43.5) {
+        add('touch-target', el, `touch target is ${Math.round(r.width)}×${Math.round(r.height)}px (minimum 44×44px at phone width)`);
+      }
+    }
+  }
+
+  // hover-only-action (warning): interactive control hidden at rest (opacity: 0 or visibility: hidden) inside a visible
+  // card/row/message without a :focus-within / :focus / :focus-visible rule revealing it.
+  {
+    const focusRevealSelectors = [];
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; }
+      const collectRules = (list) => {
+        for (const r of list) {
+          if (r.selectorText && /:focus(?:-within|-visible)?\b/.test(r.selectorText)) focusRevealSelectors.push(r.selectorText);
+          if (r.cssRules) collectRules(r.cssRules);
+          if (r.styleSheet) { try { collectRules(r.styleSheet.cssRules); } catch { /* cross-origin */ } }
+        }
+      };
+      collectRules(rules);
+    }
+    const hasFocusReveal = (el) => {
+      const classes = [...el.classList, ...(el.parentElement ? [...el.parentElement.classList] : [])];
+      return classes.some((c) => focusRevealSelectors.some((sel) => sel.includes(`.${c}`)));
+    };
+    const CONTAINERS = '.fd-card, tr, li, .fd-list-item, .fd-message, article';
+    for (const el of document.querySelectorAll('.fd-btn, button, a[href]')) {
+      if (el.hidden || el.closest('[hidden], .fd-skip, .fd-sr-only, [aria-hidden="true"], [data-state="closed"], [data-state="closing"], dialog:not([open]), [popover]:not(:popover-open)')) continue;
+      const parent = el.closest(CONTAINERS);
+      if (!parent || !vis(parent)) continue;
+      const cs = getComputedStyle(el);
+      const pcs = el.parentElement ? getComputedStyle(el.parentElement) : null;
+      if (cs.display === 'none' || pcs?.display === 'none') continue;
+      const hiddenAtRest = Number(cs.opacity) === 0 || cs.visibility === 'hidden' || (pcs && el.parentElement !== parent && (Number(pcs.opacity) === 0 || pcs.visibility === 'hidden'));
+      if (!hiddenAtRest) continue;
+      if (hasFocusReveal(el)) continue;
+      add('hover-only-action', el, 'interactive control is invisible at rest (opacity: 0 / visibility: hidden) with no :focus-within equivalent');
+    }
+  }
+
+  // state-not-in-dom (warning): interactive tab/segmented/toggle/accordion item marked visually active without ARIA state.
+  {
+    const STATE_TARGET = '[role="tab"], [role="switch"], .fd-tab, .fd-tabs button, .fd-tabs a, .fd-segmented button, .fd-segmented label, .fd-accordion-trigger, button[data-active], a[data-active], button.is-active, button.active, a.is-active, a.active';
+    for (const el of document.querySelectorAll(STATE_TARGET)) {
+      if (!shown(el)) continue;
+      const markedActive = el.hasAttribute('data-active') || el.getAttribute('data-state') === 'active' || el.classList.contains('is-active') || el.classList.contains('active');
+      if (!markedActive) continue;
+      const hasAria = el.hasAttribute('aria-selected') || el.hasAttribute('aria-pressed') || el.hasAttribute('aria-current') || el.hasAttribute('aria-expanded') || el.hasAttribute('aria-checked');
+      const hasInput = el.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked');
+      if (!hasAria && !hasInput) {
+        add('state-not-in-dom', el, 'active state is marked visually without aria-selected, aria-pressed, aria-current, or aria-expanded');
+      }
+    }
+  }
+
+  // focus-clipped (warning): check up to 12 representative interactive controls for missing :focus-visible indicator or clipped outer ring.
+  {
+    const candidates = [...document.querySelectorAll('button, summary, [role="tab"], [role="radio"], a.fd-btn')]
+      .filter((el) => shown(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.tabIndex >= 0 && !el.classList.contains('fd-skip') && !el.classList.contains('fd-sr-only'))
+      .slice(0, 12);
+    const hasInsetShadow = (s) => /\binset\b/i.test(s);
+    const hasOuterShadow = (s) => s && s !== 'none' && s.split(/,(?![^(]*\))/).some((part) => !/\binset\b/i.test(part));
+    for (const el of candidates) {
+      const before = getComputedStyle(el);
+      const beforeShadow = before.boxShadow;
+      const beforeOutline = `${before.outlineStyle}|${before.outlineWidth}`;
+      const parentBeforeShadow = el.parentElement ? getComputedStyle(el.parentElement).boxShadow : '';
+      const parentBeforeOutline = el.parentElement ? `${getComputedStyle(el.parentElement).outlineStyle}|${getComputedStyle(el.parentElement).outlineWidth}` : '';
+      try { el.focus({ preventScroll: true, focusVisible: true }); } catch { try { el.focus({ preventScroll: true }); } catch { continue; } }
+      if (document.activeElement !== el || !el.matches(':focus-visible')) { el.blur(); continue; }
+      const after = getComputedStyle(el);
+      const hasOutline = after.outlineStyle !== 'none' && parseFloat(after.outlineWidth) > 0;
+      const afterShadow = after.boxShadow;
+      const hasRingShadow = afterShadow && afterShadow !== 'none' && (afterShadow !== beforeShadow || afterShadow.includes('rgb'));
+      const parentAfter = el.parentElement ? getComputedStyle(el.parentElement) : null;
+      const parentRing = parentAfter && (
+        (parentAfter.boxShadow !== 'none' && parentAfter.boxShadow !== parentBeforeShadow)
+        || (parentAfter.outlineStyle !== 'none' && parseFloat(parentAfter.outlineWidth) > 0 && `${parentAfter.outlineStyle}|${parentAfter.outlineWidth}` !== parentBeforeOutline)
+      );
+      if (!hasOutline && !hasRingShadow && !parentRing && `${after.outlineStyle}|${after.outlineWidth}` === beforeOutline) {
+        add('focus-clipped', el, 'focused control has no visible :focus-visible outline or box-shadow ring');
+      } else if (!hasOutline && hasOuterShadow(afterShadow) && !hasInsetShadow(afterShadow)) {
+        const er = box(el);
+        for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+          const pcs = getComputedStyle(p);
+          const clips = ['hidden', 'auto', 'scroll', 'clip'].includes(pcs.overflowX) || ['hidden', 'auto', 'scroll', 'clip'].includes(pcs.overflowY);
+          if (!clips) continue;
+          const pr = box(p);
+          const clipped = (er.left - pr.left < 1.5 && ['hidden', 'auto', 'scroll', 'clip'].includes(pcs.overflowX))
+            || (pr.right - er.right < 1.5 && ['hidden', 'auto', 'scroll', 'clip'].includes(pcs.overflowX))
+            || (er.top - pr.top < 1.5 && ['hidden', 'auto', 'scroll', 'clip'].includes(pcs.overflowY))
+            || (pr.bottom - er.bottom < 1.5 && ['hidden', 'auto', 'scroll', 'clip'].includes(pcs.overflowY));
+          if (clipped) {
+            add('focus-clipped', el, 'outer :focus-visible ring is clipped by an ancestor with overflow clipping');
+            break;
+          }
+        }
+      }
+      el.blur();
+    }
+  }
+
   // The DOM for the structural rules: shadow roots of Fire's elements are left out; a subtree that does not render is
   // kept with hidden: true on each of its nodes.
   let tree = null;
@@ -452,7 +644,9 @@ async function capture(browser, o, origin, screen, width, theme, structure) {
     if (waitFor) await page.waitForSelector(waitFor, { timeout: o.settle }).catch(() => problems.push(['console-error', `setup: ${waitFor} did not appear`]));
     await page.evaluate((t) => { const de = document.documentElement; if (de.hasAttribute('data-theme')) de.setAttribute('data-theme', t); }, theme);
     const settled = await page.evaluate(settle, o.settle);
-    const { found, tree } = await page.evaluate(inspect, { structure: !!structure.checkTree });
+    // Enter keyboard focus modality once so :focus-visible triggers reliably when focus-clipped checks focus styles.
+    await page.keyboard.press('Shift').catch(() => {});
+    const { found, tree } = await page.evaluate(inspect, { structure: !!structure.checkTree, touchTarget: !!o.touchTarget });
     const findings = [
       ...found.map((f) => ({ ...f, severity: RULES[f.rule][0], fix: RULES[f.rule][1] })),
       ...problems.map(([rule, message]) => ({ rule, severity: 'error', message, fix: RULES[rule][1], ref: null })),
@@ -490,7 +684,38 @@ export async function review(o) {
   for (const f of fs.readdirSync(path.join(o.out, 'shots'))) fs.rmSync(path.join(o.out, 'shots', f));
   const browser = await pwx[o.engine].launch();
   const jobs = screens.flatMap((s, i) => o.widths.flatMap((w) => o.themes.map((t) => ({ i, s, w, t }))));
-  const rows = screens.map((s) => ({ name: s.name, path: s.path, state: s.state, captures: [] }));
+  const rows = screens.map((s) => ({ name: s.name, path: s.path, state: s.state, follows: s.follows ?? null, refShot: null, routeFindings: [], captures: [] }));
+  // Handle `follows` reference screenshots & missing-reference-state checks
+  const fireRoot = path.resolve(HERE, '..');
+  const CORE_STATES = ['loading', 'empty', 'error'];
+  for (let idx = 0; idx < screens.length; idx++) {
+    const s = screens[idx];
+    if (!s.follows) continue;
+    const refPic = path.join(fireRoot, 'contract/pictures/template', `${s.follows}.png`);
+    if (o.shots && fs.existsSync(refPic)) {
+      const destRel = `shots/ref-${slug(s.follows)}.png`;
+      const destAbs = path.join(o.out, destRel);
+      if (!fs.existsSync(destAbs)) fs.copyFileSync(refPic, destAbs);
+      rows[idx].refShot = destRel;
+    }
+    if (o.states && s.declaredStates) {
+      const cardPath = path.join(fireRoot, 'contract/cards/templates', `${s.follows}.json`);
+      if (fs.existsSync(cardPath)) {
+        const card = JSON.parse(fs.readFileSync(cardPath, 'utf8'));
+        const refStates = (card.states || []).map((st) => st.name);
+        const missing = CORE_STATES.filter((st) => refStates.includes(st) && !s.declaredStates.includes(st));
+        for (const st of missing) {
+          rows[idx].routeFindings.push({
+            rule: 'missing-reference-state',
+            severity: RULES['missing-reference-state'][0],
+            message: `follows "${s.follows}", which defines "${st}" state, but route states omit it`,
+            fix: RULES['missing-reference-state'][1],
+            ref: null,
+          });
+        }
+      }
+    }
+  }
   try {
     let next = 0;
     const worker = async () => {
@@ -505,7 +730,10 @@ export async function review(o) {
   } finally { await browser.close(); await server?.close(); }
   const order = (c) => o.widths.indexOf(c.width) * o.themes.length + o.themes.indexOf(c.theme);
   for (const r of rows) r.captures.sort((a, b) => order(a) - order(b));
-  const findings = rows.flatMap((r) => r.captures.flatMap((c) => c.findings.map((f) => ({ route: r.name, path: r.path, state: r.state, width: c.width, theme: c.theme, ...f }))));
+  const findings = rows.flatMap((r) => [
+    ...(r.routeFindings || []).map((f) => ({ route: r.name, path: r.path, state: r.state, width: o.widths[0], theme: o.themes[0], ...f })),
+    ...r.captures.flatMap((c) => c.findings.map((f) => ({ route: r.name, path: r.path, state: r.state, width: c.width, theme: c.theme, ...f }))),
+  ]);
   const result = { routes: rows.length, screens: jobs.length, errors: findings.filter((f) => f.severity === 'error').length,
     warnings: findings.filter((f) => f.severity !== 'error').length, findings, out: path.join(o.out, 'index.html'), note: structure.note ?? null };
   fs.writeFileSync(path.join(o.out, 'review.css'), GALLERY_CSS);
@@ -521,6 +749,10 @@ export function gallery(rows, result, o) {
   const cols = o.widths.flatMap((w) => o.themes.map((t) => `${w} ${t}`));
   const row = (r) => {
     const groups = new Map();   // one entry per rule, element and message, with the captures it occurs in
+    for (const f of r.routeFindings || []) {
+      const key = `${f.rule}|${f.ref}|${f.message}`;
+      if (!groups.has(key)) groups.set(key, { ...f, where: ['route'] });
+    }
     for (const c of r.captures) {
       for (const f of c.findings) {
         const key = `${f.rule}|${f.ref}|${f.message}`;
@@ -528,7 +760,8 @@ export function gallery(rows, result, o) {
         groups.get(key).where.push(`${c.width} ${c.theme}`);
       }
     }
-    const shots = r.captures.map((c) => `<figure class="${c.width >= 900 ? 'wide' : 'narrow'}">${c.shot ? `<a href="${esc(c.shot)}"><img src="${esc(c.shot)}" alt="${esc(`${r.name}, ${c.width} ${c.theme}`)}" loading="lazy"></a>` : '<div class="none">no picture</div>'}<figcaption>${c.width} ${c.theme}</figcaption></figure>`).join('');
+    const refFigure = r.refShot ? `<figure class="wide ref"><a href="${esc(r.refShot)}"><img src="${esc(r.refShot)}" alt="${esc(`reference: ${r.follows}`)}" loading="lazy"></a><figcaption>reference: ${esc(r.follows)}</figcaption></figure>` : '';
+    const shots = refFigure + r.captures.map((c) => `<figure class="${c.width >= 900 ? 'wide' : 'narrow'}">${c.shot ? `<a href="${esc(c.shot)}"><img src="${esc(c.shot)}" alt="${esc(`${r.name}, ${c.width} ${c.theme}`)}" loading="lazy"></a>` : '<div class="none">no picture</div>'}<figcaption>${c.width} ${c.theme}</figcaption></figure>`).join('');
     const list = [...groups.values()].map((f) => `<li class="${f.severity}"><p><b>${esc(f.rule)}</b> ${esc(f.message)} <span class="where">${esc(f.where.length === cols.length ? 'every width and theme' : f.where.join(', '))}</span></p>${f.ref ? `<p><code>${esc(f.ref)}</code></p>` : ''}<p class="fix">${esc(f.fix)}</p>${f.crop ? `<img class="crop" src="${esc(f.crop)}" alt="${esc(`the element of ${f.rule}`)}" loading="lazy">` : ''}</li>`).join('');
     const errs = [...groups.values()].filter((f) => f.severity === 'error').length;
     return `<section class="screen${errs ? ' bad' : ''}" id="${esc(slug(r.name))}"><h2>${esc(r.name)}</h2><div class="shots">${shots}</div>${list ? `<ul class="findings">${list}</ul>` : '<p class="clean">No findings.</p>'}</section>`;

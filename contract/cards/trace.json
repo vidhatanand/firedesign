@@ -1,0 +1,192 @@
+{
+  "id": "trace",
+  "job": "Inspect nested AI execution spans with proportional timing bars, latency, token cost and payloads.",
+  "purpose": "A hierarchical trace waterfall for debugging and evaluating agent runs. Each row carries a depth level, span kind (agent, llm, tool or retrieval), name, proportional timeline bar positioned via --_a-start and --_a-span, and right-aligned latency or token figures. Toggle buttons expand or collapse child spans and detail payloads and emit fd:open and fd:close.",
+  "useWhen": [
+    "Engineers inspect why an agent run was slow, failed or spent tokens across nested LLM, tool and retrieval spans.",
+    "An eval detail sheet or run inspector shows the full execution tree alongside prompt and response payloads."
+  ],
+  "avoidWhen": [
+    {
+      "when": "Showing inline steps inside a conversational assistant reply.",
+      "instead": "toolcall"
+    },
+    {
+      "when": "Showing a flat linear checklist of progress for an ongoing user-facing job.",
+      "instead": "run-steps"
+    }
+  ],
+  "aka": [
+    "trace waterfall",
+    "span tree",
+    "execution trace",
+    "telemetry spans",
+    "agent trace"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "list",
+    "record",
+    "series"
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "how": "aria-expanded=\"true\" on .fd-trace-toggle; reveals child spans or detail payload"
+    },
+    {
+      "name": "running",
+      "how": "data-state=\"running\" on .fd-trace-row; tints the row and pulses its span bar"
+    },
+    {
+      "name": "failed",
+      "how": "data-state=\"failed\" on .fd-trace-row; danger tint and danger span bar"
+    },
+    {
+      "name": "done",
+      "how": "data-state=\"done\" on .fd-trace-row; completed span"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-variant",
+      "value": "plain",
+      "useWhen": "Embed the waterfall flush inside a sheet or panel without an outer card border."
+    },
+    {
+      "attribute": "data-depth",
+      "value": "0",
+      "useWhen": "Root span row with no indentation."
+    },
+    {
+      "attribute": "data-depth",
+      "value": "1",
+      "useWhen": "First-level child span row."
+    },
+    {
+      "attribute": "data-depth",
+      "value": "2",
+      "useWhen": "Second-level nested span row."
+    },
+    {
+      "attribute": "data-depth",
+      "value": "3",
+      "useWhen": "Third-level nested span row."
+    },
+    {
+      "attribute": "data-kind",
+      "value": "agent",
+      "useWhen": "Orchestrator or sub-agent span."
+    },
+    {
+      "attribute": "data-kind",
+      "value": "llm",
+      "useWhen": "Language model generation call."
+    },
+    {
+      "attribute": "data-kind",
+      "value": "tool",
+      "useWhen": "External tool or API invocation."
+    },
+    {
+      "attribute": "data-kind",
+      "value": "retrieval",
+      "useWhen": "Vector search, index lookup or cache fetch."
+    },
+    {
+      "attribute": "data-state",
+      "value": "done",
+      "useWhen": "A span that completed normally."
+    },
+    {
+      "attribute": "data-state",
+      "value": "running",
+      "useWhen": "A span currently executing."
+    },
+    {
+      "attribute": "data-state",
+      "value": "failed",
+      "useWhen": "A span that errored or timed out."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-trace",
+      "role": "The waterfall container."
+    },
+    {
+      "class": "fd-trace-head",
+      "role": "Summary bar with trace identifier, span count, total duration and token cost."
+    },
+    {
+      "class": "fd-trace-list",
+      "role": "Vertical list holding root .fd-trace-item blocks."
+    },
+    {
+      "class": "fd-trace-item",
+      "role": "Groups one span row with its optional detail panel and nested children."
+    },
+    {
+      "class": "fd-trace-row",
+      "role": "One span line carrying data-depth and data-state."
+    },
+    {
+      "class": "fd-trace-toggle",
+      "role": "Disclosure chevron button toggling nested children or detail."
+    },
+    {
+      "class": "fd-trace-kind",
+      "role": "Toned mono badge marking agent, llm, tool or retrieval spans."
+    },
+    {
+      "class": "fd-trace-name",
+      "role": "Mono span name, truncated when space is tight."
+    },
+    {
+      "class": "fd-trace-bar",
+      "role": "Proportional timeline track hidden below 560px."
+    },
+    {
+      "class": "fd-trace-span",
+      "role": "Positioned timing bar styled via --_a-start and --_a-span percentages."
+    },
+    {
+      "class": "fd-trace-meta",
+      "role": "Right-aligned tabular latency, tokens or cost summary."
+    },
+    {
+      "class": "fd-trace-detail",
+      "role": "Expandable sunken panel showing span inputs, outputs or error JSON."
+    },
+    {
+      "class": "fd-trace-children",
+      "role": "Wrapper holding nested child .fd-trace-item elements."
+    }
+  ],
+  "related": [
+    "toolcall",
+    "run-steps",
+    "reasoning",
+    "sheet"
+  ],
+  "keyboard": [
+    {
+      "keys": "Enter, Space",
+      "does": "Expands or collapses a focused .fd-trace-toggle and emits fd:open or fd:close."
+    }
+  ],
+  "example": "docs/agent.html#trace",
+  "relation": {
+    "distinctFrom": "toolcall",
+    "because": "Use trace to inspect a nested multi-span execution waterfall with timing bars, latency and token cost rather than inline message steps."
+  },
+  "provenance": [
+    "docs/agent.html",
+    "fire/components/agent.css",
+    "fire/js/agent.js",
+    "templates/evals.html"
+  ],
+  "since": "0.17.0"
+}

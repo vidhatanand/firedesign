@@ -32,7 +32,7 @@
  *  .fd-viewswitch                    `.fd-viewswitch-item[data-value]` shows the matching `[data-view]` panel
  *                                    inside data-target (selector) or the nearest `[data-fd-views]`.
  *  .fd-log                           search, level chips, Follow, wrap, download; "Jump to latest" when the reader scrolls up.
- *    data-follow data-paused data-height="320" data-max="1000" data-filename="ember-logs.txt"
+ *    data-follow data-paused data-height="320" data-max="1000" data-filename="logs.txt"
  *    data-fit                        the body fits its lines, up to that height, then scrolls.
  *    data-lines [data-anchor="build"] numbers the rows; each number is <a class="fd-log-num" href="#L42"> and its row
  *                                    gets id="L42" (build-L42 with data-anchor). The numbers are one tab stop: Arrow
@@ -879,7 +879,7 @@ function downloadLog(el) {
   const url = URL.createObjectURL(new Blob([`${lines.join('\n')}\n`], { type: 'text/plain' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = el.dataset.filename || 'ember-logs.txt';
+  a.download = el.dataset.filename || 'logs.txt';
   document.body.append(a);
   a.click();
   a.remove();

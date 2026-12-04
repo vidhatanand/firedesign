@@ -9,6 +9,7 @@ export const EXTRA_ROOTS = {
   'fd-agent': 'Agent',                 // the agent page layout (dock, main, side, top)
   'fd-announce': 'Content',            // announcement strip with art and actions
   'fd-approval-bar': 'Agent',
+  'fd-artifact': 'Agent',
   'fd-calendar': 'Overlays',           // month grid drawn by the date range
   'fd-checklist': 'Overlays',          // the filter list's checklist
   'fd-context-meter': 'Agent',
@@ -25,6 +26,7 @@ export const EXTRA_ROOTS = {
   'fd-filters': 'Data',                 // the combined filter: one button, a menu of fields, chips (0.8)
   'fd-glyph': 'Texture & loading',
   'fd-initial': 'Shell',               // a dot-matrix mark drawn from a name's first letter
+  'fd-inline-ai': 'Agent',
   'fd-list-detail': 'Data',           // a list beside the record it opens (one pane at a time on a phone)
   'fd-listbox': 'Forms',
   'fd-matrix': 'Forms',                // a table of switches
@@ -62,12 +64,14 @@ export const EXTRA_ROOTS = {
   'fd-states': 'Content',              // pattern: one set of page states for a screen or a section
   // Website (site.css, docs/site.html and docs/site-sections.html): the foundation and the fourteen section types
   'fd-site': 'Website',                // the shell of a public page: a size container every section measures
+  'fd-site-announce': 'Website',       // 0.17: slim top announcement ribbon above the site header
   'fd-site-container': 'Website',
   'fd-site-head': 'Website',
   'fd-site-header': 'Website',
   'fd-site-hero': 'Website',
   'fd-site-logos': 'Website',
   'fd-site-features': 'Website',
+  'fd-site-showcase': 'Website',       // 0.17: interactive tabbed product showcase section
   'fd-site-split': 'Website',
   'fd-site-stats': 'Website',
   'fd-site-steps': 'Website',
@@ -81,7 +85,9 @@ export const EXTRA_ROOTS = {
   'fd-site-article': 'Website',        // 0.8: the reading page of a post, a report or a research paper
   'fd-site-media': 'Website',          // 0.8: a picture in a section (a part used inside sections: kind component)
   'fd-skip': 'Navigation',             // 0.13: the skip link (base.css, beside fd-sr-only), specimen on docs/navigation.html
+  'fd-trace': 'Agent',                 // 0.17: nested AI execution trace waterfall
   'fd-tree': 'Navigation',             // Nested lists of folder links (nav.css, nav.js).
+  'fd-workbench': 'Agent',             // 0.17: resizable split AI workspace (thread + artifact pane)
 };
 
 /** Classes (and their dash-descendants) that are parts of another component: class -> root of the component.
@@ -101,6 +107,7 @@ export const PART_OF = {
   'fd-fade': 'fd-rise',                // entrance animations
   'fd-filelist': 'fd-file',
   'fd-free-runs': 'fd-usage-chip',
+  'fd-jump-latest': 'fd-agent',        // 0.17: sticky-scroll jump-to-latest button inside an agent thread
   'fd-keys-hint': 'fd-shortcuts',      // the status line while a key sequence waits
   'fd-num': 'fd-mono',                 // tabular figures
   'fd-options': 'fd-option',
@@ -135,7 +142,7 @@ export const PART_OF = {
 export const ID_ALIASES = { 'fd-btn': 'button' };
 
 /** Kind of a component. Default: `layout` in the Layout family, otherwise `component`. */
-export const PATTERNS = new Set(['fd-agent', 'fd-form-section', 'fd-screen', 'fd-playground', 'fd-preview', 'fd-queue', 'fd-states', 'fd-site', 'fd-site-container', 'fd-site-head']);
+export const PATTERNS = new Set(['fd-agent', 'fd-workbench', 'fd-form-section', 'fd-screen', 'fd-playground', 'fd-preview', 'fd-queue', 'fd-states', 'fd-site', 'fd-site-container', 'fd-site-head']);
 
 /** Families whose roots are website sections (kind `section`), except the roots that are PATTERNS (the foundation). */
 export const SECTION_FAMILIES = new Set(['Website']);
@@ -143,7 +150,7 @@ export const SECTION_FAMILIES = new Set(['Website']);
 export const SECTION_PARTS = new Set(['fd-site-media']);
 
 /** Single-root components whose readable name is not the id in title case. */
-export const NAMES = { 'fd-confirm-row': 'Row confirmation', 'fd-doc-steps': 'Numbered steps', 'fd-skip': 'Skip link', 'fd-thumb': 'Thumbnail', 'fd-site-media': 'Site picture', 'fd-filters': 'Combined filter', 'fd-list-detail': 'List and detail', 'fd-tag-input': 'Tag input', 'fd-secret': 'Secret', 'fd-codeblock': 'Code block', 'fd-json': 'JSON viewer', 'fd-otp': 'One-time code', 'fd-qr': 'QR code', 'fd-decision': 'Decision brief', 'fd-draft': 'Drafted text', 'fd-commit': 'Reason and commit', 'fd-hold': 'Held action', 'fd-preview': 'Preview then commit', 'fd-queue': 'Decision queue', 'fd-states': 'Page states', 'fd-site': 'Site', 'fd-site-container': 'Site container', 'fd-site-head': 'Section head', 'fd-site-header': 'Site header', 'fd-site-hero': 'Hero', 'fd-site-logos': 'Logo strip', 'fd-site-features': 'Features section', 'fd-site-split': 'Split section', 'fd-site-stats': 'Stats section', 'fd-site-steps': 'Steps section', 'fd-site-quote': 'Quote section', 'fd-site-pricing': 'Pricing section', 'fd-site-compare': 'Comparison section', 'fd-site-faq': 'FAQ section', 'fd-site-cta': 'Call to action', 'fd-site-footer': 'Site footer', 'fd-site-posts': 'Posts section', 'fd-site-article': 'Article', 'fd-tag-input': 'Tag input', 'fd-secret': 'Secret', 'fd-codeblock': 'Code block', 'fd-json': 'JSON viewer', 'fd-otp': 'One-time code', 'fd-qr': 'QR code' };
+export const NAMES = { 'fd-confirm-row': 'Row confirmation', 'fd-doc-steps': 'Numbered steps', 'fd-skip': 'Skip link', 'fd-thumb': 'Thumbnail', 'fd-site-media': 'Site picture', 'fd-site-announce': 'Announcement bar', 'fd-site-showcase': 'Showcase section', 'fd-inline-ai': 'Inline AI', 'fd-filters': 'Combined filter', 'fd-list-detail': 'List and detail', 'fd-tag-input': 'Tag input', 'fd-secret': 'Secret', 'fd-codeblock': 'Code block', 'fd-json': 'JSON viewer', 'fd-otp': 'One-time code', 'fd-qr': 'QR code', 'fd-decision': 'Decision brief', 'fd-draft': 'Drafted text', 'fd-commit': 'Reason and commit', 'fd-hold': 'Held action', 'fd-preview': 'Preview then commit', 'fd-queue': 'Decision queue', 'fd-states': 'Page states', 'fd-site': 'Site', 'fd-site-container': 'Site container', 'fd-site-head': 'Section head', 'fd-site-header': 'Site header', 'fd-site-hero': 'Hero', 'fd-site-logos': 'Logo strip', 'fd-site-features': 'Features section', 'fd-site-split': 'Split section', 'fd-site-stats': 'Stats section', 'fd-site-steps': 'Steps section', 'fd-site-quote': 'Quote section', 'fd-site-pricing': 'Pricing section', 'fd-site-compare': 'Comparison section', 'fd-site-faq': 'FAQ section', 'fd-site-cta': 'Call to action', 'fd-site-footer': 'Site footer', 'fd-site-posts': 'Posts section', 'fd-site-article': 'Article' };
 
 /** Documentation pages that specimen each family (a docs anchor is chosen from these first). */
 export const FAMILY_PAGES = {
@@ -271,7 +278,11 @@ export const FREE_ATTRIBUTES = {
   commit: ['data-fd-hold', 'data-min-words', 'data-max-words'],   // seconds to hold a commit; the reason's word budget on fd-commit-budget
   hold: ['data-seconds'],              // the length of a hold started by data-fd-hold-for or hold(el)
   draft: ['data-fd-draft-for'],        // the id of the field a draft fills
+  'site-announce': ['data-persist-key'],  // 0.17: sessionStorage key for dismissed state
+  'site-showcase': ['data-value'],        // 0.17: tab/panel key in a showcase section
   'site-pricing': ['data-period'],     // a billing period's name, the segmented item's data-value (monthly, yearly)
+  composer: ['data-value', 'data-kind'],  // 0.17: @-mention / /-command suggest item value and kind
+  message: ['data-index', 'data-total'],  // 0.17: branch switcher current index and total
   meter: ['data-value-text'],         // data.js: wording for the figure and aria-valuetext
   sources: ['data-fd-seek'],          // the player id named by a time link
 };
@@ -405,6 +416,8 @@ export const STATE_ATTRIBUTES = {
   'fd-toc-marker': { 'data-empty': [] },
   composer: { 'data-ready': [] },
   'fd-composer': { 'data-state': [] },             // agent.js: running while a reply streams
+  'fd-composer-suggest-item': { 'data-active': [] }, // 0.17: active option in @ / suggest popover
+  'fd-workbench': { 'data-dragging': [] },         // 0.17: handle drag in progress
   'fd-endpoint': { 'data-state': [] },             // copied
   command: { 'data-dragging': [] },
   filter: { 'data-active': [] },                   // data.js: toggled when the filter holds a value

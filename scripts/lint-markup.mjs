@@ -70,12 +70,17 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { structureRules, checkTree } from './lib/structure.mjs';
+import { lintCopyText } from './lint-copy.mjs';
 
 const HOLE = '\u0001';
 const BAIL = Symbol('bail');
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const HTML_BOOLEANS = new Set(['hidden', 'disabled', 'checked', 'open', 'inert', 'readonly', 'required', 'autofocus',
+  'multiple', 'selected', 'novalidate', 'formnovalidate', 'allowfullscreen', 'playsinline', 'nomodule', 'itemscope',
+  'reversed', 'default', 'defer', 'async', 'loop', 'muted', 'controls', 'autoplay']);
 export const RULES = ['unknown-class', 'unknown-attribute-value', 'unknown-element', 'unknown-icon', 'no-style',
-  'no-raw-color', 'no-raw-px', 'icon-only-name', 'no-i-icon-in-framework', 'surface-mismatch', 'img-attrs',
+  'no-raw-color', 'no-raw-px', 'icon-only-name', 'no-i-icon-in-framework', 'jsx-boolean-data-attr',
+  'jsx-empty-boolean-attr', 'vue-v-show', 'framework-table-scroll', 'surface-mismatch', 'img-attrs',
   'loading-without-shell', 'missing-part', 'wrong-element', 'wrong-parent', 'missing-attribute', 'forbidden-attribute', 'missing-child', 'bare-control'];
 export const SURFACES = ['app', 'website', 'phone', 'email'];
 
@@ -535,7 +540,25 @@ export function lintText(file, text, rawCatalog, kind, opts = {}) {
 
     // data-* values the component defines
     for (const a of attrs) {
-      if (!a.key.startsWith('data-') || a.dynamic || a.value === null) continue;
+      if (!a.key.startsWith('data-') || a.dynamic) continue;
+      if (a.value === null) {
+        // EXPORT A7: bare `data-*` in JSX renders `data-x="true"` instead of `data-x=""`.
+        if (kind === 'jsx' && !a.hasValue) {
+          let isFirePresence = a.key.startsWith('data-fd-');
+          if (!isFirePresence) {
+            for (const id of comps) {
+              const c = cat.byId.get(id);
+              const defs = [c?.attributes?.[a.key], c?.stateAttributes?.[a.key], ...classTokens.map(({ t }) => c?.partAttributes?.[t]?.[a.key])];
+              if (defs.some((def) => Array.isArray(def) && def.length > 0 && def.every((v) => v === ''))) { isFirePresence = true; break; }
+            }
+          }
+          if (isFirePresence) {
+            report(a.at, 'jsx-boolean-data-attr', `bare ${a.name} in JSX renders ${a.name}="true" instead of ${a.name}=""`,
+              `write ${a.name}="" for a Fire presence attribute in JSX (EXPORT A7)`);
+          }
+        }
+        continue;
+      }
       if (a.key === 'data-size' && attrs.some((x) => x.key === 'data-icon')) continue;   // icons.js: a drawn icon takes 12|14|16|20|24 whatever class it carries
       let listed = null;
       for (const id of comps) {
@@ -551,6 +574,26 @@ export function lintText(file, text, rawCatalog, kind, opts = {}) {
         const s = nearest(a.value, listed);
         report(a.valueAt ?? a.at, 'unknown-attribute-value', `${a.key}="${a.value}" is not defined for ${[...comps].join('/')}`,
           `${s ? `did you mean "${s}"? ` : ''}allowed: ${listed.map((v) => `"${v}"`).join(', ')}`);
+      }
+    }
+
+    // EXPORT A3/A4: React drops HTML boolean attributes written with empty string (`hidden=""`, `disabled=""`, `required=""`)
+    if (kind === 'jsx') {
+      for (const a of attrs) {
+        if (!a.dynamic && a.hasValue && a.value === '' && HTML_BOOLEANS.has(a.key)) {
+          report(a.at, 'jsx-empty-boolean-attr', `${a.name}="" is read as false by React and drops the attribute`,
+            `write bare ${a.name} (or ${a.name}={true}) instead of ${a.name}="" (EXPORT A3/A4)`);
+        }
+      }
+    }
+
+    // EXPORT A17/P4: Vue v-show writes inline `style="display: none"`, violating strict CSP
+    if (kind === 'vue') {
+      for (const a of ev.attrs) {
+        if (a.directive && (a.name === 'v-show' || a.name.startsWith('v-show.'))) {
+          report(a.at, 'vue-v-show', 'v-show writes inline style="display: none", which violates Fire\'s strict CSP',
+            'use v-if or bind the hidden attribute (:hidden="!cond") instead of v-show (EXPORT P4)');
+        }
       }
     }
 
@@ -623,6 +666,24 @@ export function lintText(file, text, rawCatalog, kind, opts = {}) {
     const bare = loadingWithoutShell(tree);
     if (bare) report(bare.ref.at + 1, 'loading-without-shell', 'this page loads as a bare box of skeleton bars: no shell, no page head, no shape of the screen',
       'keep the shell and the page head and put a preset shaped like the content in the content region (fd-skeleton-table, -list, -grid, -form…); before any script, use fd-skeleton-app (GUIDE.md, "Loading a page")', 'warning');
+  }
+  // EXPORT M7: .fd-table-wrap directly containing <table> without .fd-table-scroll breaks framework reconciliation
+  if (kind !== 'html') {
+    const checkTableWrap = (node) => {
+      if (node.classes?.includes('fd-table-wrap')) {
+        for (const child of node.children || []) {
+          if (child.tag?.toLowerCase() === 'table' && child.classes?.includes('fd-table')) {
+            report(child.ref.at + 1, 'framework-table-scroll', '<table class="fd-table"> directly inside .fd-table-wrap without .fd-table-scroll',
+              'wrap the table in <div class="fd-table-scroll"> so Fire does not replaceWith() it under the framework (EXPORT M7)', 'warning');
+          }
+        }
+      }
+      for (const child of node.children || []) checkTableWrap(child);
+    };
+    for (const tree of trees) checkTableWrap(tree);
+  }
+  if (opts.copy) {
+    findings.push(...lintCopyText(file, text, kind));
   }
   findings.sort((a, b) => a.line - b.line || a.col - b.col);
   return findings;
@@ -785,17 +846,18 @@ export function findCatalog(explicit) {
 }
 
 function main(argv) {
-  let catalogPath = null, json = false, surface = null, noSurface = false;
+  let catalogPath = null, json = false, surface = null, noSurface = false, copy = false;
   const inputs = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') json = true;
+    else if (a === '--copy') copy = true;
     else if (a === '--catalog') catalogPath = argv[++i];
     else if (a.startsWith('--catalog=')) catalogPath = a.slice(10);
     else if (a === '--no-surface') noSurface = true;
     else if (a === '--surface') surface = argv[++i];
     else if (a.startsWith('--surface=')) surface = a.slice(10);
-    else if (a === '-h' || a === '--help') { console.log('usage: node scripts/lint-markup.mjs [--catalog path] [--json] [--surface app|website|phone|email] [--no-surface] <files, directories or globs…>'); return 0; }
+    else if (a === '-h' || a === '--help') { console.log('usage: node scripts/lint-markup.mjs [--catalog path] [--json] [--copy] [--surface app|website|phone|email] [--no-surface] <files, directories or globs…>'); return 0; }
     else if (a.startsWith('--')) { console.error(`lint-markup: unknown option ${a}`); return 2; }
     else inputs.push(a);
   }
@@ -810,7 +872,7 @@ function main(argv) {
   const findings = [];
   for (const f of files) {
     const rel = path.relative(process.cwd(), f) || f;
-    findings.push(...lintText(rel, fs.readFileSync(f, 'utf8'), catalog, undefined, { surface, noSurface }));
+    findings.push(...lintText(rel, fs.readFileSync(f, 'utf8'), catalog, undefined, { surface, noSurface, copy }));
   }
   const errors = findings.filter((x) => x.severity === 'error').length;
   const warnings = findings.length - errors;

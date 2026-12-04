@@ -1,0 +1,68 @@
+{
+  "id": "workbench",
+  "job": "Co-edit code, schemas and diffs beside an agent conversation in a resizable split workspace.",
+  "purpose": "A full-screen AI workbench pairing a collapsible sessions pane, a streaming thread with branching, jump-to-latest and command suggestions on the left, and a live versioned artifact viewer with code/diff switching and an inline AI edit bar on the right. Supports ready, streaming, diff, loading, empty and error states.",
+  "useWhen": [
+    "Users iterate with an agent on a live file, schema, document or patch that stays open beside the conversation.",
+    "The workflow needs side-by-side diff inspection, version history and contextual inline AI edits."
+  ],
+  "avoidWhen": [
+    {
+      "when": "The conversation returns prose and a structured result table without an editable side pane.",
+      "instead": "agent"
+    },
+    {
+      "when": "Comparing prompt or model evaluation runs across a matrix of test cases.",
+      "instead": "evals"
+    }
+  ],
+  "aka": [
+    "AI workspace",
+    "artifacts screen",
+    "split chat editor",
+    "canvas",
+    "copilot workbench"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "text",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "ready",
+      "how": "the default (?state=ready): conversation thread with artifact card and open code viewer"
+    },
+    {
+      "name": "streaming",
+      "how": "?state=streaming or Demo state switcher: live streamed reply with caret, stop state and streaming artifact badge"
+    },
+    {
+      "name": "diff",
+      "how": "?state=diff or Demo state switcher: artifact viewer in diff view with inline AI patch review"
+    },
+    {
+      "name": "loading",
+      "how": "?state=loading or Demo state switcher: thread skeleton placeholder"
+    },
+    {
+      "name": "empty",
+      "how": "?state=empty or New workbench: hero prompt with suggested starter tasks and collapsed pane"
+    },
+    {
+      "name": "error",
+      "how": "?state=error or Demo state switcher: failed patch message with Retry action"
+    }
+  ],
+  "example": "templates/workbench.html",
+  "relation": {
+    "distinctFrom": "agent",
+    "because": "Use workbench when the screen pairs the conversation with a resizable live artifact and diff pane rather than a single-column agent thread."
+  },
+  "provenance": [
+    "templates/workbench.html"
+  ],
+  "since": "0.17.0"
+}

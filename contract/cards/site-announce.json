@@ -1,0 +1,113 @@
+{
+  "id": "site-announce",
+  "job": "Announce one launch, release or event in a slim ribbon above the site header.",
+  "purpose": "A slim top ribbon that sits above fd-site-header on the inverse, accent or sunken ground. Holds an optional tag, one line of copy, an inline link and an optional dismiss button. Dismissing fires a cancelable fd:close event, sets hidden, and remembers the dismissal in sessionStorage when data-persist-key is set.",
+  "useWhen": [
+    "A launch, release or live event needs one line above the site header across public pages.",
+    "The notice can be dismissed for the rest of the browser session."
+  ],
+  "avoidWhen": [
+    {
+      "when": "An account-wide alert strip inside a signed-in app.",
+      "instead": "banner"
+    },
+    {
+      "when": "A full-width launch panel with artwork and multiple actions inside an overview.",
+      "instead": "announce"
+    },
+    {
+      "when": "A closing call to action at the bottom of a public page.",
+      "instead": "site-cta"
+    }
+  ],
+  "aka": [
+    "announcement bar",
+    "top ribbon",
+    "launch strip",
+    "promo bar",
+    "hello bar"
+  ],
+  "surfaces": [
+    "website"
+  ],
+  "data": [
+    "text"
+  ],
+  "states": [
+    {
+      "name": "dismissed",
+      "how": "clicking .fd-site-announce-close fires a cancelable fd:close and sets hidden"
+    },
+    {
+      "name": "remembered",
+      "how": "data-persist-key=\"name\" stores dismissal in sessionStorage and hides the ribbon on load"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-ground",
+      "value": "inverse",
+      "useWhen": "High-contrast dark-on-light or light-on-dark launch ribbon."
+    },
+    {
+      "attribute": "data-ground",
+      "value": "accent",
+      "useWhen": "A major release that takes the site's accent fill with contrast-checked text."
+    },
+    {
+      "attribute": "data-ground",
+      "value": "sunken",
+      "useWhen": "A quiet notice that sits on the sunken ground without competing with the hero."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-site-announce",
+      "role": "The top ribbon container."
+    },
+    {
+      "class": "fd-site-announce-bar",
+      "role": "The inner bar aligning tag, text, link and optional close button.",
+      "inside": ["fd-site-announce"]
+    },
+    {
+      "class": "fd-site-announce-tag",
+      "role": "A short pill label such as New or Live."
+    },
+    {
+      "class": "fd-site-announce-text",
+      "role": "The single line of announcement copy."
+    },
+    {
+      "class": "fd-site-announce-link",
+      "role": "The inline link to the release or event."
+    },
+    {
+      "class": "fd-site-announce-close",
+      "role": "Optional dismiss button with aria-label."
+    }
+  ],
+  "related": [
+    "site-header",
+    "banner",
+    "announce",
+    "site-hero"
+  ],
+  "keyboard": [
+    {
+      "keys": "Enter, Space",
+      "does": "On the close button, dismisses the ribbon."
+    }
+  ],
+  "example": "docs/site-sections.html#announce",
+  "relation": {
+    "distinctFrom": "banner",
+    "because": "A site announce is a slim top ribbon above the website header on a site ground with session dismissal; a banner is an account-wide alert strip inside an application."
+  },
+  "provenance": [
+    "docs/site-sections.html",
+    "fire/components/site.css",
+    "fire/js/site.js"
+  ],
+  "since": "0.17.0"
+}

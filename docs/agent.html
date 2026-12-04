@@ -112,6 +112,49 @@
           <button class="fd-composer-send" type="submit" aria-label="Send"><i data-icon="arrow-up"></i></button>
         </div>
       </form>
+      <p class="fd-eyebrow">Voice input</p>
+      <form class="fd-composer">
+        <textarea class="fd-composer-input" rows="1" placeholder="Listening for your prompt…" aria-label="Ask Ember"></textarea>
+        <div class="fd-composer-tools">
+          <button type="button" class="fd-model-chip"><i data-icon="sparkles"></i><span class="fd-model-chip-label">Spark 2</span></button>
+          <span class="fd-composer-sep"></span>
+          <button type="button" class="fd-composer-voice" data-state="listening" aria-pressed="true" aria-label="Stop listening"><span class="fd-composer-voice-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Listening…</span></button>
+          <button type="button" class="fd-composer-voice" data-state="transcribing" aria-label="Transcribing audio"><i data-icon="mic"></i><span>Transcribing…</span></button>
+          <button class="fd-composer-send" type="submit" aria-label="Send"><i data-icon="arrow-up"></i></button>
+        </div>
+      </form>
+      <p class="fd-eyebrow">Mentions and commands</p>
+      <div class="fd-stack" data-gap="2">
+        <div class="fd-composer-suggest" id="composer-suggest-demo" role="listbox" aria-label="Suggestions" data-static-demo>
+          <p class="fd-composer-suggest-label">Commands</p>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="true" data-active data-kind="command" data-value="/scrape"><i data-icon="file-text"></i><span class="fd-composer-suggest-name">/scrape</span><span class="fd-composer-suggest-meta">Extract markdown or JSON from one URL</span></button>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="false" data-kind="command" data-value="/crawl"><i data-icon="network"></i><span class="fd-composer-suggest-name">/crawl</span><span class="fd-composer-suggest-meta">Follow links under a site prefix</span></button>
+          <p class="fd-composer-suggest-label">Context</p>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="false" data-kind="mention" data-value="@docs.ember.dev"><i data-icon="at-sign"></i><span class="fd-composer-suggest-name">@docs.ember.dev</span><span class="fd-composer-suggest-meta">Indexed · 412 pages</span></button>
+          <button type="button" class="fd-composer-suggest-item" role="option" aria-selected="false" data-kind="mention" data-value="@pricing_schema.json"><i data-icon="braces"></i><span class="fd-composer-suggest-name">@pricing_schema.json</span><span class="fd-composer-suggest-meta">Output schema</span></button>
+        </div>
+        <form class="fd-composer">
+          <textarea class="fd-composer-input" rows="1" aria-label="Ask Ember" aria-controls="composer-suggest-demo">/scrape @docs.ember.dev</textarea>
+          <div class="fd-composer-tools">
+            <button type="button" class="fd-model-chip"><i data-icon="sparkles"></i><span class="fd-model-chip-label">Spark 2</span></button>
+            <span class="fd-composer-sep"></span>
+            <button type="button" class="fd-composer-voice" aria-label="Voice input"><i data-icon="mic"></i></button>
+            <button class="fd-composer-send" type="submit" aria-label="Send"><i data-icon="arrow-up"></i></button>
+          </div>
+        </form>
+      </div>
+      <p class="fd-eyebrow">Pre-flight cost confirmation</p>
+      <div class="fd-stack" data-gap="2">
+        <div class="fd-approval-bar" role="group" aria-label="Confirm estimated run cost">
+          <i data-icon="shield"></i>
+          <p class="fd-approval-bar-text">Crawling <b>docs.northwind.io</b> matches about <b>320 pages</b> and costs <b>≈ 320 credits</b> before extraction.</p>
+          <div class="fd-approval-bar-actions">
+            <span class="fd-usage-chip"><i data-icon="zap"></i><b>320</b> est. credits</span>
+            <button type="button" class="fd-btn" data-variant="primary" data-size="sm">Run crawl</button>
+            <button type="button" class="fd-btn" data-variant="ghost" data-size="sm">Narrow scope</button>
+          </div>
+        </div>
+      </div>
       <p class="fd-eyebrow">Disabled</p>
       <form class="fd-composer" aria-disabled="true">
         <textarea class="fd-composer-input" rows="1" placeholder="You have used today's 5 free runs. They renew at 00:00 UTC." aria-label="Ask Ember" disabled></textarea>
@@ -211,6 +254,11 @@
               <p>Pages that fail are not charged. See <a href="#thread">crawl limits</a> for the per-plan concurrency.</p>
             </div>
             <div class="fd-message-foot">
+              <div class="fd-message-branch" data-index="2" data-total="3" aria-label="Response version">
+                <button type="button" class="fd-message-branch-prev" aria-label="Previous version"><i data-icon="chevron-left"></i></button>
+                <span class="fd-message-branch-count">2 / 3</span>
+                <button type="button" class="fd-message-branch-next" aria-label="Next version"><i data-icon="chevron-right"></i></button>
+              </div>
               <div class="fd-message-actions" role="toolbar" aria-label="Message actions">
                 <button class="fd-message-action" data-action="copy" aria-label="Copy answer"><i data-icon="copy"></i></button>
                 <button class="fd-message-action" data-action="retry" aria-label="Retry"><i data-icon="rotate-ccw"></i></button>
@@ -222,6 +270,7 @@
             </div>
           </div>
         </article>
+        <button type="button" class="fd-jump-latest"><i data-icon="arrow-down"></i><span>Jump to latest</span></button>
       </div>
     </div>
     <ul class="doc-notes">
@@ -795,6 +844,311 @@
     </div>
   </section>
 
+  <!-- ===================================================== Workbench -->
+  <section class="doc-section" id="workbench">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Workbench</h2>
+      <p>A resizable split AI workspace: the conversation and composer on the left, a live artifact or diff viewer on the right, separated by a keyboard-operable divider. Below 640px the two panes switch via tabs.</p>
+    </div>
+    <div class="doc-specimen" data-layout="bleed" data-code>
+      <div class="fd-workbench" data-pane="open" data-view="thread" data-frame-h="4xl">
+        <div class="fd-workbench-tabs" role="tablist" aria-label="Workspace view">
+          <button type="button" class="fd-workbench-tab" role="tab" data-view="thread" aria-selected="true">Thread</button>
+          <button type="button" class="fd-workbench-tab" role="tab" data-view="pane" aria-selected="false">Artifact</button>
+        </div>
+        <section class="fd-workbench-thread" aria-label="Conversation">
+          <div class="fd-agent-scroll">
+            <div class="fd-thread">
+              <article class="fd-message" data-role="user"><div class="fd-message-body">Write a retry helper for Ember crawl webhooks that backs off on 429 and 503.</div></article>
+              <article class="fd-message" data-role="assistant">
+                <div class="fd-message-avatar" aria-hidden="true"><i data-icon="sparkle"></i></div>
+                <div class="fd-message-content">
+                  <div class="fd-message-body">
+                    <p>I updated <code>webhook-retry.ts</code> to honor the <code>Retry-After</code> header first and cap exponential backoff at 30 seconds.</p>
+                  </div>
+                  <article class="fd-artifact" data-variant="card">
+                    <div class="fd-artifact-head">
+                      <span class="fd-artifact-icon"><i data-icon="file-code"></i></span>
+                      <div class="fd-artifact-info">
+                        <span class="fd-artifact-title">webhook-retry.ts</span>
+                        <span class="fd-artifact-meta">TypeScript · v2 · 28 lines</span>
+                      </div>
+                      <button type="button" class="fd-artifact-open"><i data-icon="panel-right"></i><span>Inspect</span></button>
+                    </div>
+                  </article>
+                  <div class="fd-message-foot">
+                    <div class="fd-message-actions" role="toolbar" aria-label="Message actions">
+                      <button type="button" class="fd-message-action" data-action="copy" aria-label="Copy answer"><i data-icon="copy"></i></button>
+                      <button type="button" class="fd-message-action" data-action="retry" aria-label="Retry"><i data-icon="rotate-ccw"></i></button>
+                    </div>
+                    <span class="fd-message-meta">1 artifact · 1,420 tokens · 2.1s</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="fd-agent-dock">
+            <form class="fd-composer">
+              <textarea class="fd-composer-input" rows="1" placeholder="Ask for a revision to webhook-retry.ts" aria-label="Message"></textarea>
+              <div class="fd-composer-tools">
+                <button type="button" class="fd-model-chip"><i data-icon="sparkles"></i><span class="fd-model-chip-label">Spark 2</span></button>
+                <span class="fd-composer-sep"></span>
+                <button type="button" class="fd-composer-tool"><i data-icon="file-diff"></i><span>Diff</span></button>
+                <button class="fd-composer-send" type="submit" aria-label="Send"><i data-icon="arrow-up"></i></button>
+              </div>
+            </form>
+          </div>
+        </section>
+        <div class="fd-workbench-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-valuenow="46" aria-valuemin="20" aria-valuemax="75" aria-label="Resize artifact pane"></div>
+        <section class="fd-workbench-pane" aria-label="Artifact viewer">
+          <section class="fd-artifact" data-variant="panel" data-fd-views>
+            <header class="fd-artifact-bar">
+              <div class="fd-artifact-head">
+                <span class="fd-artifact-icon"><i data-icon="file-code"></i></span>
+                <div class="fd-artifact-info">
+                  <span class="fd-artifact-title">webhook-retry.ts</span>
+                  <span class="fd-artifact-meta">TypeScript · 28 lines</span>
+                </div>
+              </div>
+              <span class="fd-artifact-versions">v2 of 2</span>
+              <div class="fd-artifact-actions">
+                <div class="fd-viewswitch" role="tablist" aria-label="Artifact view">
+                  <button type="button" class="fd-viewswitch-item" role="tab" data-value="code" aria-selected="true">Code</button>
+                  <button type="button" class="fd-viewswitch-item" role="tab" data-value="diff">Diff</button>
+                </div>
+                <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only aria-label="Copy artifact"><i data-icon="copy"></i></button>
+              </div>
+            </header>
+            <div class="fd-artifact-body" data-view="code">
+              <div class="fd-codeblock" data-lang="ts">
+                <pre><code>export async function deliverWebhook(url: string, body: string, maxAttempts = 5) {
+  for (let attempt = 0; attempt &lt; maxAttempts; attempt++) {
+    const res = await fetch(url, { method: 'POST', body });
+    if (res.ok) return res;
+    if (res.status !== 429 &amp;&amp; res.status !== 503) throw new Error(`HTTP ${res.status}`);
+    const retryAfter = Number(res.headers.get('retry-after')) * 1000;
+    const backoff = Math.min(30_000, 500 * 2 ** attempt);
+    await new Promise((r) => setTimeout(r, retryAfter || backoff));
+  }
+  throw new Error('Webhook delivery exhausted retries');
+}</code></pre>
+              </div>
+            </div>
+            <div class="fd-artifact-body" data-view="diff" hidden>
+              <div class="fd-diff" data-file="webhook-retry.ts" data-lang="ts">
+                <script type="text/plain" class="fd-diff-src">@@ -3,5 +3,7 @@
+     const res = await fetch(url, { method: 'POST', body });
+     if (res.ok) return res;
+-    if (res.status !== 429) throw new Error(`HTTP ${res.status}`);
+-    await new Promise((r) => setTimeout(r, 1000 * attempt));
++    if (res.status !== 429 && res.status !== 503) throw new Error(`HTTP ${res.status}`);
++    const retryAfter = Number(res.headers.get('retry-after')) * 1000;
++    const backoff = Math.min(30_000, 500 * 2 ** attempt);
++    await new Promise((r) => setTimeout(r, retryAfter || backoff));
+   }</script>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>Drag <code class="fd-code">.fd-workbench-handle</code> or press <kbd class="fd-kbd">←</kbd>/<kbd class="fd-kbd">→</kbd> (<kbd class="fd-kbd">Home</kbd>/<kbd class="fd-kbd">End</kbd> for bounds) to resize <code class="fd-code">--_a-pane-w</code>; <code class="fd-code">fd:change</code> reports the new percentage.</li>
+      <li>Set <code class="fd-code">data-pane="closed"</code> to collapse back to a single-column thread.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================== Artifact -->
+  <section class="doc-section" id="artifact">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Artifact</h2>
+      <p>Generated code, documents, schemas or diffs that outlive a single turn: a compact card inside the thread, and a full viewer panel with version state and actions beside it.</p>
+    </div>
+    <div class="doc-specimen" data-layout="stack" data-code>
+      <p class="fd-eyebrow">Inline cards</p>
+      <article class="fd-artifact" data-variant="card">
+        <div class="fd-artifact-head">
+          <span class="fd-artifact-icon"><i data-icon="file-json"></i></span>
+          <div class="fd-artifact-info">
+            <span class="fd-artifact-title">pricing-schema.json</span>
+            <span class="fd-artifact-meta">JSON Schema · v3 · 42 lines</span>
+          </div>
+          <button type="button" class="fd-artifact-open"><i data-icon="arrow-up-right"></i><span>Open</span></button>
+        </div>
+      </article>
+      <article class="fd-artifact" data-variant="card" data-state="streaming">
+        <div class="fd-artifact-head">
+          <span class="fd-artifact-icon"><i data-icon="file-code"></i></span>
+          <div class="fd-artifact-info">
+            <span class="fd-artifact-title">crawl-worker.ts</span>
+            <span class="fd-artifact-meta">Writing v1 · 18 lines…</span>
+          </div>
+          <button type="button" class="fd-artifact-open"><i data-icon="panel-right"></i><span>Follow</span></button>
+        </div>
+      </article>
+      <p class="fd-eyebrow">Viewer panel</p>
+      <section class="fd-artifact" data-variant="panel">
+        <header class="fd-artifact-bar">
+          <div class="fd-artifact-head">
+            <span class="fd-artifact-icon"><i data-icon="file-json"></i></span>
+            <div class="fd-artifact-info">
+              <span class="fd-artifact-title">pricing-schema.json</span>
+              <span class="fd-artifact-meta">JSON Schema · updated 2m ago</span>
+            </div>
+          </div>
+          <span class="fd-artifact-versions">v3</span>
+          <div class="fd-artifact-actions">
+            <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only aria-label="Copy schema"><i data-icon="copy"></i></button>
+            <button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only aria-label="Download schema"><i data-icon="download"></i></button>
+          </div>
+        </header>
+        <div class="fd-artifact-body">
+          <div class="fd-json" data-variant="bare" data-depth="3" data-json='{"type":"object","required":["provider","plan","monthlyUsd"],"properties":{"provider":{"type":"string"},"plan":{"type":"string"},"monthlyUsd":{"type":"number"},"includedCredits":{"type":"integer"}}}'></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================================================== Trace -->
+  <section class="doc-section" id="trace">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Trace waterfall</h2>
+      <p>Nested execution timeline for an agent run: LLM calls, tool invocations, retrievals and sub-agents with proportional timing bars, latency, token counts and expandable payloads.</p>
+    </div>
+    <div class="doc-specimen" data-layout="stack" data-code>
+      <div class="fd-trace">
+        <div class="fd-trace-head">
+          <span class="fd-eyebrow">Trace · tr_91a8c4</span>
+          <span class="fd-mono">5 spans · 4.28s · 6,412 tokens · $0.019</span>
+        </div>
+        <div class="fd-trace-list">
+          <div class="fd-trace-item">
+            <div class="fd-trace-row" data-depth="0" data-state="done">
+              <button type="button" class="fd-trace-toggle" aria-expanded="true" aria-label="Toggle pricing_research children"><i data-icon="chevron-right"></i></button>
+              <span class="fd-trace-kind" data-kind="agent">agent</span>
+              <span class="fd-trace-name">pricing_research</span>
+              <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:0%;--_a-span:100%"></span></span>
+              <span class="fd-trace-meta">4.28s · $0.019</span>
+            </div>
+            <div class="fd-trace-children">
+              <div class="fd-trace-item">
+                <div class="fd-trace-row" data-depth="1" data-state="done">
+                  <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle plan_queries detail"><i data-icon="chevron-right"></i></button>
+                  <span class="fd-trace-kind" data-kind="llm">llm</span>
+                  <span class="fd-trace-name">spark-2 · plan_queries</span>
+                  <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:2%;--_a-span:18%"></span></span>
+                  <span class="fd-trace-meta">760ms · 920 tok</span>
+                </div>
+                <div class="fd-trace-detail" hidden>
+                  <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"model":"spark-2","promptTokens":640,"completionTokens":280,"stopReason":"tool_use"}'></div>
+                </div>
+              </div>
+              <div class="fd-trace-item">
+                <div class="fd-trace-row" data-depth="1" data-state="done">
+                  <button type="button" class="fd-trace-toggle" aria-expanded="true" aria-label="Toggle fetch_sources children"><i data-icon="chevron-right"></i></button>
+                  <span class="fd-trace-kind" data-kind="tool">tool</span>
+                  <span class="fd-trace-name">search · 3 domains</span>
+                  <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:21%;--_a-span:34%"></span></span>
+                  <span class="fd-trace-meta">1.45s · 1 cr</span>
+                </div>
+                <div class="fd-trace-children">
+                  <div class="fd-trace-item">
+                    <div class="fd-trace-row" data-depth="2" data-state="done">
+                      <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle vector_cache detail"><i data-icon="chevron-right"></i></button>
+                      <span class="fd-trace-kind" data-kind="retrieval">retrieval</span>
+                      <span class="fd-trace-name">index.pricing_docs</span>
+                      <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:24%;--_a-span:14%"></span></span>
+                      <span class="fd-trace-meta">610ms · 6 chunks</span>
+                    </div>
+                    <div class="fd-trace-detail" hidden>
+                      <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"index":"pricing_docs","topK":6,"minScore":0.84}'></div>
+                    </div>
+                  </div>
+                  <div class="fd-trace-item">
+                    <div class="fd-trace-row" data-depth="3" data-state="failed">
+                      <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle timeout detail"><i data-icon="chevron-right"></i></button>
+                      <span class="fd-trace-kind" data-kind="tool">tool</span>
+                      <span class="fd-trace-name">scrape · lumenapi.com/pricing</span>
+                      <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:38%;--_a-span:17%"></span></span>
+                      <span class="fd-trace-meta">740ms · 504</span>
+                    </div>
+                    <div class="fd-trace-detail" hidden>
+                      <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"error":"UPSTREAM_TIMEOUT","retry":true,"fallback":"cached_snapshot"}'></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-trace-item">
+                <div class="fd-trace-row" data-depth="1" data-state="running">
+                  <button type="button" class="fd-trace-toggle" aria-expanded="false" aria-label="Toggle synthesize detail"><i data-icon="chevron-right"></i></button>
+                  <span class="fd-trace-kind" data-kind="llm">llm</span>
+                  <span class="fd-trace-name">spark-2 · synthesize_table</span>
+                  <span class="fd-trace-bar" aria-hidden="true"><span class="fd-trace-span" data-fd-vars="--_a-start:56%;--_a-span:44%"></span></span>
+                  <span class="fd-trace-meta">1.88s · 5,492 tok</span>
+                </div>
+                <div class="fd-trace-detail" hidden>
+                  <div class="fd-json" data-variant="bare" data-depth="2" data-json='{"model":"spark-2","streaming":true,"tokensPerSec":84}'></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>Position each bar with <code class="fd-code">data-fd-vars="--_a-start:21%;--_a-span:34%"</code> on <code class="fd-code">.fd-trace-span</code>.</li>
+      <li>Clicking <code class="fd-code">.fd-trace-toggle</code> expands or collapses child spans (or the span's detail payload) and emits <code class="fd-code">fd:open</code> / <code class="fd-code">fd:close</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================== Inline AI -->
+  <section class="doc-section" id="inline-ai">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Inline AI</h2>
+      <p>A compact contextual prompt bar anchored near selected text, code or a table row. It moves through idle, running and diff-review states without leaving the document.</p>
+    </div>
+    <div class="doc-specimen" data-layout="stack" data-code>
+      <p class="fd-eyebrow">Idle</p>
+      <div class="fd-inline-ai" data-state="idle">
+        <form class="fd-inline-ai-form">
+          <i data-icon="sparkles"></i>
+          <input class="fd-inline-ai-input" type="text" placeholder="Ask Ember to rewrite or tighten selection…" aria-label="Inline AI instruction">
+          <button class="fd-btn" type="submit" data-variant="primary" data-size="sm">Edit</button>
+        </form>
+      </div>
+      <p class="fd-eyebrow">Running</p>
+      <div class="fd-inline-ai" data-state="running">
+        <form class="fd-inline-ai-form">
+          <i data-icon="sparkles"></i>
+          <input class="fd-inline-ai-input" type="text" value="Add Retry-After header handling to the backoff loop" aria-label="Inline AI instruction" readonly>
+          <button class="fd-btn" type="button" data-size="sm" data-action="stop"><i data-icon="square"></i><span>Stop</span></button>
+        </form>
+        <div class="fd-inline-ai-status" role="status">Drafting patch for lines 4–9…</div>
+      </div>
+      <p class="fd-eyebrow">Diff review</p>
+      <div class="fd-inline-ai" data-state="review">
+        <form class="fd-inline-ai-form">
+          <i data-icon="sparkles"></i>
+          <input class="fd-inline-ai-input" type="text" value="Add Retry-After header handling to the backoff loop" aria-label="Inline AI instruction">
+        </form>
+        <div class="fd-inline-ai-diff">
+          <span class="fd-inline-ai-del">- await wait(1000 * attempt);</span>
+          <span class="fd-inline-ai-add">+ const retryAfter = Number(res.headers.get('retry-after')) * 1000;</span>
+          <span class="fd-inline-ai-add">+ await wait(retryAfter || Math.min(30_000, 500 * 2 ** attempt));</span>
+        </div>
+        <div class="fd-inline-ai-actions">
+          <span class="fd-small fd-muted">2 lines added · 1 removed</span>
+          <button class="fd-btn" type="button" data-variant="primary" data-size="sm" data-action="accept"><i data-icon="check"></i><span>Accept</span></button>
+          <button class="fd-btn" type="button" data-size="sm" data-action="retry"><i data-icon="rotate-ccw"></i><span>Retry</span></button>
+          <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-action="reject">Reject</button>
+        </div>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>Submitting <code class="fd-code">.fd-inline-ai-form</code> emits <code class="fd-code">fd:submit</code>; Accept, Retry and Reject buttons emit <code class="fd-code">fd:action</code> with <code class="fd-code">detail.action</code>.</li>
+    </ul>
+  </section>
+
   <!-- ===================================================== API -->
   <section class="doc-section" id="api">
     <div class="doc-section-head">
@@ -804,11 +1158,15 @@
     <table class="doc-table">
       <thead><tr><th>Export / event</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td>fd:submit</td><td>Fired on <code class="fd-code">.fd-composer</code> when the person sends. <code class="fd-code">detail.value</code> is the trimmed text. Cancel it to keep the text.</td></tr>
+        <tr><td>fd:submit</td><td>Fired on <code class="fd-code">.fd-composer</code> or <code class="fd-code">.fd-inline-ai</code> when the person sends. <code class="fd-code">detail.value</code> is the trimmed text. Cancel it to keep the text.</td></tr>
         <tr><td>fd:stop</td><td>Fired when the stop button is pressed while <code class="fd-code">data-state="running"</code>.</td></tr>
-        <tr><td>fd:action</td><td>Fired by message actions; <code class="fd-code">detail.action</code> is copy, retry, up, down or open.</td></tr>
+        <tr><td>fd:action</td><td>Fired by message actions and <code class="fd-code">.fd-inline-ai</code> actions; <code class="fd-code">detail.action</code> is copy, retry, up, down, open, accept, reject or stop.</td></tr>
+        <tr><td>fd:select</td><td>Fired by suggestion rows and <code class="fd-code">.fd-composer-suggest</code> items with <code class="fd-code">{ value, kind, item }</code>.</td></tr>
+        <tr><td>fd:change</td><td>Fired by model chips, toggles, <code class="fd-code">.fd-workbench</code> resize/tabs, and <code class="fd-code">.fd-message-branch</code> (<code class="fd-code">{ value, index, total }</code>).</td></tr>
         <tr><td>setRunning(composer, on)</td><td>Switches the send button between send and stop.</td></tr>
         <tr><td>stream(el, html, opts)</td><td>Types HTML into <code class="fd-code">el</code> word by word with a caret. <code class="fd-code">opts.speed</code> (ms per word), <code class="fd-code">opts.keepCursor</code>, <code class="fd-code">opts.signal</code>. Returns a promise.</td></tr>
+        <tr><td>createStreamWriter(el, opts)</td><td>Incremental writer for live SSE / LLM chunks: <code class="fd-code">{ push, flush, done, abort, text }</code>. Escapes HTML and renders safe markdown blocks with a live caret and <code class="fd-code">aria-busy</code>.</td></tr>
+        <tr><td>followScroll(scroller, opts)</td><td>Pins <code class="fd-code">scroller</code> to the bottom during streaming, disengages when the user scrolls up, and reveals <code class="fd-code">opts.button</code> (<code class="fd-code">.fd-jump-latest</code>). Returns <code class="fd-code">{ follow, stick, isStuck, destroy }</code>.</td></tr>
         <tr><td>appendMessage(thread, role, html)</td><td>Adds a user or assistant turn with an entrance rise.</td></tr>
         <tr><td>setToolcall(el, { state, meta })</td><td>Moves a tool call between queued, running, done, failed and approval.</td></tr>
         <tr><td>demoRun(thread, opts)</td><td>Plays the scripted run. <code class="fd-code">opts.prompt</code>, <code class="fd-code">opts.instant</code>. <code class="fd-code">stopDemo(thread)</code> stops it.</td></tr>

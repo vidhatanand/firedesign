@@ -1,0 +1,65 @@
+{
+  "id": "evals",
+  "job": "Compare prompt and model evaluation runs with score deltas and inspect nested execution traces.",
+  "purpose": "An evaluation comparison and trace inspection screen for AI engineering teams. Summary stat cards highlight pass rate, median latency, cost per 100 runs and regressions above a filterable, sortable matrix of golden test cases. Clicking any run opens a right-side sheet with an expandable fd-trace waterfall, output diff and grader assertions. Supports ready, running, loading, empty and error states.",
+  "useWhen": [
+    "Engineers compare prompt revisions or candidate models against a baseline across a suite of test cases.",
+    "Regressions need to be drilled into through a nested span waterfall, output diff and grader rubric."
+  ],
+  "avoidWhen": [
+    {
+      "when": "Inspecting live production API requests rather than scored evaluation suites.",
+      "instead": "logs"
+    },
+    {
+      "when": "Interactively drafting or editing an artifact beside a single agent thread.",
+      "instead": "workbench"
+    }
+  ],
+  "aka": [
+    "evals",
+    "prompt evaluation",
+    "model benchmark",
+    "trace inspector",
+    "regression matrix"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "list",
+    "record",
+    "series"
+  ],
+  "states": [
+    {
+      "name": "ready",
+      "how": "the default (?state=ready) or Demo state band: scored comparison matrix with deltas and Trace inspector sheet"
+    },
+    {
+      "name": "running",
+      "how": "?state=running or Demo state band: live running and queued eval rows while a suite executes"
+    },
+    {
+      "name": "loading",
+      "how": "?state=loading or Demo state band: skeleton rows while eval scores load"
+    },
+    {
+      "name": "empty",
+      "how": "?state=empty or Demo state band: no eval runs yet with Run eval suite action"
+    },
+    {
+      "name": "error",
+      "how": "?state=error or Demo state band: grader aggregation timeout with Retry action"
+    }
+  ],
+  "example": "templates/evals.html",
+  "relation": {
+    "distinctFrom": "logs",
+    "because": "Use evals to compare scored prompt and model runs with baseline deltas and nested execution traces rather than raw request activity logs."
+  },
+  "provenance": [
+    "templates/evals.html"
+  ],
+  "since": "0.17.0"
+}

@@ -56,9 +56,22 @@
  *                link or its address without the hash; the button shows Copied and the copy is announced (code.js
  *                copied()). fd:copy { value } on the button.
  *
- * Events (bubbling): fd:open / fd:close (the header's sheet), fd:change (pricing period, compare column, listing,
- *   sign-up state), fd:submit (sign-up, cancelable), fd:copy (copy link).
- * API: init(root), openHeader(header), closeHeader(header, { focus }), setPeriod(section, period), showPlan(section, n),
+ * Added in 0.17 (marketing & AI launch)
+ *  Announce      .fd-site-announce[data-ground="inverse|accent|sunken"] [data-persist-key="…"] holding an optional
+ *                button.fd-site-announce-close: clicking fires a cancelable fd:close { key } on .fd-site-announce,
+ *                sets hidden, and stores the dismissal in sessionStorage when data-persist-key is set.
+ *  Showcase      section.fd-site-showcase[data-layout="split|stack"] holding .fd-site-showcase-tabs (role="tablist")
+ *                with button.fd-site-showcase-tab[role="tab"][aria-selected][aria-controls] and .fd-site-showcase-stage
+ *                with .fd-site-showcase-panel[role="tabpanel"]. Click or Arrow keys (Up/Down/Left/Right/Home/End)
+ *                switch the active tab and panel and emit fd:change { value, index } on .fd-site-showcase.
+ *  Media video   figure.fd-site-media > video with button.fd-site-media-toggle[aria-pressed]: clicking pauses or plays
+ *                the video and toggles aria-pressed; under reducedMotion(), autoplay videos are paused on init.
+ *
+ * Events (bubbling): fd:open / fd:close (the header's sheet, announce ribbon), fd:change (pricing period, compare column,
+ *   listing, sign-up state, showcase tab), fd:submit (sign-up, cancelable), fd:copy (copy link).
+ * API: init(root), openHeader(header), closeHeader(header, { focus }), dismissAnnounce(el, { silent }),
+ *      selectShowcase(section, target, { focus, silent }), setMediaPaused(media, paused),
+ *      setPeriod(section, period), showPlan(section, n),
  *      filterPosts(section, filters, { page, push, replace, focus, silent }), setSignup(form, state, { silent })
  */
 import { $, $$, on, once, emit, reducedMotion, focusables, copyText, label, focusQuiet } from './core.js';
@@ -517,10 +530,141 @@ function bindArticle() {
   });
 }
 
+/* ---------- Announce ---------- */
+const ANNOUNCE_PREFIX = 'fd-site-announce:';
+const sessionStore = {
+  get(key) { try { return sessionStorage.getItem(ANNOUNCE_PREFIX + key); } catch { return null; } },
+  set(key, value) { try { sessionStorage.setItem(ANNOUNCE_PREFIX + key, value); } catch { /* private mode */ } },
+};
+
+/** Dismiss an announcement ribbon; fires a cancelable fd:close { key } and persists in sessionStorage when keyed. */
+export function dismissAnnounce(announce, { silent = false } = {}) {
+  if (!announce || announce.hidden) return false;
+  const key = announce.dataset.persistKey || '';
+  if (!silent && !emit(announce, 'fd:close', { key })) return false;
+  announce.hidden = true;
+  if (key) sessionStore.set(key, '1');
+  return true;
+}
+
+function setupAnnounce(announce) {
+  if (!once(announce, 'site-announce')) return;
+  const key = announce.dataset.persistKey;
+  if (key && sessionStore.get(key) === '1') announce.hidden = true;
+}
+
+function bindAnnounce() {
+  on(doc, 'click', '.fd-site-announce-close', (event, button) => {
+    const announce = button.closest('.fd-site-announce');
+    if (announce) dismissAnnounce(announce);
+  });
+}
+
+/* ---------- Showcase ---------- */
+const showcaseTabsOf = (section) => $$('.fd-site-showcase-tab[role="tab"]', section).filter((t) => t.closest('.fd-site-showcase') === section);
+const showcasePanelsOf = (section) => $$('.fd-site-showcase-panel[role="tabpanel"]', section).filter((p) => p.closest('.fd-site-showcase') === section);
+
+/** Activate a showcase tab by element, 0-based index or data-value. Emits fd:change { value, index }. */
+export function selectShowcase(section, target, { focus = false, silent = false } = {}) {
+  if (!section) return;
+  const tabs = showcaseTabsOf(section);
+  if (!tabs.length) return;
+  let index = -1;
+  if (target instanceof Element) index = tabs.indexOf(target);
+  else if (typeof target === 'number') index = target;
+  else if (typeof target === 'string') index = tabs.findIndex((t) => t.dataset.value === target);
+  if (index < 0 || index >= tabs.length) return;
+  const active = tabs[index];
+  if (active.disabled || active.getAttribute('aria-disabled') === 'true') return;
+  const prevIndex = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+  const panels = showcasePanelsOf(section);
+  const controlled = active.getAttribute('aria-controls');
+  const activePanel = (controlled && doc.getElementById(controlled)) || panels[index] || null;
+  for (const tab of tabs) {
+    const selected = tab === active;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  for (const panel of panels) panel.hidden = panel !== activePanel;
+  if (focus) active.focus();
+  if (prevIndex !== index && !silent) {
+    emit(section, 'fd:change', { value: active.dataset.value || String(index), index });
+  }
+}
+
+function setupShowcase(section) {
+  if (!once(section, 'site-showcase')) return;
+  const tabs = showcaseTabsOf(section);
+  if (!tabs.length) return;
+  const current = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+  selectShowcase(section, current >= 0 ? current : 0, { silent: true });
+}
+
+function bindShowcase() {
+  on(doc, 'click', '.fd-site-showcase-tab[role="tab"]', (event, tab) => {
+    const section = tab.closest('.fd-site-showcase');
+    if (section) selectShowcase(section, tab);
+  });
+  on(doc, 'keydown', '.fd-site-showcase-tab[role="tab"]', (event, tab) => {
+    const section = tab.closest('.fd-site-showcase');
+    if (!section) return;
+    const enabled = showcaseTabsOf(section).filter((t) => !t.disabled && t.getAttribute('aria-disabled') !== 'true');
+    const at = enabled.indexOf(tab);
+    if (at < 0) return;
+    const rtl = getComputedStyle(tab).direction === 'rtl';
+    let next = null;
+    if (event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next = enabled[(at + 1) % enabled.length];
+    else if (event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) next = enabled[(at - 1 + enabled.length) % enabled.length];
+    else if (event.key === 'Home') next = enabled[0];
+    else if (event.key === 'End') next = enabled[enabled.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    selectShowcase(section, next, { focus: true });
+  });
+}
+
+/* ---------- Media video ---------- */
+/** Pause or play a looping product video inside .fd-site-media and sync its toggle button. */
+export function setMediaPaused(media, paused) {
+  if (!media) return;
+  const video = $(':scope > video', media);
+  const toggle = $('.fd-site-media-toggle', media);
+  if (video) {
+    if (paused) video.pause();
+    else video.play?.().catch(() => {});
+  }
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', String(Boolean(paused)));
+    toggle.setAttribute('aria-label', paused ? (toggle.dataset.labelPlay || 'Play video') : (toggle.dataset.labelPause || 'Pause video'));
+  }
+}
+
+function setupMedia(media) {
+  if (!once(media, 'site-media')) return;
+  const video = $(':scope > video', media);
+  if (!video) return;
+  if (reducedMotion() && (video.autoplay || video.hasAttribute('autoplay'))) {
+    video.autoplay = false;
+    setMediaPaused(media, true);
+  }
+}
+
+function bindMedia() {
+  on(doc, 'click', '.fd-site-media-toggle', (event, button) => {
+    const media = button.closest('.fd-site-media');
+    if (!media) return;
+    const willPause = button.getAttribute('aria-pressed') !== 'true';
+    setMediaPaused(media, willPause);
+  });
+}
+
 /* ---------- init ---------- */
 let bound = false;
 export function init(root = doc) {
-  if (!bound) { bound = true; bindHeader(); bindPause(); bindChoices(); bindPosts(); bindSignup(); bindArticle(); }
+  if (!bound) { bound = true; bindHeader(); bindPause(); bindChoices(); bindPosts(); bindSignup(); bindArticle(); bindAnnounce(); bindShowcase(); bindMedia(); }
+  scope(root, '.fd-site-announce').forEach(setupAnnounce);
+  scope(root, '.fd-site-showcase').forEach(setupShowcase);
+  scope(root, '.fd-site-media').forEach(setupMedia);
   scope(root, '.fd-site-posts').forEach(setupPosts);
   scope(root, 'form.fd-site-cta-form').forEach((form) => { if (once(form, 'site-signup') && form.dataset.state) setSignup(form, form.dataset.state, { silent: true }); });
   scope(root, 'details.fd-site-article-aside').forEach(setupAside);

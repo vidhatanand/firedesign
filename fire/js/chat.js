@@ -4,7 +4,7 @@
  *
  *  .fd-chat[id]                      data-mode="panel|popup|inline|side" (panel by default), data-state="open|closed",
  *                                    data-contained (live inside a positioned box), data-expanded, data-agent, data-view.
- *                                    An empty .fd-chat is filled with the default Ember support chat (scaffold()).
+ *                                    An empty .fd-chat is filled with the default support chat (scaffold()).
  *    data-fd-chat-demo               answers free questions with scripted demo replies (docs, templates, the shell).
  *    data-fd-chat-play="ai|support|handoff"   plays that demo once when it scrolls into view.
  *    data-banner="…" data-banner-tone data-banner-href data-banner-link   an incident strip under the head (scaffolded chats).
@@ -61,7 +61,9 @@ const ABORT = Symbol('abort');
 const MODES = new Set(['panel', 'popup', 'inline', 'side']);
 const VIEWS = ['home', 'conversation', 'history', 'offline'];
 const AUTHORS = new Set(['user', 'ai', 'human', 'system']);
-const AI_NAME = 'Ember AI';
+const AI_NAME = 'Assistant';
+const brandOf = (el, explicit) => String(explicit ?? el?.closest?.('[data-fd-brand]')?.getAttribute('data-fd-brand') ?? '').trim();
+const assistantOf = (el, explicit, brand) => String(explicit ?? el?.closest?.('[data-fd-assistant]')?.getAttribute('data-fd-assistant') ?? (brand ? `${brand} AI` : '')).trim() || AI_NAME;
 const MAX_BYTES = 10 * 1048576;
 const REACTIONS = [['thumbs-up', 'Helpful'], ['heart', 'Love it'], ['check', 'Done'], ['flame', 'On fire'], ['lightbulb', 'Good idea']];
 const RATING_LABELS = ['', 'Very poor', 'Poor', 'Okay', 'Good', 'Great'];
@@ -336,7 +338,11 @@ function blockHTML(b = {}, author = 'ai') {
   if (type === 'quick-replies' && b.multi) attrs.push('data-multi');
   if (type === 'confirm') attrs.push(`data-done="${esc(b.done || 'Done')}"`, `data-cancelled="${esc(b.cancelled || 'Cancelled')}"`);
   if (type === 'attachment' && b.images?.length) attrs.push(`data-images="${esc(JSON.stringify(b.images))}"`);
-  if (type === 'schedule') attrs.push(`data-slots="${esc(JSON.stringify(b.slots || {}))}"`, `data-days="${esc(JSON.stringify(b.days || []))}"`, `data-timezone="${esc(b.timezone || '')}"`);
+  if (type === 'schedule') {
+    attrs.push(`data-slots="${esc(JSON.stringify(b.slots || {}))}"`, `data-days="${esc(JSON.stringify(b.days || []))}"`, `data-timezone="${esc(b.timezone || '')}"`);
+    if (b.summary) attrs.push(`data-summary="${esc(b.summary)}"`);
+    if (b.description) attrs.push(`data-description="${esc(b.description)}"`);
+  }
   if (type === 'handoff') attrs.push(`data-wait="${esc(b.wait || 'about 2 min')}"`);
   return `<div class="fd-chat-block" ${attrs.join(' ')}>${BLOCKS[type](b, author)}</div>`;
 }
@@ -465,9 +471,14 @@ const DEFAULT_AGENTS = [
 const HISTORY = [
   { id: 'cv-412', title: 'Refund for an unused top-up', preview: 'Maya: It is on its way back to your Visa.', time: '2h', state: 'resolved', who: { name: 'Maya Okafor', initials: 'MO', tone: 'accent' } },
   { id: 'cv-409', title: 'Webhook returns 502 after deploy', preview: 'You: It started after Tuesday’s release on our side.', time: 'Nov 12', state: 'waiting', unread: true, who: { name: 'Jonas Lind', initials: 'JL' } },
-  { id: 'cv-398', title: 'Crawl stops at 412 pages', preview: 'Ember AI: Set maxDepth to 3 and add includePaths.', time: 'Nov 9', state: 'resolved' },
+  { id: 'cv-398', title: 'Crawl stops at 412 pages', preview: 'Assistant: Set maxDepth to 3 and add includePaths.', time: 'Nov 9', state: 'resolved' },
   { id: 'cv-371', title: 'SSO for Quarry Labs', preview: 'Priya: Okta is connected. Invite the rest of the team.', time: 'Nov 3', state: 'open', who: { name: 'Priya Anand', initials: 'PA' } },
-  { id: 'cv-356', title: 'How are credits counted?', preview: 'Ember AI: One credit per page; failed requests are free.', time: 'Oct 29', state: 'resolved' },
+  { id: 'cv-356', title: 'How are credits counted?', preview: 'Assistant: One credit per page; failed requests are free.', time: 'Oct 29', state: 'resolved' },
+];
+const DEMO_LINKS = [
+  { label: 'Docs', href: 'https://docs.ember.dev', icon: 'book-open' },
+  { label: 'Status', href: 'https://status.ember.dev', icon: 'activity' },
+  { label: 'Changelog', href: 'https://docs.ember.dev/changelog', icon: 'scroll-text' },
 ];
 const STATE_BADGE = { open: ['info', 'Open'], waiting: ['warning', 'Waiting'], resolved: ['neutral', 'Resolved'] };
 export function historyItemHTML(h) {
@@ -475,11 +486,34 @@ export function historyItemHTML(h) {
   return `<li><button type="button" class="fd-chat-thread" data-value="${esc(h.id)}"${h.unread ? ' data-unread' : ''}>${h.who ? avatarHTML(h.who, 28) : markHTML(28)}<span class="fd-chat-thread-title"><span>${esc(h.title)}</span></span><span class="fd-chat-thread-preview">${esc(h.preview)}</span><span class="fd-chat-thread-side"><time>${esc(h.time)}</time><span class="fd-badge" data-tone="${tone}" data-dot>${label}</span></span></button></li>`;
 }
 
-/** The default Ember support chat as markup: head, four views, composer, drop overlay. */
-export function scaffold({ id = nextId('fd-chat'), title = 'Ember support', greeting = 'Hi there, how can we <span class="fd-accent-text">help</span>?', intro = 'Ask anything about Ember. I can search the docs, look into your requests and find your invoices.', suggestions = ['Why did my request fail?', 'How do credits and billing work?', 'Show my recent invoices', 'I’m hitting rate limits'], banner = null } = {}) {
+/** The default support chat as markup: head, four views, composer, drop overlay. */
+export function scaffold({
+  id = nextId('fd-chat'),
+  brand = '',
+  assistant,
+  title,
+  greeting = 'Hi there, how can we <span class="fd-accent-text">help</span>?',
+  intro,
+  suggestions = ['Why did my request fail?', 'How do credits and billing work?', 'Show my recent invoices', 'I’m hitting rate limits'],
+  links,
+  history,
+  disclaimer,
+  banner = null,
+  demo = false,
+} = {}) {
+  const b = String(brand || '').trim();
+  const aiName = String(assistant || (b ? `${b} AI` : AI_NAME)).trim() || AI_NAME;
+  const heading = title ?? (b ? `${b} support` : 'Support');
+  const introText = intro ?? (b ? `Ask anything about ${b}. I can search the docs, look into your requests and find your invoices.` : 'Ask anything. I can search the docs, look into your requests and find your invoices.');
+  const linkList = links ?? (demo ? DEMO_LINKS : []);
+  const histList = history ?? (demo ? HISTORY : []);
+  const disc = disclaimer ?? `${aiName} can make mistakes. Check important details.`;
+  const linksHTML = linkList.length
+    ? `<div class="fd-chat-links">${linkList.map((l) => `<a class="fd-btn" data-size="sm" href="${esc(l.href)}"${/^https?:/.test(l.href || '') ? ' target="_blank" rel="noopener"' : ''}>${l.icon ? icon(l.icon) : ''}<span>${esc(l.label)}</span></a>`).join('')}</div>`
+    : '';
   const ghost = (attrs, ic, label, tip) => `<button type="button" class="fd-btn" data-variant="ghost" data-size="sm" data-icon-only ${attrs} aria-label="${label}" data-fd-tooltip="${tip || label}">${icon(ic)}</button>`;
   return `<header class="fd-chat-head">
-  <div class="fd-chat-who">${markHTML(28)}<div class="fd-chat-who-text"><h2 class="fd-chat-title" id="${id}-title">${esc(title)}</h2><p class="fd-chat-status" aria-live="polite">Ember AI · answers instantly</p></div></div>
+  <div class="fd-chat-who">${markHTML(28)}<div class="fd-chat-who-text"><h2 class="fd-chat-title" id="${id}-title">${esc(heading)}</h2><p class="fd-chat-status" aria-live="polite">${esc(aiName)} · answers instantly</p></div></div>
   <div class="fd-chat-actions">
     ${ghost('data-fd-chat-view="history" aria-pressed="false"', 'history', 'Conversation history', 'History')}
     ${ghost('data-fd-chat-expand aria-pressed="false"', 'maximize-2', 'Expand')}
@@ -498,15 +532,11 @@ ${banner ? `<div class="fd-chat-banner" data-tone="${esc(banner.tone || 'warning
 <div class="fd-chat-body">
   <div class="fd-chat-view" data-view="home">
     <div class="fd-chat-home">
-      <div class="fd-chat-home-head"><h3 class="fd-chat-greeting">${greeting}</h3><p class="fd-chat-intro">${esc(intro)}</p></div>
+      <div class="fd-chat-home-head"><h3 class="fd-chat-greeting">${greeting}</h3><p class="fd-chat-intro">${esc(introText)}</p></div>
       <div class="fd-chat-suggestions" role="group" aria-label="Suggested questions">${suggestions.map((s, i) => `<button type="button" class="fd-chat-pill" data-fd-vars="--fd-i:${i}">${esc(s)}</button>`).join('')}</div>
       <button type="button" class="fd-chat-continue" data-fd-chat-view="conversation" hidden>${markHTML(28)}<span class="fd-chat-continue-label">Continue conversation</span><span class="fd-chat-continue-text"></span><span class="fd-chat-continue-meta"><time></time><span class="fd-chat-unread-dot" hidden></span></span></button>
       <div class="fd-chat-home-foot">
-        <div class="fd-chat-links">
-          <a class="fd-btn" data-size="sm" href="https://docs.ember.dev" target="_blank" rel="noopener">${icon('book-open')}<span>Docs</span></a>
-          <a class="fd-btn" data-size="sm" href="https://status.ember.dev" target="_blank" rel="noopener">${icon('activity')}<span>Status</span></a>
-          <a class="fd-btn" data-size="sm" href="https://docs.ember.dev/changelog" target="_blank" rel="noopener">${icon('scroll-text')}<span>Changelog</span></a>
-        </div>
+        ${linksHTML}
         <p class="fd-chat-service"><span class="fd-status" data-size="sm" data-tone="success">All systems operational</span><span class="fd-chat-service-time">Updated 2m ago</span></p>
       </div>
     </div>
@@ -518,15 +548,15 @@ ${banner ? `<div class="fd-chat-banner" data-tone="${esc(banner.tone || 'warning
     <div class="fd-chat-history">
       <div class="fd-chat-history-head"><button type="button" class="fd-btn-text" data-fd-chat-view="back">${icon('arrow-left')}<span>Back</span></button><button type="button" class="fd-btn" data-size="sm" data-fd-chat-new>${icon('square-pen')}<span>New conversation</span></button></div>
       <div class="fd-search"><i data-icon="search"></i><input class="fd-search-input" type="search" placeholder="Search conversations" aria-label="Search conversations"><button class="fd-search-clear" type="button" aria-label="Clear search">${icon('x')}</button></div>
-      <p class="fd-chat-history-label fd-eyebrow">Recent</p>
-      <ul class="fd-chat-history-list">${HISTORY.map(historyItemHTML).join('')}</ul>
-      <div class="fd-empty" data-size="sm" hidden><span class="fd-empty-icon">${icon('search')}</span><h3 class="fd-empty-title">No conversations match</h3><p class="fd-empty-text">Try a request ID, an endpoint or a word from the answer.</p></div>
+      <p class="fd-chat-history-label fd-eyebrow"${histList.length ? '' : ' hidden'}>Recent</p>
+      <ul class="fd-chat-history-list">${histList.map(historyItemHTML).join('')}</ul>
+      <div class="fd-empty" data-size="sm"${histList.length ? ' hidden' : ''}><span class="fd-empty-icon">${icon('search')}</span><h3 class="fd-empty-title">No conversations match</h3><p class="fd-empty-text">Try a request ID, an endpoint or a word from the answer.</p></div>
     </div>
   </div>
   <div class="fd-chat-view" data-view="offline" hidden>
     <div class="fd-chat-offline">
       <div class="fd-chat-offline-head"><span class="fd-avatar-stack">${DEFAULT_AGENTS.map((a) => avatarHTML({ ...a, status: 'offline' }, 28)).join('')}</span><h3 class="fd-title">Support is away</h3><p class="fd-chat-intro">We’re back at 9:00 CET. Leave a message and we’ll reply by email, usually within 4 hours.</p></div>
-      ${blockHTML({ type: 'form', title: 'Leave a message', icon: 'mail', submit: 'Send message', done: 'Message sent · we’ll reply by email', fields: [{ type: 'email', name: 'email', label: 'Email', value: 'maya@quarry.dev', required: true, error: 'Enter the email we should reply to.' }, { type: 'select', name: 'topic', label: 'Topic', options: ['A failed request', 'Billing and credits', 'Account and team', 'Something else'] }, { type: 'textarea', name: 'message', label: 'Message', placeholder: 'What happened, and what did you expect?', required: true, minlength: 10, error: 'Tell us a little about the problem.' }] })}
+      ${blockHTML({ type: 'form', title: 'Leave a message', icon: 'mail', submit: 'Send message', done: 'Message sent · we’ll reply by email', fields: [{ type: 'email', name: 'email', label: 'Email', value: demo ? 'maya@quarry.dev' : '', placeholder: 'you@example.com', required: true, error: 'Enter the email we should reply to.' }, { type: 'select', name: 'topic', label: 'Topic', options: ['A failed request', 'Billing and credits', 'Account and team', 'Something else'] }, { type: 'textarea', name: 'message', label: 'Message', placeholder: 'What happened, and what did you expect?', required: true, minlength: 10, error: 'Tell us a little about the problem.' }] })}
     </div>
   </div>
   <button type="button" class="fd-chat-jump" aria-label="Jump to new messages">${icon('arrow-down')}<span>New messages</span><span class="fd-chat-jump-count" hidden></span></button>
@@ -549,7 +579,7 @@ ${banner ? `<div class="fd-chat-banner" data-tone="${esc(banner.tone || 'warning
       <button class="fd-composer-send" type="submit" aria-label="Send">${icon('arrow-up')}</button>
     </div>
   </form>
-  <p class="fd-chat-disclaimer">Ember AI can make mistakes. Check important details.</p>
+  <p class="fd-chat-disclaimer">${esc(disc)}</p>
 </footer>
 <div class="fd-chat-drop" aria-hidden="true">${icon('cloud-upload')}<span>Drop files to attach</span><small>Up to 10 MB each</small></div>`;
 }
@@ -602,6 +632,8 @@ class Chat {
   get contained() { return this.root.hasAttribute('data-contained'); }
   get persists() { return !this.isLog && !!this.root.id && (this.contained ? this.root.hasAttribute('data-persist') && this.root.dataset.persist !== 'false' : this.root.dataset.persist !== 'false'); }
   get fast() { return this.instant || reducedMotion(); }
+  get brand() { return brandOf(this.root); }
+  get assistantName() { return assistantOf(this.root, this.root.dataset.fdAssistant || this.root.dataset.assistant, this.brand); }
   now() { return this.clock ? new Date(this.clock) : new Date(); }
 
   setup() {
@@ -610,7 +642,15 @@ class Chat {
     const scaffolded = !root.children.length;
     if (scaffolded) {
       const d = root.dataset;
-      root.innerHTML = scaffold({ id: root.id, title: d.title || undefined, banner: d.banner ? { text: d.banner, tone: d.bannerTone, href: d.bannerHref, link: d.bannerLink } : null });
+      const brand = this.brand;
+      root.innerHTML = scaffold({
+        id: root.id,
+        brand: brand || undefined,
+        assistant: d.fdAssistant || d.assistant || undefined,
+        title: d.title || undefined,
+        banner: d.banner ? { text: d.banner, tone: d.bannerTone, href: d.bannerHref, link: d.bannerLink } : null,
+        demo: root.hasAttribute('data-fd-chat-demo'),
+      });
       upgradeIcons(root);
     }
     if (!root.dataset.mode) root.dataset.mode = 'panel';
@@ -859,7 +899,7 @@ class Chat {
     row.hidden = !msgs.length;
     const last = msgs[msgs.length - 1];
     if (!last) return;
-    const who = last.dataset.author === 'user' ? 'You' : $('.fd-chat-msg-name', last)?.textContent || AI_NAME;
+    const who = last.dataset.author === 'user' ? 'You' : $('.fd-chat-msg-name', last)?.textContent || this.assistantName;
     const text = $$('.fd-chat-block[data-type="text"]', last).map((b) => b.textContent.trim()).join(' ') || 'Sent an attachment';
     $('.fd-chat-continue-text', row).textContent = `${who}: ${text}`;
     const t = toDate(last.dataset.time);
@@ -870,7 +910,9 @@ class Chat {
   /* ---------- Messages ---------- */
   find(id) { return id instanceof Element ? id : (this.log ? $(`.fd-chat-msg[data-id="${CSS.escape(String(id))}"]`, this.log) : null); }
   add(message, { instant = false } = {}) {
-    const el = message instanceof Element ? message : render(message);
+    const el = message instanceof Element ? message : (typeof message === 'string'
+      ? render({ author: 'ai', name: this.assistantName, text: message })
+      : render({ ...message, name: message?.name ?? (!message?.author || message.author === 'ai' ? this.assistantName : undefined) }));
     const log = this.log;
     if (!log) return el;
     const author = el.dataset.author;
@@ -1032,7 +1074,7 @@ class Chat {
   }
   quote(msg) {
     const text = $$('.fd-chat-block[data-type="text"]', msg).map((b) => b.textContent.trim()).join(' ').slice(0, 160) || 'Attachment';
-    const name = msg.dataset.author === 'user' ? 'You' : $('.fd-chat-msg-name', msg)?.textContent || AI_NAME;
+    const name = msg.dataset.author === 'user' ? 'You' : $('.fd-chat-msg-name', msg)?.textContent || this.assistantName;
     this.cancelEdit();
     this.quoteData = { name, text, id: msg.dataset.id };
     this.showStrip(`Replying to ${name}`, text);
@@ -1118,9 +1160,11 @@ class Chat {
     }
     if (status) {
       const first = (a.name || '').split(' ')[0];
+      const brand = this.brand;
+      const aiName = a.name || this.assistantName;
       const text = a.status ?? {
-        ai: 'Ember AI · answers instantly',
-        human: `${first || 'Support'} from Ember · online`,
+        ai: `${aiName} · answers instantly`,
+        human: brand ? `${first || 'Support'} from ${brand} · online` : `${first || 'Support'} · online`,
         away: 'Support is away · back at 9:00 CET',
         queue: `Waiting for an agent · <b>${a.ahead ?? 2}</b> ahead of you`,
       }[kind];
@@ -1196,7 +1240,7 @@ class Chat {
       setTimeout(() => input.focus(), 40);
     } else if (value === 'screenshot') this.addFiles([{ name: 'screenshot-nov-14.png', size: 248320, type: 'image/png', art: 'error' }]);
     else if (value === 'person') this.send('I’d like to talk to a person.');
-    else if (value === 'transcript') toast({ title: 'Transcript on its way', description: 'We sent this conversation to maya@quarry.dev.', tone: 'success' });
+    else if (value === 'transcript') toast({ title: 'Transcript on its way', description: 'We sent this conversation to your email.', tone: 'success' });
     else if (value === 'mute') {
       const muted = item.getAttribute('aria-checked') === 'true';
       this.root.toggleAttribute('data-muted', muted);
@@ -1473,11 +1517,17 @@ function downloadICS(btn) {
   const [h, m] = booked.time.split(':').map(Number);
   const endMin = h * 60 + m + 30;
   const end = `${booked.day.replace(/-/g, '')}T${String(Math.floor(endMin / 60)).padStart(2, '0')}${String(endMin % 60).padStart(2, '0')}00`;
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ember//Support//EN', 'BEGIN:VEVENT', `UID:${Date.now()}@ember.dev`, `DTSTART:${start}`, `DTEND:${end}`, 'SUMMARY:Ember support call', 'DESCRIPTION:Walkthrough of waitFor and timeouts with Ember support.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const brand = brandOf(block);
+  const summary = block.dataset.summary || (brand ? `${brand} support call` : 'Support call');
+  const desc = block.dataset.description || (brand ? `Scheduled call with ${brand} support.` : 'Scheduled support call.');
+  const prod = brand ? brand.replace(/[\r\n/]/g, ' ').trim() : 'Fire';
+  const host = (typeof location !== 'undefined' && location.hostname) || 'localhost';
+  const slug = (brand ? `${brand}-support-call` : 'support-call').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'support-call';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${prod}//Support//EN`, 'BEGIN:VEVENT', `UID:${Date.now()}@${host}`, `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:${summary}`, `DESCRIPTION:${desc}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'ember-support-call.ics';
+  a.download = `${slug}.ics`;
   document.body.append(a);
   a.click();
   a.remove();
@@ -1649,10 +1699,11 @@ function bindGlobal() {
     if (!emitAction(btn, 'handoff', 'cancel')) return;
     block.dataset.state = 'cancelled';
     const sub = $('.fd-chat-handoff-sub', block);
-    if (sub) sub.textContent = 'You left the queue. Ember AI is still here.';
+    const c = get(block);
+    const aiName = c?.assistantName || assistantOf(block, undefined, brandOf(block));
+    if (sub) sub.textContent = `You left the queue. ${aiName} is still here.`;
     $('.fd-chat-queue', block).innerHTML = icon('x');
     fold($('[data-part="foot"]', block), false);
-    const c = get(block);
     if (c && !c.isLog) { c.stopRun(); c.setAgent({ kind: 'ai' }); c.add({ author: 'system', text: 'You left the queue', time: c.now() }); }
   });
 
@@ -1957,7 +2008,7 @@ const scenes = {
     const msg = await R.ai({ status: 'Finding someone on support…', think: 700, blocks });
     const steps = lastBlock(msg, 'steps');
     const queue = lastBlock(msg, 'handoff');
-    R.system('Ember AI handed this conversation to support', { icon: 'users' });
+    R.system(`${ctrl.assistantName} handed this conversation to support`, { icon: 'users' });
     ctrl.setAgent({ kind: 'queue', ahead: 2 });
     await R.pause(1600);
     setQueue(queue, 1);

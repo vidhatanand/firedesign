@@ -91,7 +91,26 @@ const SURFACE_ORDER = ['app', 'website', 'phone', 'email'];
 const surfaceList = (list) => [...list].sort((a, b) => SURFACE_ORDER.indexOf(a) - SURFACE_ORDER.indexOf(b));
 
 const KIND_RANK = { template: 0, section: 0.5, pattern: 1, component: 2, layout: 3, module: 4 };
-const WEIGHT = { id: 10, aka: 5, akaPhrase: 12, name: 6, job: 3, use: 2, family: 1, phrase: 6, syn: 0.6 };
+const WEIGHT = { id: 10, aka: 5, akaPhrase: 12, name: 6, job: 3, use: 2, useExtra: 0.6, variant: 0.5, analogy: 2.0, family: 1, phrase: 6, syn: 0.6 };
+
+// Cross-domain analogies for app and website templates so domain-specific Ember wording matches invoices, CRMs,
+// tickets, projects, etc. on the first search without competing with core component names.
+const TEMPLATE_ANALOGIES = {
+  logs: ['invoices', 'orders', 'tickets', 'jobs', 'master detail'],
+  record: ['customer', 'project hub', 'workspace detail', 'entity 360'],
+  decisions: ['triage inbox', 'human in the loop inbox'],
+  'decision-case': ['change review', 'rollout approval', 'impact preview'],
+  form: ['multi section form', 'registration'],
+  overview: ['kpi summary', 'executive overview'],
+  usage: ['spend breakdown', 'cost analytics'],
+  catalog: ['plugin store', 'connector gallery'],
+  workbench: ['artifact editor', 'canvas copilot', 'code assistant'],
+  evals: ['prompt evaluation', 'model comparison', 'benchmark matrix', 'trace inspector'],
+  'site-home': ['saas homepage', 'ai homepage'],
+  'site-product': ['feature launch', 'interactive ai demo', 'product showcase'],
+  'site-security': ['trust center', 'enterprise security', 'soc2', 'compliance', 'data privacy'],
+  'site-legal': ['privacy notice', 'dpa', 'legal document'],
+};
 
 export function stem(w) {
   w = w.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -136,15 +155,47 @@ export function load(file = INDEX) {
     const rel = rule.path.replace('{kind}', e.kind).replace('{id}', e.id);
     if (fs.existsSync(path.join(root, rel))) e.picture = rel;
   }
-  const docs = idx.entries.map((e) => ({
-    e,
-    id: toks(e.id.replace(/-/g, ' ')), name: toks(e.name),
-    aka: e.aka.map((a) => ({ text: words(a).join(' '), t: toks(a) })),
-    job: toks(e.job), use: toks(e.use), family: toks(e.family),
-    jobText: words(e.job).join(' '), useText: words(e.use).join(' '),
-  }));
+  // Enrich in-memory search with full useWhen[], variant useWhen[], and avoidWhen reasons from catalog.json (when
+  // present beside index.json) so contract/index.json stays compact while agents still hit variants and secondary uses.
+  const cardByKey = new Map();
+  const catalogFile = path.join(path.dirname(file), 'catalog.json');
+  if (fs.existsSync(catalogFile)) {
+    try {
+      const cat = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
+      for (const c of cat.components || []) if (c.card) cardByKey.set(`${c.kind}:${c.id}`, c.card);
+      for (const m of cat.modules || []) if (m.card) cardByKey.set(`module:${m.id}`, m.card);
+    } catch { /* fallback to index-only */ }
+  }
+  const tplCardsDir = path.join(path.dirname(file), 'cards', 'templates');
+  const docs = idx.entries.map((e) => {
+    let card = cardByKey.get(`${e.kind}:${e.id}`) || null;
+    if (!card && e.kind === 'template') {
+      const tf = path.join(tplCardsDir, `${e.id}.json`);
+      if (fs.existsSync(tf)) try { card = JSON.parse(fs.readFileSync(tf, 'utf8')); } catch { /* ignore */ }
+    }
+    const extraUse = card?.useWhen?.length > 1 ? card.useWhen.slice(1).join(' ') : '';
+    const variants = (card?.variants || []).map((v) => ({
+      attr: v.value ? `${v.attribute}="${v.value}"` : v.attribute,
+      useWhen: v.useWhen,
+      t: toks(`${v.attribute} ${v.value} ${v.useWhen}`),
+    }));
+    const analogies = e.kind === 'template' ? (TEMPLATE_ANALOGIES[e.id] || []) : [];
+    return {
+      e,
+      avoid: card?.avoidWhen || [],
+      variants,
+      analogies: analogies.map((a) => ({ text: words(a).join(' '), t: toks(a) })),
+      id: toks(e.id.replace(/-/g, ' ')), name: toks(e.name),
+      aka: e.aka.map((a) => ({ text: words(a).join(' '), t: toks(a) })),
+      job: toks(e.job), use: toks(e.use), useExtra: toks(extraUse), family: toks(e.family),
+      jobText: words(e.job).join(' '), useText: words(e.use).join(' '),
+    };
+  });
   const df = new Map();
-  for (const d of docs) for (const t of new Set([...d.id, ...d.name, ...d.aka.flatMap((a) => a.t), ...d.job, ...d.use])) df.set(t, (df.get(t) || 0) + 1);
+  for (const d of docs) {
+    const bag = new Set([...d.id, ...d.name, ...d.aka.flatMap((a) => a.t), ...d.job, ...d.use]);
+    for (const t of bag) df.set(t, (df.get(t) || 0) + 1);
+  }
   return { idx, docs, df, n: docs.length };
 }
 
@@ -162,8 +213,8 @@ export function search(db, query, opts = {}) {
     if (surface && !e.surfaces.includes(surface)) continue;
     if (data && !e.data.includes(data)) continue;
     if (kind && !(e.kind === kind || (kind === 'component' && e.kind === 'layout'))) continue;
-    let score = 0, matched = 0;
-    const why = [];
+    let score = 0, matched = 0, extraScore = 0, extraMatched = 0;
+    const why = [], extraWhy = [];
     const add = (pts, label) => { score += pts; why.push(label); };
     for (const t of q) {
       const variants = [[t, 1], ...[...(synMap.get(t) || [])].map((s) => [s, WEIGHT.syn])];
@@ -177,28 +228,46 @@ export function search(db, query, opts = {}) {
         for (const a of d.aka) if (a.t.includes(v)) hit(a.t.length === 1 ? WEIGHT.id - 2 : WEIGHT.aka, 'aka');
         if (d.job.includes(v)) hit(WEIGHT.job, 'job');
         if (d.use.includes(v)) hit(WEIGHT.use, 'use-when');
+        for (const an of d.analogies || []) if (an.t.includes(v)) hit(WEIGHT.analogy, `analogy "${an.text}"`);
         if (d.family.includes(v)) hit(WEIGHT.family, 'family');
       }
       if (best) { score += best; matched++; why.push(bestWhy); }
+      else {
+        let eb = 0, ew = null;
+        for (const [v, m] of variants) {
+          const w = idf(v) * m;
+          const hit = (pts, label) => { if (pts * w > eb) { eb = pts * w; ew = m < 1 ? `${label} "${v}" (synonym of "${t}")` : `${label} "${v}"`; } };
+          if (d.useExtra?.includes(v)) hit(WEIGHT.useExtra, 'use-when');
+          for (const vr of d.variants || []) if (vr.t.includes(v)) hit(WEIGHT.variant, `variant ${vr.attr}`);
+        }
+        if (eb) { extraScore += eb; extraMatched++; extraWhy.push(ew); }
+      }
     }
-    if (!matched) continue;
-    if (matched < Math.ceil(q.length / 2)) continue;
-    // Whole-query matches
-    if (d.aka.some((a) => a.text === qFull || a.text === qPhrase)) add(WEIGHT.akaPhrase, `aka equals "${qPhrase}"`);
-    else if (q.length > 1) {
-      const a = d.aka.find((a) => a.text.includes(qPhrase) || qPhrase.includes(a.text) && a.t.length > 1);
-      if (a) add(WEIGHT.phrase, `aka "${a.text}"`);
+    const primaryOk = matched >= Math.ceil(q.length / 2);
+    const fallbackOk = !primaryOk && (matched + extraMatched) >= Math.ceil(q.length / 2) && extraMatched > 0;
+    if (!primaryOk && !fallbackOk) continue;
+    if (fallbackOk) {
+      score = (score + extraScore) * 0.45;
+      why.push(...extraWhy);
+      score *= 0.6 + 0.4 * ((matched + extraMatched) / q.length);
+    } else {
+      // Whole-query matches
+      if (d.aka.some((a) => a.text === qFull || a.text === qPhrase)) add(WEIGHT.akaPhrase, `aka equals "${qPhrase}"`);
+      else if (q.length > 1) {
+        const a = d.aka.find((a) => a.text.includes(qPhrase) || qPhrase.includes(a.text) && a.t.length > 1);
+        if (a) add(WEIGHT.phrase, `aka "${a.text}"`);
+      }
+      if (q.length > 1 && (d.jobText.includes(qPhrase) || d.useText.includes(qPhrase))) add(WEIGHT.phrase, 'phrase in job or use-when');
+      if (d.id.join(' ') === q.join(' ') || d.name.join(' ') === q.join(' ')) add(WEIGHT.akaPhrase, 'name equals the query');
+      for (let i = 0; i + 1 < qw.length; i++) {
+        if (STOP.has(qw[i]) || STOP.has(qw[i + 1])) continue;
+        const bi = `${qw[i]} ${qw[i + 1]}`;
+        if (d.jobText.includes(bi) || d.useText.includes(bi) || d.aka.some((a) => a.text.includes(bi))) add(3, `"${bi}"`);
+      }
+      // Coverage: matching all words beats matching one.
+      score *= 0.6 + 0.4 * (matched / q.length);
     }
-    if (q.length > 1 && (d.jobText.includes(qPhrase) || d.useText.includes(qPhrase))) add(WEIGHT.phrase, 'phrase in job or use-when');
-    if (d.id.join(' ') === q.join(' ') || d.name.join(' ') === q.join(' ')) add(WEIGHT.akaPhrase, 'name equals the query');
-    for (let i = 0; i + 1 < qw.length; i++) {
-      if (STOP.has(qw[i]) || STOP.has(qw[i + 1])) continue;
-      const bi = `${qw[i]} ${qw[i + 1]}`;
-      if (d.jobText.includes(bi) || d.useText.includes(bi) || d.aka.some((a) => a.text.includes(bi))) add(3, `"${bi}"`);
-    }
-    // Coverage: matching all words beats matching one.
-    score *= 0.6 + 0.4 * (matched / q.length);
-    out.push({ ...e, score: Math.round(score * 100) / 100, why: [...new Set(why)].join('; ') });
+    out.push({ ...e, avoid: d.avoid, score: Math.round(score * 100) / 100, why: [...new Set(why)].join('; ') });
   }
   out.sort((a, b) => {
     const top = Math.max(a.score, b.score);
@@ -249,7 +318,10 @@ function main(argv) {
   const elsewhere = betterElsewhere(db, query, opts, res.length ? res : []);
   const note = betterNote(args.surface, elsewhere, res.length > 0);
   if (args.json) {
-    console.log(JSON.stringify(res.map(({ id, kind, family, surfaces, score, why, job, use, not, docs, picture }) => ({ id, kind, family, surfaces: surfaceList(surfaces), score, why, job, use, instead: not, docs, ...(picture ? { picture } : {}) })), null, 2));
+    console.log(JSON.stringify(res.map(({ id, kind, family, surfaces, score, why, job, use, not, avoid, docs, picture }) => ({
+      id, kind, family, surfaces: surfaceList(surfaces), score, why, job, use, instead: not,
+      ...(avoid?.length ? { avoidWhen: avoid.slice(0, 3) } : {}), docs, ...(picture ? { picture } : {}),
+    })), null, 2));
     if (note) console.error(note);   // stdout stays the plain array
     return 0;
   }
@@ -267,7 +339,8 @@ function main(argv) {
     console.log(`${r.id}  [${r.kind}]  ${surfaceList(r.surfaces).join(' · ')}  ${r.score}`);
     console.log(`  matched: ${r.why}`);
     console.log(`  use when: ${r.use}`);
-    if (r.not.length) console.log(`  instead of: see ${r.not.join(', ')} when it does not fit`);
+    if (r.avoid?.length) console.log(`  avoid when: ${r.avoid.slice(0, 2).map((a) => `${a.when} → ${a.instead}`).join('; ')}`);
+    else if (r.not.length) console.log(`  instead of: see ${r.not.join(', ')} when it does not fit`);
     console.log(`  docs: ${r.docs}`);
     if (skeletons.has(r.id) && r.kind !== 'template' && r.kind !== 'module') console.log(`  write: ${skeletons.get(r.id)}`);
     if (r.picture) console.log(`  picture: ${r.picture}`);

@@ -7,10 +7,12 @@ Read these four tables when choosing between neighbouring Fire parts. One rule a
 | Situation | Use | Never |
 |---|---|---|
 | Top-level destinations of the whole app (5–12 items) | `fd-sidebar` (desktop) + `fd-tabbar` (3–5 main items on phone) | Top-bar links crowding the header |
+| Switch workspace or project with status + quick-add in sidebar | `fd-workspace-switcher` | Plain `<select>` jammed into sidebar header |
 | Grouped settings sections beside a form (4+ groups) | `fd-subnav` | Horizontal `fd-tabs` that wrap |
 | Nested folders or hierarchical documents | `fd-tree` (inside `fd-panel` in an `fd-split`; `fd-disclosure` on phone) | Flat sidebar list with indented spaces |
 | Switch views of the same object (2–5 views, same URL) | `fd-tabs` | `fd-segmented` for heavy multi-section views |
 | Switch one mode, period or view inline (2–5 short labels) | `fd-segmented` | Native `<select>` for 2–3 visible modes |
+| Categorized multi-row single-choice option picker (setup/presets) | `fd-option-picker` | Nested groups of plain buttons without roving keyboard nav |
 | Filter a catalogue, blog or changelog by category | `fd-chip-nav` | `fd-tabs` when items can be cleared to "All" |
 | Return to the single obvious parent screen | `fd-back` | `fd-breadcrumb` for a 2-level hierarchy |
 | 3+ levels deep where people jump to any ancestor | `fd-breadcrumb` | A row of `fd-back` links |
@@ -37,17 +39,23 @@ Read these four tables when choosing between neighbouring Fire parts. One rule a
 
 | Shape of data | Use | Never |
 |---|---|---|
-| Many records with shared columns, sorting, bulk actions | `fd-table` inside `.fd-table-wrap > .fd-table-scroll` (add `data-stack` for phone) | Card grid for dense tabular records |
+| Many records with shared columns, sorting, bulk actions | `fd-table` inside `.fd-table-wrap > .fd-table-scroll` (add `data-stack` for phone; `tr.fd-table-ghost-row` for static empty previews; `fd-microbar` for relative-share cells) | Card grid for dense tabular records |
+| Scrolling primary stage paired with a sticky inspector rail | `fd-workbench-grid` (1.62fr / 1fr, stacks below 960px) | Hand-coded 2-column CSS grid |
 | Few items (mostly text + 1 action or switch per row) | `fd-list` or `fd-setting` (for preferences) | Heavy bordered cards for every row |
 | Queue where people work through items one by one | `fd-list-detail` or `fd-queue` (for decisions) | Navigating away and back on every item |
+| Inline confidence, relevance or match score in rows/results | `fd-score` (tabular mono + proportional fill bar) | Unaligned plain percentages or raw decimals |
+| Source code with line-range highlights & inline diagnostics | `fd-codeblock` with `.fd-codeblock-lines` + `.fd-codeblock-annotation` | Custom `<pre>` with raw inline colours |
 | Labelled facts about ONE object (record hub, metadata) | `fd-kv` | 2-column borderless table |
 | 3–4 headline KPIs in one joined strip | `fd-stats` | 4 separate cards with inconsistent heights |
 | One hero metric whose breakdown sits one click away | `fd-data-card` | Dumping 10 sub-metrics onto the card |
 | Usage against a cap or multi-cap budget | `fd-meter` (group caps under one heading) | Plain text "62%" with no visual scale |
+| Reactive multi-segment composition bar with tabular legend | `fd-proportion-bar` (zero-JS declarative SVG) | Inline-styled flex `<div>` percentage bars |
+| Single-row bucketed activity or error cadence strip | `fd-tick-strip` (zero-JS declarative SVG) | Full line chart for compact row cadence |
 | Ranked comparison of 3–12 items with exact figures | `fd-bars` | Pie/donut chart with 8+ slices |
 | Share of a whole (2–5 parts) | `fd-donut` | Stacked bar for a single snapshot |
 | Trend over time or comparison between periods | `fd-chart` (`line`, `area`, `bar`, `stacked`) | Static table of daily rows |
 | Daily activity or 90-day uptime strip | `fd-heatgrid` | Tiny sparklines for calendar density |
+| Interactive node-edge dependency, blast-radius or overlap graph | `fd-graph` (`dag` or 1-hop `ego`, pan/zoom, dual-cone overlap) | Hand-rolled SVG canvas or static nested list |
 | Nested AI agent / LLM / tool execution spans | `fd-trace` | Flat log lines hiding parent-child latency |
 
 ## 4. Public website sections and ground rhythm

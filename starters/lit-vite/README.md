@@ -96,9 +96,12 @@ starter against your working copy instead, without changing `package.json` or th
 1. Copy this folder out of the Fire repository. Its `package.json` already depends on the release,
    `"fire-design": "github:vidhatanand/firedesign#v0.19.3"`, locked in `package-lock.json`.
 2. `npm ci`, then `npm run dev`. Delete the `check` script: it compares against templates in Fire's repository.
-3. Choose your look: edit `theme.json` (a Fire theme record: palette, type, dials) and run `npm run dev` or
-   `npm run build`. `scripts/prepare.mjs` turns it into `src/fire-theme.css` and puts the attributes it needs on
-   `<html>` in `index.html`. Fire's `contract/looks/*.json` are ready-made records.
+3. Choose your look: edit `theme.json` (a Fire theme record: palette, type, dials) — or pass `--theme <path-or-look>` /
+   `FIRE_THEME=<path-or-look>` to `npm run prepare:fire` — and run `npm run dev` or `npm run build`. `scripts/prepare.mjs`
+   turns it into `src/fire-theme.css` and puts the attributes it needs on `<html>` in `index.html`. Fire's
+   `contract/looks/*.json` and `contract/looks/named/*.json` are ready-made records.
+4. Exporting external screens into this starter? Use the stable mount slot declared in `package.json` `fire.export`:
+   `src/export.ts` (`exportRoutes`, `exportMount`) and `src/export.css` (already imported by `src/main.ts` and `src/routes.ts`).
 
 ## Folder layout
 
@@ -111,7 +114,8 @@ scripts/lint.mjs           npm run lint:markup, npm run lint:css
 scripts/first-font.mjs     finds the font file the first paint needs (vite.config.ts preloads it)
 src/main.ts                imports, in order: Fire's CSS, the theme, Fire's elements, Fire's behaviours, the shell;
                            then starts the router
-src/routes.ts              the route table
+src/routes.ts              the route table (includes exportRoutes from src/export.ts)
+src/export.ts, export.css  stable zero-overhead export mount slot (declared in package.json fire.export)
 src/app.css                the one rule that hides the custom elements from layout
 src/lib/fire-light.ts      FireLight: the base class of every component
 src/lib/router.ts          the router

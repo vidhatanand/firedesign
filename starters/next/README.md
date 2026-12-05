@@ -22,9 +22,12 @@ that its screens render the same as Fire's templates.
   toasts, charts, copy buttons, the tweaks panel.
 - **Fire events the React way**: `/logs` handles `fd:select` (row actions, bulk actions, the row menu) and `fd:change`
   (filters, the state switch) with `useFireEvent` from `fire-design/react`.
-- **The look from a theme record**: `scripts/prepare-fire.mjs` turns `contract/looks/ocean.json` into
-  `app/fire-theme.css` with `themeToCss` and its `<html>` attributes into `app/fire-look.ts`. Pick another look with
-  `FIRE_LOOK=<name>`. It also copies `boot.js` to `public/fire/`. It runs before `dev`, `build` and the check.
+- **The look from a theme record**: `scripts/prepare-fire.mjs` (`npm run prepare:fire`) resolves `--theme <path-or-look>`,
+  `FIRE_THEME`, local `theme.json`, or legacy `FIRE_LOOK` (defaulting to `contract/looks/ocean.json`), writes
+  `app/fire-theme.css` with `themeToCss` and its `<html>` attributes into `app/fire-look.ts`, and copies `boot.js` to
+  `public/fire/`. It runs before `dev`, `build` and the check.
+- **Stable export mount slot**: `app/export/page.tsx`, `app/export-slot.tsx`, and `app/export.css` (declared in
+  `package.json` `fire.export`) are already wired into `app/layout.tsx` so export tools never need to patch layout or entry files.
 
 - **States through `?state=`**: `/overview` (`loading`, `empty`, `error`) and `/logs` (`loading`, `loaded`, `empty`, `error`,
   `no-results`) open in that state; anything else is ignored. The page reads `searchParams` (`askedState()` in

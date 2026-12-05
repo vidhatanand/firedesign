@@ -23,10 +23,12 @@ written as Vue single-file components from Fire's own templates, and proves the 
   `src/page-state.ts`) into a typed `PageState` and renders its blocks from it; Retry on an error goes to loading, then the data.
 - **A page transition**: `src/router.ts` opens Fire's `transition()` in a `beforeResolve` guard and ends it in `afterEach`, so the
   sidebar and top bar hold still and the page fades. Without View Transitions, or with reduced motion, the page swaps at once.
-- **A look from a theme record**: `look.json` is a theme record (Fire's forest look with rounder corners).
-  `npm run theme` turns it into `src/fire-theme.css` with `themeToCss` and writes the `<html>` attributes to
-  `src/fire-theme.json`. `main.ts` imports the stylesheet after `fire-design/css`; `vite.config.ts` puts the attributes
-  on `<html>`. Nothing is injected at run time.
+- **A look from a theme record**: `scripts/build-theme.mjs` (`npm run prepare:fire` / `npm run theme`) resolves
+  `--theme <path-or-look>`, `FIRE_THEME`, local `theme.json`, or legacy `look.json` (Fire's forest look with rounder
+  corners), writes `src/fire-theme.css` with `themeToCss` and the `<html>` attributes to `src/fire-theme.json`.
+  `main.ts` imports the stylesheet after `fire-design/css`; `vite.config.ts` puts the attributes on `<html>`.
+- **Stable export mount slot**: `src/export.ts` (`exportRoutes`, `exportMount`) and `src/export.css` (declared in
+  `package.json` `fire.export`) are wired into `src/main.ts` and `src/router.ts` so export tools never need to patch entry files.
 - **A strict policy**: the production build carries `script-src 'self'; style-src 'self'` in a `<meta>` (send the same
   policy as a header in production). The development server needs `style-src 'unsafe-inline'`, so the meta is only
   added to the build.
@@ -39,7 +41,7 @@ written as Vue single-file components from Fire's own templates, and proves the 
 3. Remove `scripts/check.mjs` and the `check` script if you do not compare against Fire's templates. Keep
    `npm run lint:markup` and `npm run lint:css`.
 
-To change the look, edit `look.json` (or copy another record from `fire-design/contract/looks`) and run `npm run theme`.
+To change the look, edit `theme.json` (or `look.json`), pass `--theme <path-or-look>` / `FIRE_THEME=<path-or-look>`, and run `npm run prepare:fire`.
 
 ## `npm run check`
 

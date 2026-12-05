@@ -34,9 +34,10 @@ Everything below is inside `$FIRE`:
 | Docs pages with live specimens and their markup | `docs/<page>.html` |
 | The rules | `AGENT-RULES.md`, then `GUIDE.md` and `WRITING.md` |
 | Every class and attribute value | `docs/_ref/CLASSES.md` |
+| Zero-build Fire + Lit App Shell kit (router, `Screen`/`Section`, chrome, API, CI testing) | `packages/fire-app-shell/README.md` (`fire-design/app-shell`) |
 | CLI & MCP tools (`find`, `screen`, `snippet`, `theme`, `init`, `lint`, `lint-copy`, `review`, `propose`, `mcp`) | `scripts/fire.mjs` (`npx fire …` in a project that has installed Fire) |
 
-In a new project, run `npx fire init` to scaffold `theme.json`, `AGENTS.md` and `fire-local.css`, and `npx fire theme create` / `npx fire theme css` to generate strict-CSP theme CSS. Editors and agents can also connect directly over stdio via `npx fire mcp`.
+In a new project, run `npx fire init` to scaffold `theme.json`, `AGENTS.md` and `fire-local.css`, and `npx fire theme create` / `npx fire theme css` (add `--standalone` when `<html>` attributes cannot be set) to generate strict-CSP theme CSS. Editors and agents can also connect directly over stdio via `npx fire mcp`.
 
 ## 2. Choose the reference screen, before any markup
 
@@ -44,7 +45,7 @@ Every screen follows a reference screen. Choosing it is your job, by meaning, an
 
 1. For the screen you are building, write down the person's task in one sentence, the shape of the data (one record,
    a list, a series, a form, text) and where it is used (app, website, phone, email).
-2. Read `$FIRE/skills/fire/screens-index.md` whole (about 10 KB, never truncated): one line for each of the 49 reference
+2. Read `$FIRE/skills/fire/screens-index.md` whole (about 10 KB, never truncated): one line for each of the 51 reference
    screens, grouped by surface with its domain-neutral archetype and cross-domain analogies. Read every line — do not
    search it for a word instead, because the right screen is often one whose name you would not have guessed. (You can
    also run `npx fire screen --list`.)
@@ -87,7 +88,7 @@ Read `$FIRE/AGENT-RULES.md` before the first line and follow it. It is short, an
 `GUIDE.md` and `WRITING.md` to read for forms, loading, decisions, a public site and interface text. The rules that
 are broken most often:
 
-- No custom CSS, `style` attributes, pixel values or widths in markup. Lay out with Fire's layout parts.
+- No custom CSS, `style` attributes, pixel values or widths in markup. Lay out with Fire's layout parts. In strict module-only or zero-JS CSP frames that drop `fire/boot.js`, add `<html data-fd-preload>` (or `data-fd-preload="css"`) to avoid Chromium link-blue transition flashes.
 - Every state is built: empty, loading, error, disabled, and each state the reference screen has that applies to
   yours. Loading keeps the shell and shows a skeleton shaped like the content.
 - One primary button per view. A dangerous action is confirmed in place; a reversible one offers Undo.
@@ -95,7 +96,7 @@ are broken most often:
 
 ## 5. Check before you say it is done
 
-1. `npx fire lint <files> --copy` (or `npx fire lint-copy <files>`) and, if you wrote CSS, `npx fire lint-css <files> --prefix <yours>`. Fix every finding.
+1. `npx fire lint <files> --copy` (or `npx fire lint-copy <files>`) and, if you wrote CSS, `npx fire lint-css <files> --prefix <yours>`. In Fire + Lit consoles using `fire-design/app-shell`, also run `checkScreenContracts`, `checkApiOperationParity` / `checkRestPathParity`, and `runFireLint` from `fire-design/app-shell/testing`. Fix every finding.
 2. `npx fire review` opens every screen at 1440 and 375, light and dark, and writes a gallery. Set `"follows": "<template-id>"` on each route in `fire.review.routes` to place the reference screen side by side in the gallery and verify core states with `--states`. Fix every error.
 3. Open your screen's picture from the gallery beside the reference screen's picture and compare them region by
    region: the page head, the spacing between regions, where the primary action sits, how the list or form is held.

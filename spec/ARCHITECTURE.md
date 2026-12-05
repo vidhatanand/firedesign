@@ -26,9 +26,9 @@ fire/
   fire.css, fire.js    everything in one import each; fire.d.ts: hand-written types for the fire.js exports, the fd:* event map and the theme record
   boot.js              a classic script for <head>, after the stylesheets: restores the saved look before the first paint
   transitions.css      the opt-in page-transition rule (0.8); not imported by fire.css
-  components/*.css     one file per family, including site.css (websites, 0.8) and transitions.css (named regions, 0.8)
+  components/*.css     one file per family, including site.css (websites), transitions.css (named regions) and graph.css (fd-graph)
   js/*.js              behaviour per family; core.js, icons.js, theme.js (the theme record, pure ES module: Node and browser),
-                       palettes.js, palette-rules.js, typefaces.js, fonts.js, looks.js, initial.js, site.js, filters.js,
+                       palettes.js, palette-rules.js, typefaces.js, fonts.js, looks.js, initial.js, skeleton.js, graph.js, site.js, filters.js,
                        transitions.js, each with a .d.ts where it is exported
   email/email.js       renderEmail() for transactional email and newsletters (0.7), with examples.mjs
   elements.js          BUILT, committed: Fire's custom elements with Lit bundled in
@@ -36,7 +36,7 @@ fire/
   LICENSE-lit.txt      Lit's BSD-3-Clause licence, because elements.js bundles it
 elements/src/*.ts      Lit + TypeScript source of the custom elements
 contract/
-  fire-contract.json   GENERATED: every global token with tier, type, group, default, and the named breakpoints
+  fire-contract.json   GENERATED: every global token with tier, type, group, default, breakpoints, and machine-readable cascade (dials & media) tables
   theme.schema.json    JSON Schema of the theme record
   catalog.json         GENERATED: components, modules, classes, attribute values, elements, events, icons, tokens, templates, cards
   index.json           GENERATED: one compact entry per part (what `fire find` and the Catalogue page read)
@@ -49,8 +49,10 @@ contract/
 wrappers/react/        GENERATED components + hand-written hooks, with .d.ts
 wrappers/vue/          a plugin (isCustomElement, the v-fire directive) and GlobalComponents types
 wrappers/lit/          BUILT, committed: elements.js, Fire's custom elements importing Lit from the app (fire-design/elements/lit)
+packages/
+  fire-app-shell/      official zero-build App Shell companion kit (router, Screen/Section, chrome, api, testing, .d.ts)
 docs/                  the documentation site; docs/_ref/ holds the class reference (CLASSES.md, generated) and the vocabulary
-templates/             49 Ember screens, templates/media/ the placeholder pictures
+templates/             51 Ember screens, templates/media/ the placeholder pictures
 spec/
   ARCHITECTURE.md      this file
   EXPORT.md            how Fire markup is written in each framework (the exporter's specification)
@@ -77,7 +79,7 @@ scripts/
   lib/structure.mjs    the structural rules on a tree of plain objects: the lint and the review share them
   lint-css.mjs         lints a product's CSS and tokens against fire-contract.json (section 7)
   render-equal.mjs     compares a reference page and a candidate page (structure, computed styles, pixels)
-  fire.mjs             the `fire` command: find, lint, lint-css, render-equal, slim, review
+  fire.mjs             the `fire` command: find, screen, snippet, theme, init, lint, lint-css, lint-copy, render-equal, slim, review, propose, og, mcp
   review.mjs           `fire review`: every screen in a browser, a gallery, structure and composition checks
   slim.mjs             writes a Fire trimmed to a product's source: stylesheet, behaviour entry, fonts, report
   build-slim-map.mjs   GENERATES contract/slim-map.json: each component's stylesheet, module and what its module builds
@@ -87,7 +89,7 @@ scripts/
 
 `package.json` is a real package: `name` "fire-design", `exports` for `.` (fire/fire.js), `./css` (fire/fire.css),
 `./boot` (fire/boot.js), `./transitions.css`, `./elements`, `./elements/lit` (wrappers/lit/elements.js, Lit as an optional peer), `./theme` (fire/js/theme.js), `./react`, `./vue`,
-`./email`, `./initial`, `./looks`, `./fonts` (contract/fonts.json), `./contract`, `./catalog`, `./index`, and `./fire/*`
+`./email`, `./initial`, `./skeleton`, `./looks`, `./fonts` (contract/fonts.json), `./app-shell` (`./app-shell/css`, `/router`, `/screen`, `/chrome`, `/api`, `/testing`), `./contract`, `./catalog`, `./index`, and `./fire/*`
 for direct file access; `bin` is `fire` (scripts/fire.mjs). Development dependencies are pinned to exact versions. Consumers in other repositories depend on it by git tag (`github:vidhatanand/firedesign#v0.19.3`), and so do the
 starters in this repository, each locked to the release it ships in (`scripts/pin-starters.mjs`), so a starter copied
 out, or installed with `npm ci` anywhere, gets the same Fire. In the repository, `npm install --no-save ../..` in a

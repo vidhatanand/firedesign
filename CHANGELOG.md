@@ -2,6 +2,32 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.18.0 — 5 Dec 2026
+
+**Apple-inspired frosted glass theme layer (`data-surfaces="glass"`), a live `Glass` toggle in the Tweaks panel, a 10th named look (`frost`), and mobile fixes for the AI workbench and docs specimens.** Zero existing classes, attributes, tokens, events or behaviour exports were removed or renamed; all non-glass looks render unchanged.
+
+### Added
+- **Frosted glass surface dial (`data-surfaces="glass"`, `fire/tokens.css`, `fire/base.css`, `fire/js/theme.js`, `contract/theme.schema.json`):**
+  - New `glass` value on `data-surfaces` (and in `theme.json` under `"dials": { "surfaces": "glass" }`), combinable freely with any of Fire's 15 palettes, Tone sliders, 12 type sets, density, corners, elevation, controls and light/dark mode.
+  - Adds 8 zero-cost default tokens (`--fd-blur-sm`, `--fd-blur-md`, `--fd-blur-lg`, `--fd-surface-backdrop`, `--fd-float-backdrop`, `--fd-chrome-bg`, `--fd-section-bg`, `--fd-canvas-image`; default `none` / `var(--fd-bg)` when not in glass mode).
+  - Under `data-surfaces="glass"`, cards, tables, charts, composers, sidebars, dialogs, sheets, menus, popovers, command palettes, toasts, marketing bento/raised sections and the Tweaks panel switch to translucent frosted glass with saturated backdrop blur (`blur(20px) saturate(1.8)` / `blur(28px) saturate(1.9)`), Apple-style 1px top inner specular highlights, crystal rim borders, and a palette-reactive ambient canvas light mesh. Automatically falls back to opaque surfaces under `@media (prefers-reduced-transparency: reduce)`.
+  - Verified across all 15 palettes × 2 modes × 2 contrast levels × 4 surfaces × 3 controls in `scripts/build-palettes.mjs --check`.
+- **Tweaks panel toggle (`fire/js/tweaks.js`):** added `Glass` to **Structure → Surfaces** (`Objects | Flat | Outlined | Glass`), so anyone can toggle frosted glass live and pair it with any palette, tone or typeface.
+- **Tenth named look: `frost` (`contract/looks/named/frost.json`):** pairs `glacier` palette + `gallery` type set + `surfaces: "glass"`, `elevation: "lifted"`, `corners: 1.5` and soft `waves`/`dots` signature; previewable anywhere with `?look=frost` and in `docs/looks.html`.
+- **Docs & tests (`docs/tweaks.html`, `docs/foundations.html`, `docs/_ref/VOCABULARY.md`, `scripts/test/dials.test.mjs`, `scripts/test/looks.test.mjs`, `scripts/test/theme.test.mjs`):** added live `data-surfaces="glass"` specimen and automated Chromium + schema + contrast coverage.
+
+### Fixed
+- **AI Workbench on mobile (`fire/components/agent.css`):** fixed `.fd-workbench` trying to match itself inside `@container fd-workbench (max-width: 639.98px)` (which left it stuck in a 3-column desktop grid on phones) by switching to flex-column via `@media (max-width: 639.98px)` and `@container fd-app (max-width: 639.98px)`, and subtracted `var(--fd-tabbar-space)` from `.fd-workbench[data-fill]` and `.fd-agent[data-fill]` so composers and inline-AI bars sit cleanly above the phone tab bar.
+- **Docs specimen label overlap on narrow viewports (`docs/docs.css`):** `.doc-specimen:has(> .doc-specimen-label)` now keeps `padding-top: 36px` at `<= 900px` so buttons and controls never overlap top-left specimen labels.
+
+### Upgrading from 0.17.x (or earlier) to 0.18.0
+
+Drop-in minor release with **zero breaking changes**:
+1. **Update Fire:** bump `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.18.0"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
+2. **Rebuild slim bundles:** run `npx fire slim` so updated `tokens.css`, `agent.css` mobile workbench fixes, and `glass` surface tokens are picked up.
+3. **Opt into glass (optional):** set `data-surfaces="glass"` on `<html>`, choose **Glass** in **Tweaks → Structure → Surfaces**, set `"dials": { "surfaces": "glass" }` in `theme.json`, or preview `?look=frost`.
+4. **Coming from `0.16.x` or earlier?** Also follow the `0.17.0` upgrade notes below.
+
 ## 0.17.3 — 4 Dec 2026
 
 **Slim-build tree-shaking fix for `fd-workbench` and `fd-trace` in `fire/js/agent.js`, plus refreshed CSS budget in `starters/lit-vite`.** Apps using `chat` or `agent` without a workbench or trace waterfall no longer inherit unused workbench/trace CSS in `npx fire slim`. Zero breaking changes.

@@ -161,7 +161,8 @@ const GROUPS = [
   [/^--fd-z-/, 'layer'],
   [/^--fd-a\d+$/, 'ink-ladder'],
   [/^--fd-(fill(-\w+)?|control-line(-hover)?)$/, 'fill'],
-  [/^--fd-(surface-(edge|flush|head)|field(-hover)?|control-(bg|edge)(-hover|-active)?)$/, 'structure'],
+  [/^--fd-(surface-(edge|flush|head)|chrome-bg|section-bg|field(-hover)?|control-(bg|edge)(-hover|-active)?)$/, 'structure'],
+  [/^--fd-(blur-|surface-backdrop$|float-backdrop$|canvas-image$)/, 'glass'],
   [/^--fd-(eyebrow|section-label)-/, 'label'],
   [/^--fd-accent-\d+$/, 'accent-wash'],
   [/^--fd-(success|warning|danger|info|violet)-/, 'status'],
@@ -245,7 +246,7 @@ for (const p of PALETTES) {
 }
 
 /* ---------- The named looks ---------- */
-const LOOK_ORDER = ['steady', 'operator', 'folio', 'hearth', 'instrument', 'marquee', 'gentle', 'clear', 'nocturne'];
+const LOOK_ORDER = ['steady', 'operator', 'folio', 'hearth', 'instrument', 'marquee', 'gentle', 'clear', 'nocturne', 'frost'];
 const NAMED_DIR = path.join(ROOT, 'contract/looks/named');
 const namedFiles = fs.readdirSync(NAMED_DIR).filter((f) => f.endsWith('.json')).sort();
 if (JSON.stringify(namedFiles) !== JSON.stringify([...LOOK_ORDER].sort().map((n) => `${n}.json`))) {

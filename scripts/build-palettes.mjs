@@ -370,7 +370,7 @@ function layerOf(value, m, tokens, table) {
 }
 const onto = (layer, ground) => (layer === null ? ground : layer.hex ?? rules.over(layer.base, layer.alpha, ground));
 
-const SURFACES = ['objects', 'flat', 'outlined'];
+const SURFACES = ['objects', 'flat', 'outlined', 'glass'];
 const CONTROLS = ['soft', 'outlined', 'filled'];
 /** Every palette × contrast level × surfaces × controls, or the cases given: [{ p: { name }, level, base, surfaces, controls }]. */
 function structureCases() {
@@ -397,9 +397,9 @@ function checkStructure(cases = structureCases(), title = `${PALETTES.length} pa
           // The surface pair the value makes, as the browser resolves it on <html>.
           const tokens = { ...base };
           // Both are resolved against the pair the parent gave (the names hold it), as the browser does one element down.
-          const parent = Object.fromEntries(Object.entries(table).filter(([k]) => k !== '--fd-bg' && k !== '--fd-surface'));
-          for (const key of ['--fd-bg', '--fd-surface']) {
-            if (key in table) tokens[key] = [0, 1].map((m) => layerOf(table[key], m, base, parent).hex);
+          const parent = Object.fromEntries(Object.entries(table).filter(([k]) => k !== '--fd-bg' && k !== '--fd-surface' && k !== '--fd-surface-raised'));
+          for (const key of ['--fd-bg', '--fd-surface', '--fd-surface-raised']) {
+            if (key in table) tokens[key] = [0, 1].map((m) => onto(layerOf(table[key], m, base, parent), base['--fd-bg'][m]));
           }
           for (const m of [0, 1]) {
             const mode = m ? 'dark' : 'light';

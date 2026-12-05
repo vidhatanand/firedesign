@@ -441,6 +441,8 @@
   --fd-surface-edge: var(--fd-line-faint);   /* the edge of an object: a card, a table, a form section */
   --fd-surface-flush: var(--fd-bg);          /* an object that sits flush with the page: an interactive card */
   --fd-surface-head: var(--fd-bg);           /* the head strip of an object: a table's header row */
+  --fd-chrome-bg: var(--fd-bg);              /* persistent chrome: app sidebar, docs sidebar */
+  --fd-section-bg: var(--fd-bg);             /* page-ground sections and specimen frames */
   --fd-field: var(--fd-surface);             /* inside an input */
   --fd-field-hover: color-mix(in srgb, var(--fd-surface) 55%, var(--fd-bg-sunken));
   --fd-control-bg: var(--fd-fill);           /* the secondary button, the soft select, the filter trigger */
@@ -448,6 +450,14 @@
   --fd-control-bg-active: var(--fd-fill-active);
   --fd-control-edge: transparent;            /* their edge: none while controls are soft */
   --fd-control-edge-hover: transparent;
+
+  /* Frosted glass material: inactive (zero blur, solid canvas) until data-surfaces="glass" turns it on. */
+  --fd-blur-sm: 12px;
+  --fd-blur-md: 20px;
+  --fd-blur-lg: 28px;
+  --fd-surface-backdrop: none;
+  --fd-float-backdrop: none;
+  --fd-canvas-image: none;
 }
 
 /* ---------- Scaled tokens ----------
@@ -532,9 +542,12 @@
    Structure: four dials that change how a page is built, not its colours.
    Each is an attribute on <html> (or any subtree) with three values; the first is Fire's default and needs no
    attribute. They set the semantic tokens above, so components follow without a selector of their own.
-     data-surfaces   objects · flat · outlined     white objects with a hairline on an off-white page · tinted areas,
+     data-surfaces   objects · flat · outlined · glass
+                                                   white objects with a hairline on an off-white page · tinted areas,
                                                    no edges, separation by fill · drawn boxes: page and surface one
-                                                   colour, visible edges, inputs edged at 3:1
+                                                   colour, visible edges, inputs edged at 3:1 · frosted translucent
+                                                   glass with backdrop blur, specular top-edge highlight and ambient
+                                                   palette-tinted canvas light
      data-elevation  soft · none · lifted          today's short shadows · no shadows (floating things take an edge)
                                                    · deeper shadows, and objects lift off the page
      data-controls   soft · outlined · filled      the 4% ink wash · an edge at 3:1 on a clear fill · a stronger wash
@@ -578,6 +591,55 @@
   --fd-control-line: var(--fd-text-4);         /* 3:1 on every ground: the input's edge is how it is found */
   --fd-control-line-hover: var(--fd-text-3);
   --fd-ring: 0 0 0 2px var(--fd-bg), 0 0 0 4px var(--fd-focus);
+}
+[data-surfaces="glass"],
+[data-surfaces="glass"] [data-palette] {
+  --fd-glass-page: var(--fd-bg);
+  --fd-glass-surface: var(--fd-surface);
+  --fd-glass-raised: var(--fd-surface-raised);
+  --fd-glass-specular: light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.16));
+  --fd-glass-rim: light-dark(rgb(255 255 255 / 0.56), rgb(255 255 255 / 0.12));
+}
+[data-surfaces="glass"] > *,
+[data-surfaces="glass"] [data-palette] > * {
+  --fd-surface: light-dark(color-mix(in srgb, var(--fd-glass-surface) 74%, transparent), color-mix(in srgb, var(--fd-glass-raised) 66%, transparent));
+  --fd-surface-raised: light-dark(color-mix(in srgb, var(--fd-glass-raised) 84%, transparent), color-mix(in srgb, var(--fd-glass-raised) 78%, transparent));
+  --fd-surface-edge: light-dark(color-mix(in srgb, var(--fd-glass-surface) 50%, var(--fd-line)), color-mix(in srgb, var(--fd-ink-wash) 15%, transparent));
+  --fd-surface-flush: light-dark(color-mix(in srgb, var(--fd-glass-surface) 58%, transparent), color-mix(in srgb, var(--fd-glass-surface) 56%, transparent));
+  --fd-surface-head: light-dark(color-mix(in srgb, var(--fd-glass-surface) 56%, transparent), color-mix(in srgb, var(--fd-glass-raised) 52%, transparent));
+  --fd-chrome-bg: light-dark(color-mix(in srgb, var(--fd-glass-surface) 64%, transparent), color-mix(in srgb, var(--fd-glass-raised) 60%, transparent));
+  --fd-section-bg: transparent;
+  --fd-field: light-dark(color-mix(in srgb, var(--fd-glass-surface) 72%, transparent), color-mix(in srgb, var(--fd-glass-surface) 64%, transparent));
+  --fd-field-hover: light-dark(color-mix(in srgb, var(--fd-glass-surface) 88%, transparent), color-mix(in srgb, var(--fd-glass-raised) 76%, transparent));
+  --fd-control-bg: light-dark(color-mix(in srgb, var(--fd-glass-surface) 62%, transparent), color-mix(in srgb, var(--fd-ink-wash) 8%, transparent));
+  --fd-control-bg-hover: light-dark(color-mix(in srgb, var(--fd-glass-surface) 84%, transparent), color-mix(in srgb, var(--fd-ink-wash) 12%, transparent));
+  --fd-control-bg-active: light-dark(color-mix(in srgb, var(--fd-glass-surface) 92%, transparent), color-mix(in srgb, var(--fd-ink-wash) 16%, transparent));
+  --fd-control-edge: light-dark(color-mix(in srgb, var(--fd-ink-wash) 9%, transparent), color-mix(in srgb, var(--fd-ink-wash) 14%, transparent));
+  --fd-control-edge-hover: light-dark(color-mix(in srgb, var(--fd-ink-wash) 14%, transparent), color-mix(in srgb, var(--fd-ink-wash) 22%, transparent));
+  --fd-surface-backdrop: blur(var(--fd-blur-md)) saturate(1.8);
+  --fd-float-backdrop: blur(var(--fd-blur-lg)) saturate(1.9);
+  --fd-canvas-image:
+    radial-gradient(ellipse 80% 60% at 12% -10%, color-mix(in srgb, var(--fd-accent) 18%, transparent), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 88% 6%, color-mix(in srgb, var(--fd-info-solid) 15%, transparent), transparent 60%),
+    radial-gradient(ellipse 75% 55% at 50% 108%, color-mix(in srgb, var(--fd-violet-solid) 13%, transparent), transparent 64%);
+  --fd-shadow-object: inset 0 1px 0 var(--fd-glass-specular), inset 0 0 0 0.5px var(--fd-glass-rim), 0 6px 24px -8px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.48)), 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.32));
+  --fd-shadow-sm: inset 0 1px 0 var(--fd-glass-specular), 0 2px 8px -2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.45));
+  --fd-shadow-md: inset 0 1px 0 var(--fd-glass-specular), 0 8px 24px -6px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.55)), 0 2px 6px -2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
+  --fd-shadow-lg: inset 0 1px 0 var(--fd-glass-specular), 0 0 0 1px var(--fd-glass-rim), 0 18px 44px -10px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.72)), 0 4px 12px -4px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5));
+  --fd-shadow-xl: inset 0 1px 0 var(--fd-glass-specular), 0 0 0 1px var(--fd-glass-rim), 0 32px 72px -16px light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.82)), 0 8px 24px -8px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.6));
+  --fd-shadow-composer: inset 0 1px 0 var(--fd-glass-specular), 0 0 0 1px var(--fd-glass-rim), 0 12px 32px -12px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.65));
+  --fd-shadow-thumb: inset 0 1px 0 var(--fd-glass-specular), 0 1px 3px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5)), 0 0 0 0.5px var(--fd-glass-rim);
+  --fd-ring: 0 0 0 2px var(--fd-bg), 0 0 0 4px var(--fd-focus);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-surfaces="glass"] > *,
+  [data-surfaces="glass"] [data-palette] > * {
+    --fd-surface: var(--fd-glass-surface);
+    --fd-surface-raised: var(--fd-glass-raised);
+    --fd-chrome-bg: var(--fd-glass-page);
+    --fd-surface-backdrop: none;
+    --fd-float-backdrop: none;
+  }
 }
 
 [data-elevation="none"] {

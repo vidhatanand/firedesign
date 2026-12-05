@@ -98,7 +98,7 @@ export const DIAL_DEFAULTS = Object.freeze({
 /* The structural dials: how a page is built (objects, depth, controls, small labels), each an attribute on <html>;
    imagery (how pictures are treated) travels with them the same way. */
 export const STRUCTURE_CHOICES = Object.freeze({
-  surfaces: ['objects', 'flat', 'outlined'],
+  surfaces: ['objects', 'flat', 'outlined', 'glass'],
   elevation: ['none', 'soft', 'lifted'],
   controls: ['soft', 'outlined', 'filled'],
   headings: ['sentence', 'upper', 'mono'],
@@ -142,7 +142,7 @@ export const INPUT_TOKENS = Object.freeze([
 ]);
 export const NEUTRALS = Object.freeze(['pure', 'cool', 'warm', 'tinted']);
 export const LABELS = Object.freeze(['white', 'dark']);
-export const FIRE_VERSION = '0.17.3';
+export const FIRE_VERSION = '0.18.0';
 
 export const DEFAULT_RECORD = Object.freeze({
   contract: CONTRACT, palette: DEFAULT_PALETTE, tone: TONE_DEFAULT, type: DEFAULT_TYPEFACE, dials: DIAL_DEFAULTS,

@@ -283,7 +283,10 @@
   position: relative;
   display: flex; flex-direction: column;
   min-width: 0;
-  background: var(--fd-bg); color: var(--fd-text);
+  background-color: var(--fd-bg);
+  background-image: var(--fd-canvas-image);
+  background-attachment: fixed;
+  color: var(--fd-text);
 }
 .fd-site > main { display: block; flex: 1 0 auto; min-width: 0; }
 .fd-site[data-contained] { isolation: isolate; overflow: clip; }
@@ -308,7 +311,7 @@ body[data-site-shell=""] { visibility: hidden; animation: fd-site-reveal 0s var(
   --_site-r: calc(clamp(var(--fd-site-rhythm-min), var(--fd-site-rhythm-fluid), var(--fd-site-rhythm-max)) * var(--fd-space-scale) * var(--_site-rk));
   --_site-pt: var(--_site-r);
   --_site-pb: var(--_site-r);
-  --_site-ground: var(--fd-bg);
+  --_site-ground: var(--fd-section-bg);
   position: relative;
   min-width: 0;
   padding-block: var(--_site-pt) var(--_site-pb);
@@ -323,9 +326,9 @@ body[data-site-shell=""] { visibility: hidden; animation: fd-site-reveal 0s var(
   height: var(--fd-hairline); background: var(--fd-line);
 }
 
-.fd-site-section[data-ground="page"] { --_site-ground: var(--fd-bg); }
+.fd-site-section[data-ground="page"] { --_site-ground: var(--fd-section-bg); }
 .fd-site-section[data-ground="sunken"] { --_site-ground: var(--fd-bg-sunken); }
-.fd-site-section[data-ground="raised"] { --_site-ground: var(--fd-surface); }
+.fd-site-section[data-ground="raised"] { --_site-ground: var(--fd-surface); -webkit-backdrop-filter: var(--fd-surface-backdrop); backdrop-filter: var(--fd-surface-backdrop); }
 /* Inverse: the other colour scheme inside the section, so every token, component and contrast pair follows. */
 .fd-site-section[data-ground="inverse"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) { .fd-site-section[data-ground="inverse"] { color-scheme: light; } }
@@ -663,11 +666,13 @@ body[data-site-shell=""] { visibility: hidden; animation: fd-site-reveal 0s var(
 .fd-site-features[data-layout="bento"] .fd-site-features-items {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(var(--fd-site-cell-min), auto);
   gap: var(--fd-hairline); overflow: clip;
-  border: var(--fd-hairline) solid var(--fd-line-faint); border-radius: var(--fd-radius-2xl); background: var(--fd-line-faint);
+  border: var(--fd-hairline) solid var(--fd-surface-edge); border-radius: var(--fd-radius-2xl); background: var(--fd-line-faint);
+  box-shadow: var(--fd-shadow-object);
+  -webkit-backdrop-filter: var(--fd-surface-backdrop); backdrop-filter: var(--fd-surface-backdrop);
 }
 .fd-site-features[data-layout="bento"] .fd-site-features-item {
   position: relative; isolation: isolate; overflow: clip;
-  padding: clamp(var(--fd-space-5), 3cqi, var(--fd-space-8)); background: var(--_site-ground);
+  padding: clamp(var(--fd-space-5), 3cqi, var(--fd-space-8)); background: var(--fd-surface-flush);
 }
 .fd-site-features[data-layout="bento"] .fd-site-features-item:first-child { grid-column: span 2; grid-row: span 2; grid-template-rows: auto auto 1fr; }
 .fd-site-features[data-layout="bento"] .fd-site-features-item:nth-child(4):last-child { grid-column: 1 / -1; }

@@ -160,6 +160,7 @@
   position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0;
   background: var(--fd-surface); border: var(--fd-hairline) solid var(--fd-a12); border-radius: var(--_a-radius);
   box-shadow: var(--fd-shadow-composer);
+  -webkit-backdrop-filter: var(--fd-surface-backdrop); backdrop-filter: var(--fd-surface-backdrop);
   text-align: start;
   transition: border-color var(--fd-dur-2) var(--fd-ease-out), box-shadow var(--fd-dur-2) var(--fd-ease-out);
 }
@@ -341,6 +342,7 @@
   width: var(--fd-agent-menu-w); max-width: calc(100vw - var(--fd-agent-viewport-gap)); padding: var(--fd-space-1);
   border: 0; border-radius: var(--fd-radius-xl);
   background: var(--fd-surface-raised); color: var(--fd-text); box-shadow: var(--fd-shadow-lg);
+  -webkit-backdrop-filter: var(--fd-float-backdrop); backdrop-filter: var(--fd-float-backdrop);
   transform-origin: top left;
 }
 .fd-model-menu[data-side="top"] { transform-origin: bottom left; }
@@ -672,6 +674,7 @@
   width: var(--fd-agent-card-w); max-width: calc(100vw - var(--fd-agent-viewport-gap)); padding: var(--fd-space-3);
   border: 0; border-radius: var(--fd-radius-xl);
   background: var(--fd-surface-raised); color: var(--fd-text); box-shadow: var(--fd-shadow-lg);
+  -webkit-backdrop-filter: var(--fd-float-backdrop); backdrop-filter: var(--fd-float-backdrop);
   pointer-events: none; transform-origin: bottom center;
 }
 .fd-citation-card[popover]:not(:popover-open) { display: none; }
@@ -1126,7 +1129,7 @@
 }
 /* Without its own side column (the app shell supplies the session pane) and filling the screen under the top bar. */
 .fd-agent:not(:has(> .fd-agent-side)) { grid-template-columns: minmax(0, 1fr); }
-.fd-agent[data-fill] { height: calc(100dvh - var(--fd-topbar-h)); }
+.fd-agent[data-fill] { height: calc(100dvh - var(--fd-topbar-h) - var(--fd-tabbar-space)); }
 .fd-agent-side { min-width: 0; min-height: 0; border-inline-end: var(--fd-hairline) solid var(--fd-line-faint); }
 .fd-agent-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .fd-agent-top {
@@ -1190,6 +1193,7 @@
   overflow-y: auto; overscroll-behavior: contain;
   padding: var(--fd-space-1); border: 0; border-radius: var(--fd-radius-xl);
   background: var(--fd-surface-raised); color: var(--fd-text); box-shadow: var(--fd-shadow-lg);
+  -webkit-backdrop-filter: var(--fd-float-backdrop); backdrop-filter: var(--fd-float-backdrop);
   transform-origin: bottom left;
 }
 .fd-composer-suggest[data-side="bottom"] { transform-origin: top left; }
@@ -1281,9 +1285,9 @@
   container: fd-workbench / inline-size;
   display: grid; grid-template-columns: minmax(var(--fd-workbench-thread-min), 1fr) var(--fd-workbench-handle) minmax(var(--fd-workbench-pane-min), var(--_a-pane-w));
   width: 100%; height: 100%; min-width: 0; min-height: 0;
-  background: var(--fd-bg);
+  background: var(--fd-section-bg);
 }
-.fd-workbench[data-fill] { height: calc(100dvh - var(--fd-topbar-h)); }
+.fd-workbench[data-fill] { height: calc(100dvh - var(--fd-topbar-h) - var(--fd-tabbar-space)); }
 .fd-workbench[data-pane="open"] { grid-template-columns: minmax(var(--fd-workbench-thread-min), 1fr) var(--fd-workbench-handle) minmax(var(--fd-workbench-pane-min), var(--_a-pane-w)); }
 .fd-workbench[data-pane="closed"] { grid-template-columns: minmax(0, 1fr); }
 .fd-workbench[data-pane="closed"] > .fd-workbench-handle,
@@ -1334,11 +1338,16 @@
 .fd-workbench-pane > .fd-artifact { flex: 1 1 auto; border: 0; border-radius: 0; box-shadow: none; }
 .fd-workbench[data-view="thread"] > .fd-workbench-thread { display: flex; }
 .fd-workbench[data-view="pane"] > .fd-workbench-pane { display: flex; }
-@container fd-workbench (max-width: 639.98px) {
+@media (max-width: 639.98px) {
   .fd-workbench { display: flex; flex-direction: column; }
+}
+@container fd-app (max-width: 639.98px) {
+  .fd-workbench { display: flex; flex-direction: column; }
+}
+@container fd-workbench (max-width: 639.98px) {
   .fd-workbench:not([data-pane="closed"]) > .fd-workbench-tabs { display: flex; }
   .fd-workbench-handle { display: none; }
-  .fd-workbench-thread, .fd-workbench-pane { flex: 1 1 auto; }
+  .fd-workbench-thread, .fd-workbench-pane { flex: 1 1 auto; width: 100%; }
   .fd-workbench:not([data-view="pane"]) > .fd-workbench-pane { display: none; }
   .fd-workbench[data-view="pane"] > .fd-workbench-thread { display: none; }
 }
@@ -1366,7 +1375,7 @@
 .fd-artifact {
   display: flex; flex-direction: column; min-width: 0; min-height: 0;
   border: var(--fd-hairline) solid var(--fd-surface-edge); border-radius: var(--fd-radius-xl);
-  background: var(--fd-surface); box-shadow: var(--fd-shadow-object); overflow: hidden;
+  background: var(--fd-surface); box-shadow: var(--fd-shadow-object); -webkit-backdrop-filter: var(--fd-surface-backdrop); backdrop-filter: var(--fd-surface-backdrop); overflow: hidden;
   transition: border-color var(--fd-dur-2) var(--fd-ease-out), box-shadow var(--fd-dur-2) var(--fd-ease-out);
 }
 .fd-artifact[data-variant="panel"] { flex: 1 1 auto; }
@@ -1436,7 +1445,7 @@
   container: fd-trace / inline-size;
   display: flex; flex-direction: column; min-width: 0;
   border: var(--fd-hairline) solid var(--fd-surface-edge); border-radius: var(--fd-radius-xl);
-  background: var(--fd-surface); box-shadow: var(--fd-shadow-object); overflow: hidden;
+  background: var(--fd-surface); box-shadow: var(--fd-shadow-object); -webkit-backdrop-filter: var(--fd-surface-backdrop); backdrop-filter: var(--fd-surface-backdrop); overflow: hidden;
 }
 .fd-trace[data-variant="plain"] { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 .fd-trace-head {
@@ -1531,6 +1540,7 @@
   display: flex; flex-direction: column; width: 100%; max-width: var(--fd-inline-ai-max); min-width: 0;
   border: var(--fd-hairline) solid var(--fd-surface-edge); border-radius: var(--fd-radius-xl);
   background: var(--fd-surface-raised); color: var(--fd-text); box-shadow: var(--fd-shadow-lg);
+  -webkit-backdrop-filter: var(--fd-float-backdrop); backdrop-filter: var(--fd-float-backdrop);
   overflow: hidden;
   transition: border-color var(--fd-dur-2) var(--fd-ease-out), box-shadow var(--fd-dur-2) var(--fd-ease-out);
 }

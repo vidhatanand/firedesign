@@ -324,7 +324,8 @@ test('expandTheme: defaults leave no trace; dials and names map as Tweaks maps t
   assert.deepEqual(st.attributes, { 'data-surfaces': 'flat', 'data-elevation': 'none', 'data-controls': 'filled', 'data-headings': 'mono' });
   assert.deepEqual(Object.keys(st.tokens), PALETTE_TOKENS);
   assert.deepEqual(expandTheme({ dials: { surfaces: 'objects', elevation: 'soft', controls: 'soft', headings: 'sentence' } }).attributes, {});
-  assert.match(validateTheme({ dials: { surfaces: 'glass' } }).errors[0], /\/dials\/surfaces: must be one of "objects", "flat", "outlined"/);
+  assert.deepEqual(expandTheme({ dials: { surfaces: 'glass' } }).attributes, { 'data-surfaces': 'glass' });
+  assert.match(validateTheme({ dials: { surfaces: 'plastic' } }).errors[0], /\/dials\/surfaces: must be one of "objects", "flat", "outlined", "glass"/);
 });
 
 test('themeToCss: a stylesheet with no style attribute, on any selector', () => {

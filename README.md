@@ -15,7 +15,7 @@ Then open http://127.0.0.1:4747/docs/index.html.
 - **Docs** (`/docs/index.html`): every component, live, with a "Markup" view to copy from.
 - **Templates** (`/templates/index.html`): 49 full screens for a fictional product, Ember, built only from Fire components and grouped by surface: the app (including split AI workbench and evals/traces), signed-out and system pages, public pages, a thirteen-page website (seven product/trust pages and six for publishing) and a documentation site.
 - **Catalogue** (`/docs/catalogue.html`): every part, pattern and template, filtered by surface, with a picture of each.
-- **Tweaks**: the button in the top bar of any page. Pick a whole look (nine named looks, including `nocturne`) or a palette, bend its tone, switch the typeface, change density, corners, contrast, motion, texture and how pictures are treated. Choices are saved and follow you across pages.
+- **Tweaks**: the button in the top bar of any page. Pick a whole look (ten named looks, including `nocturne` and `frost`) or a palette, toggle frosted `Glass` surfaces, bend its tone, switch the typeface, change density, corners, contrast, motion, texture and how pictures are treated. Choices are saved and follow you across pages.
 
 ## Read next
 
@@ -79,7 +79,7 @@ Fire's HTML and CSS are the contract. Everything else is built on them, generate
 | Styles and behaviour | `fire/` | Copy it, or depend on `fire-design`. Plain CSS and ES modules, no build needed to use them. |
 | Package entries | `package.json` `exports`, `bin` | `fire-design` (`fire.js`), `/css`, `/boot`, `/transitions.css`, `/slim`, `/slim-map`, `/structure`, `/elements`, `/theme`, `/looks`, `/initial`, `/email`, `/fonts`, `/react`, `/vue`, `/contract`, `/catalog`, `/index`, `/fire/*` for any file, and the `fire` command (`find`, `screen`, `snippet`, `theme`, `init`, `lint`, `lint-css`, `lint-copy`, `render-equal`, `slim`, `review`, `propose`, `og`, `mcp`). The package also holds what an agent reads: the reference screens (`templates/`), the docs pages (`docs/`), a picture of every part (`contract/pictures/`) and the skill (`skills/fire/`). |
 | Theme record | `fire/js/theme.js`, `contract/theme.schema.json`, `contract/looks/` | A product's whole look as one JSON object: palette, tone, type, dials and signature; `paletteFrom()` makes a palette from an accent or brand colours that passes every contrast rule. `npx fire theme create\|css\|validate\|looks` wraps it from the CLI. |
-| Named looks | `contract/looks/named/`, `fire/js/looks.js`, `docs/looks.html` | Nine complete looks to start from (including `nocturne` for AI launches), far apart in palette, type and structure; `?look=<name>` previews one; `scripts/looks-check.mjs` proves every look and 40 random themes keep contrast on real screens. |
+| Named looks | `contract/looks/named/`, `fire/js/looks.js`, `docs/looks.html` | Ten complete looks to start from (including `nocturne` for AI launches and `frost` for frosted glass), far apart in palette, type and structure; `?look=<name>` previews one; `scripts/looks-check.mjs` proves every look and 40 random themes keep contrast on real screens. |
 | Looks: fonts and dials | `contract/fonts.json`, `fire/typefaces.css`, `scripts/fonts.mjs`, `fire/tokens.css` | A catalogue of 53 open-licensed font families and twelve type sets; `fonts.mjs add "<family>"` puts a family in a product. Four structural dials (surfaces, elevation, controls, headings), the signature dials (texture field, mark, cell, ramp, frame marks, intensity) and an imagery dial for a site's pictures restyle every component. |
 | Combined filter | `fire/js/filters.js`, `fire/components/data.css`, `docs/data.html#combined` | One Filter button for a table or list with many fields: a menu that searches fields and values, chips for what is set, and the rows it hides itself. For up to three fields use the filter chips. |
 | Email | `fire/email/email.js`, `docs/email.html` | `renderEmail()` writes a transactional email or a newsletter issue, HTML and text, in the product's look. |
@@ -130,7 +130,7 @@ Serve the folder over HTTP; ES modules do not load from `file://`.
 - Theme: `data-theme="light|dark"` on `<html>` or any subtree; omit it to follow the system.
 - Palette: `data-palette="volt"` recolours neutrals and accent together. Fifteen are included; `ember` is the default and needs no attribute. `data-accent` swaps only the accent.
 - Typeface: `data-type="editorial"` changes the heading, interface and mono faces together. Twelve sets are included, all open source; `geist` is the default.
-- Structure: `data-surfaces="flat|outlined"`, `data-elevation="none|lifted"`, `data-controls="outlined|filled"`, `data-headings="upper|mono"`. The signature (the generated textures and frame marks) has its own `data-signature-*` dials. Pictures: `data-imagery="mono|duotone|wash"` treats a site's pictures (natural is the default).
+- Structure: `data-surfaces="flat|outlined|glass"`, `data-elevation="none|lifted"`, `data-controls="outlined|filled"`, `data-headings="upper|mono"`. The signature (the generated textures and frame marks) has its own `data-signature-*` dials. Pictures: `data-imagery="mono|duotone|wash"` treats a site's pictures (natural is the default).
 - Density, contrast, text size: `data-density="compact|spacious"`, `data-contrast="high"`, `data-text-size="sm|lg"`.
 - Character: `--fd-radius-scale`, `--fd-space-scale`, `--fd-motion`, `--fd-texture`, `--fd-hairline` and `--fd-font-display` each retune the whole system from one value.
 
@@ -219,10 +219,10 @@ Then open `/scripts/style-diff.html?base=/.baseline&pages=templates/logs.html,do
 
 Read the **Upgrading** section of each entry in [CHANGELOG.md](CHANGELOG.md) newer than the tag your project currently pins.
 
-To upgrade from `0.16.x` (or `0.17.0`–`0.17.2`) to `0.17.3`:
+To upgrade from `0.17.x` (or `0.16.x`) to `0.18.0`:
 
-1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.17.3"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
-2. **Rebuild slim bundles (if upgrading from `0.16.x` or earlier):** run `npx fire slim` so updated CSS/JS (`nav`, `content`, `agent`, `chat`, `code`, `site`) and the `nocturne` look are picked up.
+1. **Update Fire:** change `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.18.0"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
+2. **Rebuild slim bundles:** run `npx fire slim` so updated CSS/JS (including `data-surfaces="glass"`, the `frost` look, and mobile workbench fixes) are picked up.
 3. **Pass explicit brand options to `chat.scaffold()` if needed (from `0.16.x`):** `fire/js/chat.js` no longer ships hardcoded `Ember AI` / `ember.dev` defaults; set `data-fd-brand` / `data-fd-assistant` or pass `{ title, assistant, links }` explicitly.
 4. **Run the upgraded checks:** run `npx fire lint <files> --copy`, `npx fire lint-css`, and `npx fire review`. Fix any new JSX/Vue `EXPORT.md` lint errors (bare `data-*` presence attrs in JSX → `data-x=""`, Vue `v-show` → `hidden`/`v-if`) and any `unlabeled-control` errors in `fire review`.
 5. **Refresh your agent skill:** if you copied `skills/fire/` into your project instead of symlinking it, copy it again to pick up `screens-index.md` (with domain-neutral archetypes and analogies for all 49 screens), `choose.md`, `recipes.md`, `fire screen`, `fire snippet` and `fire mcp`.

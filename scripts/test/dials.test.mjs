@@ -98,6 +98,11 @@ test('each structural value moves the tokens components read, in both themes', a
     assert.equal(outlined.cardBg, outlined.pageBg, 'outlined: page and surface are one colour');
     assert.notEqual(outlined.cardEdge, base.cardEdge, 'outlined: a stronger edge');
     assert.notEqual(outlined.inputShadow, base.inputShadow, 'outlined: a 3:1 input edge');
+    await setDials(p, { surfaces: 'glass' });
+    const glass = await probe(p);
+    const glassBackdrop = await p.evaluate(() => getComputedStyle(document.getElementById('card')).backdropFilter);
+    assert.match(glass.cardBg, /\/ 0\.\d+\)|rgba\(/, 'glass: translucent card surface');
+    assert.match(glassBackdrop, /blur/, 'glass: card applies backdrop blur');
 
     // elevation
     await setDials(p, { elevation: 'none' });
@@ -158,7 +163,7 @@ test('Tweaks holds the four dials: attributes, Copy CSS, Copy theme, Reset, the 
       const css = tweaks.toCss();
       const theme = tweaks.toTheme();
       // A value the dial does not know falls back to the default, as every other dial does.
-      tweaks.set({ surfaces: 'glass' });
+      tweaks.set({ surfaces: 'plastic' });
       const kept = root.getAttribute('data-surfaces');
       tweaks.set({ surfaces: 'flat' });
       // The panel's Structure section drives the same state.

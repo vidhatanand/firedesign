@@ -545,7 +545,7 @@ function markup() {
       `<label class="fd-switch" data-size="sm" data-label="start"><input type="checkbox" role="switch" data-tweak="contrast"${state.contrast === 'high' ? ' checked' : ''}><span class="fd-switch-track"></span><span class="fd-switch-text"><span class="fd-tweaks-label">High contrast</span></span></label>`,
     ].join(''))}
     ${section('structure', 'Structure', [
-      inlineRow('surfaces', 'Surfaces', segmented('surfaces', [['objects', 'Objects'], ['flat', 'Flat'], ['outlined', 'Outlined']])),
+      inlineRow('surfaces', 'Surfaces', segmented('surfaces', [['objects', 'Objects'], ['flat', 'Flat'], ['outlined', 'Outlined'], ['glass', 'Glass']])),
       inlineRow('elevation', 'Elevation', segmented('elevation', [['none', 'None'], ['soft', 'Soft'], ['lifted', 'Lifted']])),
       inlineRow('controls', 'Controls', segmented('controls', [['soft', 'Soft'], ['outlined', 'Outlined'], ['filled', 'Filled']])),
       inlineRow('headings', 'Headings', segmented('headings', [['sentence', 'Sentence'], ['upper', 'Upper'], ['mono', 'Mono']])),

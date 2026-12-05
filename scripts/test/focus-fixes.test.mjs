@@ -396,3 +396,73 @@ test('code.js downloadLog defaults to logs.txt instead of ember-logs.txt', async
   assert.deepEqual(filenames, ['logs.txt', 'custom.log']);
   await page.close();
 });
+
+/* ---------- 4. Issue #29: subnav focus ring on narrow screens ---------- */
+test('#29 (375px): subnav items draw an unclipped inset focus ring when horizontal scrolling is active', async () => {
+  for (const [file, navSel] of [
+    ['templates/settings.html', '.fd-subnav'],
+    ['docs/navigation.html', '.fd-cq .fd-subnav'],
+  ]) {
+    const page = await open(file, 375);
+    await page.keyboard.press('Shift');
+
+    for (const sel of [
+      `${navSel} .fd-subnav-item[aria-current="page"], ${navSel} .fd-subnav-item[aria-selected="true"]`,
+      `${navSel} .fd-subnav-item:not([aria-current="page"]):not([aria-selected="true"])`,
+    ]) {
+      const exists = await page.locator(sel).first().count();
+      if (!exists) continue;
+      await page.evaluate((s) => {
+        const el = document.querySelector(s);
+        el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        el.focus();
+      }, sel);
+      await page.waitForTimeout(50);
+      const r = await page.evaluate((s) => {
+        const item = document.querySelector(s);
+        const nav = item.closest('.fd-subnav');
+        const ir = item.getBoundingClientRect();
+        const nr = nav.getBoundingClientRect();
+        const shadow = getComputedStyle(item).boxShadow;
+        return {
+          shadow,
+          hasInset: /\binset\b/.test(shadow),
+          overflowX: getComputedStyle(nav).overflowX,
+          withinVertical: ir.top >= nr.top - 0.5 && ir.bottom <= nr.bottom + 0.5,
+        };
+      }, sel);
+      assert.equal(r.overflowX, 'auto', `${file} ${sel}: subnav scrolls horizontally at 375px`);
+      assert.equal(r.hasInset, true, `${file} ${sel}: uses inset focus ring (got: ${r.shadow})`);
+      assert.equal(r.withinVertical, true, `${file} ${sel}: sits inside subnav vertically`);
+    }
+
+    await page.close();
+  }
+});
+
+/* ---------- 5. Issue #35: fd-select hides Chromium ::picker-icon ---------- */
+test('#35: .fd-select hides Chromium customizable-select ::picker-icon so only Fire chevron renders', async () => {
+  const page = await open('docs/forms.html', 1280);
+  const res = await page.evaluate(() => {
+    const select = document.querySelector('.fd-select > select');
+    const before = {
+      appearance: getComputedStyle(select).appearance,
+      pickerDisplay: getComputedStyle(select, '::picker-icon').display,
+      pickerContent: getComputedStyle(select, '::picker-icon').content,
+    };
+    // Simulate a Chromium webview / host stylesheet that activates customizable <select>.
+    select.style.appearance = 'base-select';
+    const after = {
+      appearance: getComputedStyle(select).appearance,
+      pickerDisplay: getComputedStyle(select, '::picker-icon').display,
+      pickerContent: getComputedStyle(select, '::picker-icon').content,
+    };
+    return { before, after };
+  });
+
+  assert.equal(res.before.appearance, 'none');
+  assert.equal(res.before.pickerDisplay, 'none');
+  assert.equal(res.after.pickerDisplay, 'none', '::picker-icon stays hidden even under appearance: base-select');
+  assert.equal(res.after.pickerContent, 'none', 'no native disclosure-open triangle is painted');
+  await page.close();
+});

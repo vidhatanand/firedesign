@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,6 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '..', 'render-equal.mjs');
 const dir = path.join(here, 'fixtures', 'render');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'render-equal-'));
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const page = (n) => path.join(dir, n);
 
 function run(engine, cand, extra = []) {

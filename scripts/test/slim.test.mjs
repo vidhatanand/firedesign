@@ -15,7 +15,9 @@ import { run as renderEqual } from '../render-equal.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MINIMAL = path.join(ROOT, 'scripts/test/fixtures/slim/minimal');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'fire-slim-'));
+const tmps = [];
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'fire-slim-')); tmps.push(d); return d; };
+test.after(() => { for (const d of tmps) fs.rmSync(d, { recursive: true, force: true }); });
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'contract/slim-map.json'), 'utf8'));
 
 /** Slims a product given as { 'file.html': text, … } and returns the report and the output folder. */

@@ -99,10 +99,18 @@ test('each structural value moves the tokens components read, in both themes', a
     assert.notEqual(outlined.cardEdge, base.cardEdge, 'outlined: a stronger edge');
     assert.notEqual(outlined.inputShadow, base.inputShadow, 'outlined: a 3:1 input edge');
     await setDials(p, { surfaces: 'glass' });
+    const cdp = await p.context().newCDPSession(p);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
     const glass = await probe(p);
     const glassBackdrop = await p.evaluate(() => getComputedStyle(document.getElementById('card')).backdropFilter);
     assert.match(glass.cardBg, /\/ 0\.\d+\)|rgba\(/, 'glass: translucent card surface');
     assert.match(glassBackdrop, /blur/, 'glass: card applies backdrop blur');
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
+    const glassReduced = await probe(p);
+    const glassReducedBackdrop = await p.evaluate(() => getComputedStyle(document.getElementById('card')).backdropFilter);
+    assert.equal(glassReduced.cardBg, base.cardBg, 'glass + reduced-transparency: opaque card surface');
+    assert.equal(glassReducedBackdrop, 'none', 'glass + reduced-transparency: no backdrop blur');
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
 
     // elevation
     await setDials(p, { elevation: 'none' });

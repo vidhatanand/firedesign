@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import {
   PALETTES, PALETTE_TOKENS, STATUS_TOKENS, CHART_TOKENS, COLOUR_TOKENS, STATUS_HUES, COLOUR_RULES, CVD,
-  deriveColours, deltaE, simulate, toneTokens, getPalette, toOklch, contrast,
+  deriveColours, deltaE, format, simulate, toneTokens, getPalette, toOklch, contrast,
 } from '../../fire/js/palettes.js';
 import { colourFailures, measureColours } from '../../fire/js/palette-rules.js';
 import { paletteFrom, expandTheme, themeToCss } from '../../fire/js/theme.js';
@@ -207,4 +207,15 @@ test('fd-chart data-marks="dash": series 2–6 dashed, series 1 solid, dashed le
     assert.equal(r.table, PALETTES.length);
     await p.close();
   }
+});
+
+test('format() preserves translucent alpha up to 4 decimal places while trimming trailing zeros (#33)', () => {
+  assert.equal(format([0, 0, 0], 0.055), 'rgb(0 0 0 / 0.055)');
+  assert.equal(format([0, 0, 0], 0.045), 'rgb(0 0 0 / 0.045)');
+  assert.equal(format([0, 0, 0], 0.012), 'rgb(0 0 0 / 0.012)');
+  assert.equal(format([1, 1, 1], 0.016), 'rgb(255 255 255 / 0.016)');
+  assert.equal(format([0, 0, 0], 0.1), 'rgb(0 0 0 / 0.1)');
+  assert.equal(format([0, 0, 0], 0.28), 'rgb(0 0 0 / 0.28)');
+  assert.equal(format([0, 0, 0], 0.72), 'rgb(0 0 0 / 0.72)');
+  assert.equal(format([0, 0, 0], 1), '#000000');
 });

@@ -69,7 +69,7 @@ const byte = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255);
 /** [0..1 ×3] (+ alpha) → '#rrggbb' or 'rgb(r g b / a)'. */
 export function format(rgb, alpha = 1) {
   const [r, g, b] = rgb.map(byte);
-  if (alpha < 1) return `rgb(${r} ${g} ${b} / ${String(Number(alpha.toFixed(2)))})`;
+  if (alpha < 1) return `rgb(${r} ${g} ${b} / ${String(Number(alpha.toFixed(4)))})`;
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 

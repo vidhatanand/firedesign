@@ -2,6 +2,27 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.18.1 — 5 Dec 2026
+
+**Five bug fixes: unclipped subnav focus rings on narrow screens (#29), exact translucent alpha precision in `palettes.format()` (#33), test/starter/template hygiene (#34), no duplicate native `::picker-icon` caret on `.fd-select` in Chromium webviews (#35), and deterministic `prefers-reduced-transparency` emulation in `dials.test.mjs`.** Drop-in patch release with zero breaking changes.
+
+### Fixed
+- **Subnav focus ring clipped on narrow screens (#29, `fire/components/nav.css`):** inside `@container (max-width: 760px)`, `.fd-subnav-item:focus-visible` (including current/selected items) now uses `var(--fd-ring-inset)` instead of outset `var(--fd-ring)`, matching `.fd-tab`, `.fd-chip`, `.fd-toc-item`, and `.fd-segmented-item` so focus rings stay completely unclipped inside the horizontally scrolling `.fd-subnav` strip. Added 375px regression coverage in `scripts/test/focus-fixes.test.mjs`.
+- **Translucent alpha rounding drift in `palettes.format()` (#33, `fire/js/palettes.js`, `contract/fire-contract.json`):** increased alpha formatting precision from `toFixed(2)` to `toFixed(4)` before stripping trailing zeros, preserving half-percent and fine translucent tokens (`0.055`, `0.045`, `0.012`, `0.016`) instead of rounding them (`0.06`, `0.05`, `0.01`, `0.02`) while keeping clean values (`0.1`, `0.28`, `0.72`) identical. Added unit tests in `scripts/test/colours.test.mjs`.
+- **Test, starter, and template hygiene (#34):**
+  - Cleaned up temporary directories created during test/check runs in `scripts/test/slim.test.mjs` (`fire-slim-*`), `scripts/test/render-equal.test.mjs` (`render-equal-*`), and `starters/lit-vite/scripts/check.mjs` (`fire-check-*` when `--diff` is not passed).
+  - Updated the stale CSP comment in `starters/vue-vite/scripts/check.mjs` (noting that `render-equal` respects the page's CSP via `document.adoptedStyleSheets`).
+  - Inlined `templates/sessions.js` into a bottom `<script type="module">` in `templates/sessions.html` (and removed `templates/sessions.js`) so all 49 reference templates follow the same self-contained script convention in `<head>`.
+- **Duplicate caret on `.fd-select` in Chromium webviews (#35, `fire/components/forms.css`):** hid `.fd-select > select::picker-icon { display: none; }` so Chromium/Electron webviews with customizable `<select>` never render a native downward triangle (`▼`) beside Fire's own trailing `.fd-select::after` chevron. Added regression test coverage in `scripts/test/focus-fixes.test.mjs`.
+- **Deterministic glass test under macOS Reduce Transparency (`scripts/test/dials.test.mjs`):** explicitly emulates `prefers-reduced-transparency: no-preference` and `reduce` via CDP so the glass translucency test passes reliably on headless macOS runners and also verifies the opaque reduced-transparency fallback.
+
+### Upgrading from 0.18.0 (or earlier) to 0.18.1
+
+Drop-in patch release with **zero breaking changes**:
+1. **Update Fire:** bump `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.18.1"` and run `npm install` (or replace your vendored `fire/` folder with CSS, JS and `boot.js` together).
+2. **Rebuild slim bundles:** run `npx fire slim` to pick up the updated `.fd-subnav-item` narrow-screen inset focus ring in `nav.css` and `.fd-select > select::picker-icon` fix in `forms.css`.
+3. **Coming from `0.17.x` or earlier?** Also see the `0.18.0` and `0.17.0` notes below.
+
 ## 0.18.0 — 5 Dec 2026
 
 **Apple-inspired frosted glass theme layer (`data-surfaces="glass"`), a live `Glass` toggle in the Tweaks panel, a 10th named look (`frost`), and mobile fixes for the AI workbench and docs specimens.** Zero existing classes, attributes, tokens, events or behaviour exports were removed or renamed; all non-glass looks render unchanged.

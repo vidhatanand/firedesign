@@ -81,7 +81,7 @@ try {
   }
   console.log('bundle sizes (bytes):', JSON.stringify(sizes));
 
-  // 2. servers: the build as it ships (CSP meta in place; render-equal bypasses it for its freeze stylesheet, and the
+  // 2. servers: the build as it ships (CSP meta in place; render-equal respects it via adoptedStyleSheets, and the
   // CSP run in step 4 checks it)
   const app = async (req, res) => {
     const url = new URL(req.url, 'http://x');

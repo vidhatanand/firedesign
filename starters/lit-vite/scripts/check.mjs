@@ -417,6 +417,7 @@ try {
   await app.close();
   await compare.close();
   await ref.close();
+  if (!diffDir) fs.rmSync(reports, { recursive: true, force: true });
 }
 
 /* ------------------------------------------------------------------ 6. review */

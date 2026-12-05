@@ -2,6 +2,36 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.19.1 — 5 Dec 2026
+
+**Platform & ecosystem release: standalone `themeToCss()` + contract cascade table (`#30`), stable starter export mount contract & uniform theme record path (`#31`), CSP-safe preload flash mitigation (`#32`), and the official zero-build App Shell companion kit (`packages/fire-app-shell`).** Zero breaking changes; standalone `fire/` remains self-contained (`standalone.test.mjs` green).
+
+### Added
+- **Standalone attribute-free `themeToCss()` & machine-readable cascade table (`#30`, `fire/js/theme.js`, `scripts/build-contract.mjs`, `scripts/theme.mjs`, `contract/fire-contract.json`):**
+  - Added `themeToCss(record, { standalone: true })` (and `npx fire theme css <theme.json> --standalone`) that expands named palettes, named type sets (including metric-matched fallback `@font-face` rules and heading size steps), two-pass `data-surfaces="flat|outlined|glass"` rules (with `@media (prefers-reduced-transparency: reduce)` fallbacks and lint-safe private `--_fd-*` scratch tokens), `data-density`, `data-contrast`, `data-elevation`, `data-controls`, `data-headings`, `data-text-size`, `data-heading-case`, `data-figures`, `data-imagery`, and `data-signature-*` into self-contained CSS requiring zero `<html>` attributes.
+  - Added `contract.cascade` (`dials` and `media` tables) to `contract/fire-contract.json`, generated directly from Fire's stylesheets and kept in sync by `build-contract.mjs --check`.
+  - Updated `fire/js/texture.js` to read `--_fd-signature-*` custom properties as fallback when `data-signature-*` attributes are absent on `<html>`.
+- **Stable starter export mount contract & uniform theme record path (`#31`, `starters/lit-vite`, `starters/vue-vite`, `starters/next`, `spec/EXPORT.md`):**
+  - Added stable, zero-overhead export mount slots across all three official starters (`src/export.ts` + `src/export.css` in `lit-vite` and `vue-vite`; `app/export/page.tsx` + `app/export-slot.tsx` + `app/export.css` in `next`) and documented `"fire": { "export": { ... } }` metadata in each starter's `package.json` so external export tools never need brittle string patching of `main.ts`, `layout.tsx`, or `proxy.ts`.
+  - Standardized theme resolution across all three starters' prepare scripts (`--theme <path-or-look>`, `FIRE_THEME=<path-or-look>`, local `theme.json`, and uniform `"prepare:fire"` npm script) while preserving backwards compatibility with `look.json` and `FIRE_LOOK`.
+- **CSS-only & module-compatible Chromium link-blue flash mitigation (`#32`, `fire/tokens.css`, `fire/js/core.js`, `fire/fire.d.ts`):**
+  - Added `<html data-fd-preload>` (holds `--fd-motion: 0 !important` until `fire/js/core.js` calls `clearPreload()` after the first styled paint) for strict module-only CSP frames that cannot run classic `<script src="fire/boot.js">`.
+  - Added `<html data-fd-preload="css">` as a zero-JavaScript CSS-only fallback using a one-shot animation (`fd-preload-settle`) on `--fd-motion`.
+- **Official zero-build App Shell companion kit (`packages/fire-app-shell/`, exported as `fire-design/app-shell`):**
+  - `router.mjs`: `compileRoutes`, `matchRoute`, `splitScopedPath`, `readQuery`, `patchQuery`, `buildAppUrl`, and `createRouter` (History/query-string SPA router with link interception, prefetching, scroll restoration, and `beforeLeave` guards).
+  - `screen.mjs`: `createFireLight`, `createScreenBase`, `Section`, `mountScreen`, and abort-scoped lifecycle helpers (`listen`, `later`, `every`, `cleanup`) — enabling standalone tool console `Screen` custom elements to mount directly inside host apps.
+  - `chrome.mjs`: `syncSidebarNav`, `bindWorkspaceSwitcher`, `extractScopeId`, `createChromeHelpers` (`toast`, `busy`, sheet/dialog wrappers), and `createViewHelpers` (`icon`, `pageHead`, `skeleton`, `emptyState`, `errorState`).
+  - `api.mjs`: auth-agnostic `createApiClient` + `ApiError` (CSRF cookie/token header injection, typed error envelopes & `.fields`, pluggable 401 redirect hook, manifest operations + direct REST, `Idempotency-Key`, `If-Match`, pagination, `scoped()`).
+  - `testing.mjs` (`fire-design/app-shell/testing`): Node CI helpers (`checkApiOperationParity`, `checkRestPathParity`, `checkScreenContracts`, `runFireLint`).
+  - `app-shell.css` (`fire-design/app-shell/css`), full TypeScript declarations (`index.d.ts`, `testing.d.ts`), and `README.md`.
+
+### Upgrading from 0.19.0 to 0.19.1
+
+Drop-in patch release with **zero breaking changes**:
+1. Update `"fire-design"` to `"github:vidhatanand/firedesign#v0.19.1"` (or refresh vendored `fire/`).
+2. Sandboxed or module-only CSP frames that drop `fire/boot.js` can add `data-fd-preload` (or `data-fd-preload="css"` when zero JS runs) to `<html>`.
+3. Static theme pipelines that cannot mutate `<html>` attributes can pass `{ standalone: true }` to `themeToCss()` or `--standalone` to `npx fire theme css`.
+
 ## 0.19.0 — 5 Dec 2026
 
 **Code-intelligence & reactive developer console primitives (`#36`–`#39`, `#42`–`#47`), two new reference screens (`graph-explorer` `#40` and `code-browser` `#41`), and a green `docs-site` subnav focus assertion fix.** Zero breaking changes; all pure-CSS SVG components (`fd-proportion-bar`, `fd-tick-strip`, `fd-microbar`, `fd-score`, `fd-workbench-grid`) are registered as zero-JS in `contract/slim-map.json` and `fd-graph` lives in its own tree-shakeable `graph.css` + `graph.js` pair.

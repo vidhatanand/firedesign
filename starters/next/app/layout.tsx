@@ -2,10 +2,11 @@
 // shell, and the client component that loads Fire after hydration (spec/EXPORT.md section 11).
 import 'fire-design/css';
 import './fire-theme.css'; // themeToCss output (H1), after Fire's CSS
+import './export.css'; // optional styles for mounted export screens (#31)
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
-import { AppShell } from './app-shell';
+import { ExportSlot } from './export-slot';
 import { theme } from './fire-look';
 import { FireRuntime } from './fire-runtime';
 import { FireSprite } from './fire-sprite';
@@ -27,7 +28,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* The skip link (fd-skip): the first stop for a keyboard, to the screen's <main id="main">. */}
         <a className="fd-skip" href="#main">Skip to content</a>
         <FireSprite />
-        <AppShell>{children}</AppShell>
+        <ExportSlot>{children}</ExportSlot>
         <FireRuntime />
       </body>
     </html>

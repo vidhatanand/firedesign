@@ -1,6 +1,7 @@
 import { transition } from 'fire-design';
 import { createRouter, createWebHistory } from 'vue-router';
 import { nextTick } from 'vue';
+import { exportRoutes } from './export';
 
 declare module 'vue-router' {
   interface RouteMeta { title: string }
@@ -9,6 +10,7 @@ declare module 'vue-router' {
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
+    ...exportRoutes,
     { path: '/', redirect: '/overview' },
     { path: '/overview', component: () => import('./pages/Overview.vue'), meta: { title: 'Overview' } },
     { path: '/logs', component: () => import('./pages/Logs.vue'), meta: { title: 'Activity logs' } },

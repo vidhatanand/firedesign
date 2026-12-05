@@ -74,8 +74,8 @@ export declare function validateTheme(record: unknown): ThemeValidation;
 export declare function paletteFrom(spec: PaletteSpec): GeneratedPalette;
 /** A record → the tokens, attributes and fallback @font-face rules that make the look. Throws on an invalid record. */
 export declare function expandTheme(record?: ThemeRecord): ExpandedTheme;
-/** A record → a stylesheet: the tokens on `selector` (default ':root'), the attributes to set in its comment. Load it after fire.css. */
-export declare function themeToCss(record?: ThemeRecord, options?: { selector?: string }): string;
+/** A record → a stylesheet: the tokens on `selector` (default ':root'), the attributes to set in its comment. With `standalone: true`, attribute-driven dials are expanded into self-contained CSS rules. Load it after fire.css. */
+export declare function themeToCss(record?: ThemeRecord, options?: { selector?: string; standalone?: boolean }): string;
 /** The Tweaks state (tweaks.get()) → a full record. The theme (light / dark / system) is the viewer's and is dropped; `signature` only when not the default. */
 export declare function toThemeRecord(state?: TweaksPatch): ThemeRecord;
 /** A record → the Tweaks state it describes (for tweaks.set()). Throws for a palette spec or font families (use themeToCss). */

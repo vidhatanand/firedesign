@@ -458,3 +458,18 @@ applies.
   - V5.
   - Vue with server rendering (Nuxt) is out of scope. `@vue/server-renderer` writes nothing for `v-text` on
     `<component is="script">` and escapes quotes inside script text [E6]. Such pages should use element properties for data.
+
+## 19. Starter export mount contract & CSP-safe preload (`#31`, `#32`)
+
+External export tools mounting generated Fire screens into Fire's official starters (`starters/lit-vite`, `starters/vue-vite`, `starters/next`) do not need to patch `main.ts`, `layout.tsx`, or `proxy.ts` by string search. Each starter declares a machine-readable `"fire": { "export": { ... } }` block in `package.json`:
+
+| Starter | Mount entry | Optional CSS | Route | Theme script (`npm run prepare:fire`) |
+|---|---|---|---|---|
+| `starters/lit-vite` | `src/export.ts` (`exportRoutes`, `exportMount`) | `src/export.css` | `/export` | `scripts/prepare.mjs` (`--theme` / `FIRE_THEME` / `theme.json`) |
+| `starters/vue-vite` | `src/export.ts` (`exportRoutes`, `exportMount`) | `src/export.css` | `/export` | `scripts/build-theme.mjs` (`--theme` / `FIRE_THEME` / `theme.json` / `look.json`) |
+| `starters/next` | `app/export/page.tsx` (+ `app/export-slot.tsx`) | `app/export.css` | `/export` | `scripts/prepare-fire.mjs` (`--theme` / `FIRE_THEME` / `FIRE_LOOK` / `theme.json`) |
+
+- **Uniform theme record input:** every starter's prepare script accepts `--theme <path-or-look>` and `FIRE_THEME=<path-or-look>` (resolving a local `fire/1` JSON file, a preset palette in `contract/looks/`, or a named look in `contract/looks/named/`), and defaults to `theme.json` when present in the starter root.
+- **Standalone CSS without `<html>` attributes (`#30`):** static consumers that cannot mutate `<html>` attributes can generate self-contained CSS via `themeToCss(record, { standalone: true })` (or `npx fire theme css <theme.json> --standalone`) or read `contract.cascade` from `contract/fire-contract.json`.
+- **Sandboxed / module-only CSP frames without `boot.js` (`#32`):** set `<html data-fd-preload>` (cleared automatically by `fire/js/core.js` after the first styled paint) or `<html data-fd-preload="css">` (zero-JS CSS-only settle) so buttons and links never animate in from UA link blue.
+

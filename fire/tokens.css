@@ -727,3 +727,18 @@
     --fd-press-scale: 1 !important;
   }
 }
+
+/* Sandboxed and strict module-only CSP frames that cannot run classic <script src="fire/boot.js"> in <head> (#32):
+   - <html data-fd-preload> holds Fire's motion multiplier at 0 until fire/js/core.js removes the attribute after the
+     first styled paint, so buttons and links never animate from UA link blue when stylesheets arrive.
+   - <html data-fd-preload="css"> offers a zero-JS fallback: a one-shot animation holds --fd-motion at 0 during
+     initial stylesheet arrival and releases it automatically without script. */
+:root[data-fd-preload]:not([data-fd-preload="css"]) {
+  --fd-motion: 0 !important;
+}
+:root[data-fd-preload="css"] {
+  animation: fd-preload-settle 120ms steps(1, end) 1;
+}
+@keyframes fd-preload-settle {
+  0% { --fd-motion: 0; }
+}

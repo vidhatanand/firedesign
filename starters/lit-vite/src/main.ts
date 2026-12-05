@@ -17,10 +17,13 @@ import type { AppShell } from './shell/app-shell';
 import './shell/app-shell';
 import { startRouter } from './lib/router';
 import { routes } from './routes';
+import { exportMount } from './export';
 
-void startRouter({
-  routes,
-  outlet: document.querySelector<AppShell>('app-shell')!,
-  base: import.meta.env.BASE_URL, // Vite's `base` (vite.config.ts): the one place the app's path prefix is set
-  title: (title) => `${title} · Ember`,
-});
+if (!exportMount?.()) {
+  void startRouter({
+    routes,
+    outlet: document.querySelector<AppShell>('app-shell')!,
+    base: import.meta.env.BASE_URL, // Vite's `base` (vite.config.ts): the one place the app's path prefix is set
+    title: (title) => `${title} · Ember`,
+  });
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // fire theme: create, compile to strict-CSP CSS, validate, or inspect Fire theme records (fire/1).
 //   fire theme create [--look <name>] [--accent <#hex>] [--neutral pure|cool|warm|tinted] [--brand <name>] [--type <name>] [--out theme.json]
-//   fire theme css <theme.json> [--selector <sel>] [--out theme.css]
+//   fire theme css <theme.json> [--selector <sel>] [--standalone] [--out theme.css]
 //   fire theme validate <theme.json> [--json]
 //   fire theme looks [--json]
 // Wraps fire/js/theme.js and fire/js/looks.js directly. Zero dependencies.
@@ -12,7 +12,7 @@ import { CONTRACT, FIRE_VERSION, NEUTRALS, validateTheme, paletteFrom, themeToCs
 import { LOOKS, LOOK_NAMES, getLook } from '../fire/js/looks.js';
 
 const USAGE = `usage: fire theme create [--look <name>] [--accent <#hex>] [--neutral ${NEUTRALS.join('|')}] [--brand <name>] [--type <name>] [--out theme.json]
-       fire theme css <theme.json> [--selector :root] [--out theme.css]
+       fire theme css <theme.json> [--selector :root] [--standalone] [--out theme.css]
        fire theme validate <theme.json> [--json]
        fire theme looks [--json]`;
 
@@ -72,7 +72,7 @@ export function createTheme({ look = null, accent = null, neutral = null, brand 
 }
 
 /** Compile a theme record (object or JSON file path) to strict-CSP CSS. */
-export function themeCss(recordOrPath, { selector = ':root', cwd = process.cwd() } = {}) {
+export function themeCss(recordOrPath, { selector = ':root', standalone = false, cwd = process.cwd() } = {}) {
   const record = typeof recordOrPath === 'string'
     ? JSON.parse(fs.readFileSync(path.resolve(cwd, recordOrPath), 'utf8'))
     : recordOrPath;
@@ -83,7 +83,7 @@ export function themeCss(recordOrPath, { selector = ':root', cwd = process.cwd()
     err.errors = v.errors;
     throw err;
   }
-  return themeToCss(record, { selector });
+  return themeToCss(record, { selector, standalone });
 }
 
 /** Validate a theme record (object or JSON file path). */
@@ -172,21 +172,22 @@ export function main(argv, { cwd = process.cwd() } = {}) {
   }
 
   if (sub === 'css') {
-    let file = null, out = null, selector = ':root';
+    let file = null, out = null, selector = ':root', standalone = false;
     for (let i = 0; i < rest.length; i++) {
       const a = rest[i];
       if (a === '--out' || a === '-o') out = rest[++i];
       else if (a.startsWith('--out=')) out = a.slice(6);
       else if (a === '--selector') selector = rest[++i];
       else if (a.startsWith('--selector=')) selector = a.slice(11);
-      else if (a === '-h' || a === '--help') { console.log('usage: fire theme css <theme.json> [--selector :root] [--out theme.css]'); return 0; }
+      else if (a === '--standalone') standalone = true;
+      else if (a === '-h' || a === '--help') { console.log('usage: fire theme css <theme.json> [--selector :root] [--standalone] [--out theme.css]'); return 0; }
       else if (a.startsWith('--')) { console.error(`fire theme css: unknown option ${a}`); return 2; }
       else if (!file) file = a;
       else { console.error(`fire theme css: unexpected argument ${a}`); return 2; }
     }
     if (!file) { console.error('fire theme css: give a theme.json file'); return 2; }
     try {
-      const css = themeCss(file, { selector, cwd });
+      const css = themeCss(file, { selector, standalone, cwd });
       if (out) {
         const dest = path.resolve(cwd, out);
         fs.mkdirSync(path.dirname(dest), { recursive: true });

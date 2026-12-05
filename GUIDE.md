@@ -9,7 +9,7 @@ Read in this order: this guide, then the live docs (`npm run dev`, open `/docs/i
 | You need | Where it is |
 |---|---|
 | Every component, with markup to copy | `docs/*.html` (each specimen has a "Markup" view) |
-| Full screens to start from | `templates/*.html` (49: app screens including split AI workbench and evals/traces, decisions, settings, audit, status pages, sign-in split or centred, onboarding, 13 website pages, a docs site, the shell as plain markup); inspect any screen with `npx fire screen <id>` |
+| Full screens to start from | `templates/*.html` (51: app screens including split AI workbench, evals/traces, dependency graph explorer, code search/symbol inspector, decisions, settings, audit, status pages, sign-in split or centred, onboarding, 13 website pages, a docs site, the shell as plain markup); inspect any screen with `npx fire screen <id>` |
 | The part for a job | `npx fire find "<what you need>"` (section 8), `npx fire snippet <id> --framework html\|react\|vue\|lit` for ready-to-paste markup, the Catalogue page (`docs/catalogue.html`, with a picture of each part), or `contract/catalog.json` and `contract/index.json` |
 | The list of every class and attribute | `docs/_ref/CLASSES.md` (generated, complete); `docs/_ref/VOCABULARY.md` explains the common ones |
 | The rules of the system | `DESIGN.md` |
@@ -28,7 +28,7 @@ Fire is plain CSS and ES modules. There is no build step and no package to insta
 <script type="module" src="/fire/fire.js"></script>
 ```
 
-   Keep `boot.js` in `<head>`, after every stylesheet link (your own too). A classic script waits for the stylesheets before it, so the body is not parsed, and cannot be styled, without them. Before them, Chromium can style the page too early when you move between pages in a tab, and buttons fade in from link blue. A page without `boot.js` needs another classic script there, with no `async` or `defer`; a module script does not wait.
+   Keep `boot.js` in `<head>`, after every stylesheet link (your own too). A classic script waits for the stylesheets before it, so the body is not parsed, and cannot be styled, without them. Before them, Chromium can style the page too early when you move between pages in a tab, and buttons fade in from link blue. In sandboxed or strict module-only CSP frames where classic `boot.js` cannot run, put `data-fd-preload` on `<html>` (`fire/js/core.js` clears it after the first styled paint) or `data-fd-preload="css"` for a zero-JS CSS-only fallback.
 3. Serve over HTTP. ES modules do not load from `file://`.
 4. Copy `GUIDE.md`, `WRITING.md`, `AGENT-RULES.md`, `docs/_ref/VOCABULARY.md` and `docs/_ref/CLASSES.md` into the project too (for example into `fire-docs/`), so that people and agents working there can read the rules and look up class names without opening this repository.
 
@@ -40,8 +40,9 @@ Fire is plain CSS and ES modules. There is no build step and no package to insta
 | React and Next.js | `starters/next`, `starters/react-vite` | `fire-design/react`: `FireIcon`, `FireChart`, `FireCode`, `FireTexture`, `useFire`, `useFireEvent`, `loadFire` and the exporter's helpers `jsonForScript`, `ccAttr`, `ccText`, `ccTruthy` (`spec/EXPORT.md` section 0) |
 | Vue | `starters/vue-vite` | `fire-design/vue`: the plugin (default export, `Fire`), the `v-fire` directive (`fireDirective`), `fireRouter()`, `fireVueOptions()` for `vite.config` and `isFireElement()` |
 | Public website + static docs | `starters/site-static` | `fire-design/css`, `fire-design/boot`, `fire-design` (plain multi-page HTML sharing one `theme.json`) |
+| Zero-build Lit console app shell | `packages/fire-app-shell` | `fire-design/app-shell`, `fire-design/app-shell/css`, `fire-design/app-shell/testing` (native ESM router, light-DOM `Screen`/`Section`, chrome bindings, pluggable API client, CI route-parity helper) |
 
-Depend on Fire by tag (`"fire-design": "github:vidhatanand/firedesign#v0.19.0"`). `spec/EXPORT.md` lists every rule for writing Fire markup in each framework (presence attributes, `<template>` and JSON data, icons, events, when to call `init`, server rendering and hydration, strict CSP); follow it, or let an exporter that implements it write the code. Fire's custom elements (`fd-icon`, `fd-chart`, `fd-code`, `fd-texture`) exist for the four components that build their own DOM; each element is its component's root, so Fire's CSS applies unchanged. `fire-design/elements` bundles Lit, for a page with no build step; an app that has Lit of its own imports `fire-design/elements/lit`, the same elements on the app's Lit, so the page loads Lit once. Without a framework, everything below still applies:
+Depend on Fire by tag (`"fire-design": "github:vidhatanand/firedesign#v0.19.1"`). `spec/EXPORT.md` lists every rule for writing Fire markup in each framework (presence attributes, `<template>` and JSON data, icons, events, when to call `init`, server rendering and hydration, strict CSP); follow it, or let an exporter that implements it write the code. Fire's custom elements (`fd-icon`, `fd-chart`, `fd-code`, `fd-texture`) exist for the four components that build their own DOM; each element is its component's root, so Fire's CSS applies unchanged. `fire-design/elements` bundles Lit, for a page with no build step; an app that has Lit of its own imports `fire-design/elements/lit`, the same elements on the app's Lit, so the page loads Lit once. Without a framework, everything below still applies:
 
 **The Lit starter is the place to start an app.** Add a screen as a route in `src/routes.ts` with
 `load: () => import(…)` and import it nowhere else, so the build gives it its own file. Write links to app pages with

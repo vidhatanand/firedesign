@@ -543,7 +543,7 @@ export interface ThemeModule {
   /** Theme record → tokens, <html> attributes and notes. */
   expandTheme(record: ThemeRecord): ExpandedTheme;
   /** Theme record → a stylesheet string (a file a strict CSP allows). */
-  themeToCss(record: ThemeRecord, options?: { selector?: string }): string;
+  themeToCss(record: ThemeRecord, options?: { selector?: string; standalone?: boolean }): string;
   /** A palette from a spec; it passes the same contrast checks as the presets. */
   paletteFrom(spec: PaletteSpec): GeneratedPalette;
   /** Check a record: { ok, errors }. */
@@ -912,6 +912,8 @@ export declare function on<T extends Element = Element>(
 ): () => void;
 /** Copy each data-fd-vars="--a:1;--b:2" pair onto the element with style.setProperty (strict-CSP safe) and remove the attribute. */
 export declare function applyVars(root?: ParentNode): void;
+/** Release `<html data-fd-preload>` after the first styled paint in module-only CSP frames without fire/boot.js (#32). */
+export declare function clearPreload(root?: Element | null): void;
 /** True the first time it is called for (el, key); use to make init idempotent. */
 export declare function once(el: object, key: string): boolean;
 /** A page-unique id: `${prefix}-${n}` (prefix "fd"). */

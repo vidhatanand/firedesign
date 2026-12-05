@@ -1,4 +1,5 @@
 import type { Guard, Route } from './lib/router';
+import { exportRoutes } from './export';
 
 /** Lets the visitor in when the session has the permission; anyone else sees the no-access page. */
 const allow = (permission: string): Guard => ({ session }) => session.can(permission) || '/no-access';
@@ -12,6 +13,7 @@ const logs = () => import('./screens/logs/screen');
  * (not-found, no-access) are in the shell's chunk, as they must show when nothing else loads.
  */
 export const routes: Route[] = [
+  ...exportRoutes,
   { path: '/', redirect: '/overview' },
   { path: '/overview', tag: 'screen-overview', load: overview, title: 'Overview', label: 'Overview', icon: 'home', keys: 'g o', keywords: 'home dashboard credits' },
   { path: '/logs', tag: 'screen-logs', load: logs, title: 'Activity logs', label: 'Activity logs', icon: 'list', group: 'Team', keys: 'g l', keywords: 'requests history' },

@@ -755,9 +755,11 @@ function getAtlas(spec) {
 /** The page's signature, read from <html>: each dial is a string, or null for "auto" (the instance decides). */
 function pageSignature() {
   const root = document.documentElement;
+  const computed = getComputedStyle(root);
   const read = (key) => {
-    const value = root.getAttribute(SIGNATURE_ATTRIBUTES[key]);
-    return value && value !== 'auto' ? value : null;
+    const attr = root.getAttribute(SIGNATURE_ATTRIBUTES[key]);
+    const raw = attr ?? computed.getPropertyValue(`--_fd-signature-${key}`).trim().replace(/^["']|["']$/g, '');
+    return raw && raw !== 'auto' ? raw : null;
   };
   const cell = parseFloat(read('cell'));
   const intensity = parseFloat(read('intensity'));

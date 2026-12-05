@@ -55,6 +55,28 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined' &
   }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-fd-vars'] });
 }
 
+/** Release `<html data-fd-preload>` after the first styled paint so module-only CSP frames avoid Chromium's link-blue
+ *  button flash without classic fire/boot.js (#32). Leaves `data-fd-preload="css"` alone (it releases itself in CSS). */
+export function clearPreload(root = typeof document !== 'undefined' ? document.documentElement : null) {
+  if (!root || !root.hasAttribute?.('data-fd-preload') || root.getAttribute('data-fd-preload') === 'css') return;
+  const done = () => {
+    if (root.getAttribute('data-fd-preload') !== 'css') root.removeAttribute('data-fd-preload');
+  };
+  if (typeof requestAnimationFrame === 'function') {
+    let cleared = false;
+    const finish = () => { if (!cleared) { cleared = true; done(); } };
+    requestAnimationFrame(() => requestAnimationFrame(finish));
+    // Hidden/background frames may throttle rAF: release after a short safety bound so transitions never stay locked.
+    setTimeout(finish, 250);
+  } else {
+    done();
+  }
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => clearPreload(), { once: true });
+  else clearPreload();
+}
+
 /** True the first time it is called for (el, key); use to make init idempotent. */
 const bound = new WeakMap();
 export function once(el, key) {

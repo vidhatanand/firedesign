@@ -2,6 +2,34 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.19.3 — 5 Dec 2026
+
+**Completes `#48` in `packages/fire-app-shell` (opt-in post-navigation router hooks & delayed slow-loading skeletons), plus ecosystem polish from Pigeon, Lattice, Assay, and zero-warning template class audit cleanup.** Drop-in patch release with zero breaking changes; all new behaviors are strictly opt-in so existing `v0.19.1`–`v0.19.2` consumers render and navigate identically.
+
+### Added
+- **Opt-in post-navigation hooks in `createRouter` (`#48` §2c, `packages/fire-app-shell/router.mjs`, `router.d.ts`):**
+  - **Redirect & guard chains (`runGuards`, `maxRedirects`, `guardContext`):** executes `route.redirect` and sync/async `route.guard` chains with a configurable hop cap (default `5`), external-URL fallback via `location.assign`, and stale-navigation serial cancellation.
+  - **Quiet heading focus (`focusQuiet`, `focusTarget`, `focusOnInitial`):** accepts Fire's `focusQuiet` (from `fire/js/core.js`) to move keyboard/screen-reader focus to the new view's heading (resolving comma-separated `focusTarget` selectors in priority order) on SPA transitions without drawing a focus ring, skipping back/forward scroll restores and hash jumps.
+  - **Delayed progress bar (`pagebar`, `pagebarDelay`):** accepts Fire's `texture.pagebar` (`{ start(), done() }`) with a default `120ms` delay so fast cached navigations never flash the progress bar.
+  - **Live-region route title announcements (`announce`, `liveRegion`, `formatTitle`):** calls a custom `announce(title, state)` hook or writes to a selector/element/router-managed `.fd-sr-only[role="status"][aria-live="polite"]` announcer (cleaned up on `router.stop()`).
+  - **`ResizeObserver`-backed async scroll restoration (`asyncScrollRestore`, `scrollRestoreTimeout`):** restores `window.scrollY` on `popstate` even when async screens expand height after mount, aborting immediately on user scroll/wheel/touch/pointer/key input or timeout so it never fights the user.
+- **Opt-in delayed slow-loading skeletons & Fire presets (`#48` §4b, `packages/fire-app-shell/chrome.mjs`, `screen.mjs`, `chrome.d.ts`, `screen.d.ts`):**
+  - Added `delayedSkeleton` and `labels.slowLoading` options to `createViewHelpers` and `createScreenBase` (plus per-call `view.skeleton(kind, { delayed, lateLabel })`) emitting `<section class="fd-band" data-fd-loading="true" aria-busy="true">` with `aria-hidden="true"` on skeleton primitives and `<p class="fd-skeleton-late">` so Fire's `--fd-skeleton-delay` (`160ms`), `--fd-skeleton-late` (`6s`), and `texture.js` screen-reader status work out of the box with zero `unsafeHTML`.
+  - Extended `view.skeleton(kind)` to support all Fire skeleton presets (`table`, `card`, `grid`, `stat`, `chart`, `thread`, `hero`, `page`, `text`) alongside `list`, `detail`, `form`, `queue`, and `none`.
+- **Automatic `__Host-` CSRF cookie resolution & raw text responses (`packages/fire-app-shell/api.mjs`, `api.d.ts`):**
+  - `csrfCookie` now accepts `string | string[]` and automatically checks `__Host-<name>` before `<name>` for unprefixed cookie names, matching `__Host-` HTTPS cookies without custom closures.
+  - Added `responseType: 'text'` option on `request()` (and method helpers) for non-JSON endpoints such as raw MIME or plain-text bodies.
+
+### Fixed
+- **Clean float formatting on `fd-graph` edge weights (`fire/js/graph.js`):** finite numeric `e.weight` values now format to at most 2 decimal places (`Number(e.weight.toFixed(2))`), preventing raw f32 serialization artifacts like `0.9800000190734863` from overflowing edge labels.
+- **Stacked-table `[data-stack-only]` layout preservation (`fire/components/data.css`):** preserved `display: flex` on `.fd-row`, `.fd-stack`, `.fd-table-two`, and `.fd-table-cell` (and `display: grid` on `.fd-grid`) when `[data-stack-only]` is placed directly on them inside stacked phone tables instead of `display: revert` collapsing flex/gap.
+- **Zero class audit warnings (`templates/code-browser.html`, `templates/graph-explorer.html`):** replaced undefined `fd-list-main` / `fd-list-sub` classes with canonical `fd-list-body` / `fd-list-desc` parts, dropping `scripts/audit.mjs` `classes` warnings to `0`.
+
+### Upgrading from 0.19.2 (or earlier) to 0.19.3
+
+Drop-in patch release with **zero breaking changes**:
+1. Update `"fire-design"` to `"github:vidhatanand/firedesign#v0.19.3"` (and refresh vendored `fire/` + `packages/fire-app-shell/` files if vendoring them directly).
+
 ## 0.19.2 — 5 Dec 2026
 
 **Critical `fd-graph` SVG edge visibility fix (`#49`) and `packages/fire-app-shell` adoption polish (`#48` items 1, 2a/2b, 3, 4a/4c/4d, 5 + Touchstone rollout feedback).** Drop-in patch release with zero breaking changes.

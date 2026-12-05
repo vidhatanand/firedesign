@@ -124,7 +124,18 @@ export function createApiClient({
   const resolveCsrf = () => {
     if (typeof explicitCsrf === 'function') return explicitCsrf() || '';
     if (typeof explicitCsrf === 'string' && explicitCsrf) return explicitCsrf;
-    if (csrfCookie) return readCookie(csrfCookie);
+    if (csrfCookie) {
+      const names = Array.isArray(csrfCookie) ? csrfCookie : [csrfCookie];
+      for (const name of names) {
+        if (!name) continue;
+        if (!name.startsWith('__Host-') && !name.startsWith('__Secure-')) {
+          const hostVal = readCookie(`__Host-${name}`);
+          if (hostVal) return hostVal;
+        }
+        const val = readCookie(name);
+        if (val) return val;
+      }
+    }
     return '';
   };
 
@@ -137,11 +148,13 @@ export function createApiClient({
     idempotencyKey = null,
     retry = false,
     keepalive = false,
+    responseType = 'json',
     allowUnauthenticated = false,
   } = {}) {
     const upper = method.toUpperCase();
     const url = `${baseUrl}${rawPath}${encodeQuery(query)}`;
-    const reqHeaders = { accept: 'application/json', ...defaultHeaders, ...headers };
+    const defaultAccept = responseType === 'text' ? 'text/plain, */*' : 'application/json';
+    const reqHeaders = { accept: defaultAccept, ...defaultHeaders, ...headers };
     if (UNSAFE_METHODS.has(upper)) {
       const token = resolveCsrf();
       if (token && !reqHeaders[csrfHeader]) reqHeaders[csrfHeader] = token;
@@ -177,6 +190,8 @@ export function createApiClient({
 
       const requestId = res.headers?.get?.('x-request-id') || null;
       const text = await res.text();
+      if (res.ok && responseType === 'text') return text;
+
       let parsed = null;
       if (text) {
         try { parsed = JSON.parse(text); }

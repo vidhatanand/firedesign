@@ -156,6 +156,7 @@ export function createScreenBase({
   renderHead = null,
   renderSkeleton = null,
   renderError = null,
+  delayedSkeleton = false,
   labels = {},
 } = {}) {
   const FireLight = createFireLight({ LitElement, init });
@@ -164,11 +165,15 @@ export function createScreenBase({
     errorTitle: labels.errorTitle || 'Something went wrong',
     errorDesc: labels.errorDesc || 'The request failed. Try again.',
     retry: labels.retry || 'Try again',
+    slowLoading: labels.slowLoading ?? '',
   };
 
   const defaultHead = ({ title }) => html`<div class="fd-page-head"><div class="fd-page-head-text"><h1 class="fd-page-head-title">${title}</h1></div></div>`;
   const defaultSkeleton = (kind) => {
     if (kind === 'none') return nothing;
+    if (delayedSkeleton || copy.slowLoading) {
+      return html`<section class="fd-band" data-fd-loading="true" aria-busy="true"><div class="fd-skeleton-text" data-lines="4" aria-hidden="true"></div>${copy.slowLoading ? html`<p class="fd-skeleton-late">${copy.slowLoading}</p>` : nothing}</section>`;
+    }
     return html`<section class="fd-band" aria-hidden="true"><div class="fd-skeleton-text" data-lines="4"></div></section>`;
   };
   const defaultError = (error, { retry, title } = {}) => html`

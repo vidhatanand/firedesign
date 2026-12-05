@@ -44,6 +44,11 @@ export interface ResolvedNavigation {
   params: Record<string, string>;
 }
 
+export interface PagebarHandle {
+  start(): void;
+  done(): void;
+}
+
 export interface RouterOptions {
   routes: RouteEntry[];
   base?: string;
@@ -51,6 +56,19 @@ export interface RouterOptions {
   scoped?: boolean;
   onlyMatchedRoutes?: boolean;
   shouldIntercept?: ((anchor: Element, url: URL, resolved: ResolvedNavigation) => boolean) | null;
+  runGuards?: boolean;
+  maxRedirects?: number;
+  guardContext?: Record<string, unknown> | ((state: ResolvedNavigation) => unknown) | null;
+  focusQuiet?: ((el: Element, opts?: { preventScroll?: boolean }) => void) | null;
+  focusTarget?: string | ((state: ResolvedNavigation) => Element | null);
+  focusOnInitial?: boolean;
+  pagebar?: PagebarHandle | null;
+  pagebarDelay?: number;
+  announce?: ((title: string, state: ResolvedNavigation) => void) | null;
+  liveRegion?: boolean | string | Element | null;
+  formatTitle?: ((state: ResolvedNavigation) => string) | null;
+  asyncScrollRestore?: boolean;
+  scrollRestoreTimeout?: number;
   onNavigate?: (state: ResolvedNavigation, meta: { kind: 'initial' | 'push' | 'replace' | 'pop'; serial: number; isCurrent: () => boolean }) => void | Promise<void>;
   onError?: (error: unknown) => void;
   viewTransition?: ((update: () => Promise<void> | void, opts?: { direction?: 'forward' | 'back' }) => Promise<void> | void) | null;

@@ -146,6 +146,7 @@ export function createViewHelpers({
   nothing = '',
   iconMode = 'element',
   iconHrefPrefix = '#i-',
+  delayedSkeleton = false,
   labels = {},
 } = {}) {
   if (typeof html !== 'function') throw new TypeError('[fire-app-shell/chrome] createViewHelpers requires { html }');
@@ -154,6 +155,7 @@ export function createViewHelpers({
     errorTitle: labels.errorTitle || 'Could not load this view',
     errorDesc: labels.errorDesc || 'An unexpected error occurred.',
     retry: labels.retry || 'Try again',
+    slowLoading: labels.slowLoading ?? '',
   };
 
   const icon = (name, { size, nudge = false, cls } = {}) => (
@@ -173,33 +175,45 @@ export function createViewHelpers({
     </div>
   `;
 
-  const skeleton = (kind = 'list') => {
+  const skeleton = (kind = 'list', { delayed = delayedSkeleton, lateLabel = copy.slowLoading } = {}) => {
     if (kind === 'none') return nothing;
+    const useDelayed = Boolean(delayed || lateLabel);
+    const lateLine = lateLabel ? html`<p class="fd-skeleton-late">${lateLabel}</p>` : nothing;
+    let body;
     if (kind === 'detail') {
-      return html`
-        <section class="fd-band" aria-hidden="true">
-          <div class="fd-skeleton-text" data-lines="2"></div>
-          <div class="fd-skeleton-card"></div>
-          <div class="fd-skeleton-text" data-lines="4"></div>
-        </section>
+      body = html`
+        <div class="fd-skeleton-text" data-lines="2" aria-hidden="true"></div>
+        <div class="fd-skeleton-card" aria-hidden="true"></div>
+        <div class="fd-skeleton-text" data-lines="4" aria-hidden="true"></div>
+      `;
+    } else if (kind === 'form') {
+      body = html`
+        <div class="fd-skeleton-text" data-lines="2" aria-hidden="true"></div>
+        <div class="fd-skeleton-line" aria-hidden="true"></div>
+        <div class="fd-skeleton-line" aria-hidden="true"></div>
+        <div class="fd-skeleton-line" aria-hidden="true"></div>
+      `;
+    } else if (kind === 'table' || kind === 'card' || kind === 'grid' || kind === 'stat' || kind === 'chart' || kind === 'thread' || kind === 'hero' || kind === 'page' || kind === 'text') {
+      body = html`<div class=${`fd-skeleton-${kind}`} aria-hidden="true"></div>`;
+    } else {
+      body = html`
+        <div class="fd-skeleton-row" aria-hidden="true"></div>
+        <div class="fd-skeleton-row" aria-hidden="true"></div>
+        <div class="fd-skeleton-row" aria-hidden="true"></div>
+        <div class="fd-skeleton-row" aria-hidden="true"></div>
       `;
     }
-    if (kind === 'form') {
+    if (useDelayed) {
       return html`
-        <section class="fd-band" aria-hidden="true">
-          <div class="fd-skeleton-text" data-lines="2"></div>
-          <div class="fd-skeleton-line"></div>
-          <div class="fd-skeleton-line"></div>
-          <div class="fd-skeleton-line"></div>
+        <section class="fd-band" data-fd-loading="true" aria-busy="true">
+          ${body}
+          ${lateLine}
         </section>
       `;
     }
     return html`
       <section class="fd-band" aria-hidden="true">
-        <div class="fd-skeleton-row"></div>
-        <div class="fd-skeleton-row"></div>
-        <div class="fd-skeleton-row"></div>
-        <div class="fd-skeleton-row"></div>
+        ${body}
       </section>
     `;
   };

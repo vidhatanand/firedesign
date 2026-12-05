@@ -350,7 +350,7 @@ function showDetail(hit) {
     const peer = hit.ego.nodes.find((n) => n.id === peerId);
     const w = e.weight ?? 0.95;
     return `<button class="fd-list-row" type="button" data-hit-id="${peerId}">
-      <div class="fd-list-main"><span class="fd-list-title fd-mono">${esc(peer?.label || peerId)}</span><span class="fd-list-sub">${esc(peer?.kind || 'symbol')} · ${esc(e.label || 'rel')}</span></div>
+      <div class="fd-list-body"><span class="fd-list-title fd-mono">${esc(peer?.label || peerId)}</span><span class="fd-list-desc">${esc(peer?.kind || 'symbol')} · ${esc(e.label || 'rel')}</span></div>
       <span class="fd-score" data-size="sm" data-tone="${toneOf(w)}" data-fd-vars="--_c-score: ${w}"><span class="fd-score-bar" aria-hidden="true"><i></i></span><span class="fd-score-val">${w.toFixed(2)}</span></span>
     </button>`;
   }).join('');
@@ -368,9 +368,9 @@ function renderHits() {
   }
   content.setState(states, 'ready');
   hitsEl.innerHTML = list.map((h) => `<button class="fd-list-row" type="button" role="option" aria-selected="${h.id === activeId ? 'true' : 'false'}" data-hit-id="${h.id}">
-    <div class="fd-list-main">
+    <div class="fd-list-body">
       <div class="fd-row" data-gap="1-5"><span class="fd-list-title fd-mono">${esc(h.name)}</span><span class="fd-badge" data-variant="mono">${esc(h.kind)}</span></div>
-      <span class="fd-list-sub fd-mono">${esc(h.file)} · ${esc(h.range)}</span>
+      <span class="fd-list-desc fd-mono">${esc(h.file)} · ${esc(h.range)}</span>
     </div>
     <span class="fd-score" data-size="sm" data-tone="${toneOf(h.score)}" data-fd-vars="--_c-score: ${h.score}"><span class="fd-score-bar" aria-hidden="true"><i></i></span><span class="fd-score-val">${h.score.toFixed(2)}</span><span class="fd-score-note">${esc(h.scoreNote)}</span></span>
   </button>`).join('');

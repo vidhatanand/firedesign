@@ -266,7 +266,10 @@ export function renderGraph(el, data) {
     const d = `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`;
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2 - 7;
-    const txt = [e.label, e.weight != null ? String(e.weight) : ''].filter(Boolean).join(' · ');
+    const weightTxt = e.weight == null || e.weight === ''
+      ? ''
+      : (typeof e.weight === 'number' && Number.isFinite(e.weight) ? String(Number(e.weight.toFixed(2))) : String(e.weight));
+    const txt = [e.label, weightTxt].filter(Boolean).join(' · ');
     const setAttr = e.set ? ` data-set="${esc(e.set)}"` : '';
     const dashAttr = e.dashed ? ' data-dashed="true"' : '';
     return `<path class="fd-graph-edge" data-edge="${idx}" d="${d}"${setAttr}${dashAttr} marker-end="url(#${markerId})" />`

@@ -136,6 +136,19 @@ export function createRouter({
   scoped = false,
   onlyMatchedRoutes = false,
   shouldIntercept = null,
+  runGuards = false,
+  maxRedirects = 5,
+  guardContext = null,
+  focusQuiet = null,
+  focusTarget = 'main h1, h1, #main, main',
+  focusOnInitial = false,
+  pagebar = null,
+  pagebarDelay = 120,
+  announce = null,
+  liveRegion = null,
+  formatTitle = null,
+  asyncScrollRestore = false,
+  scrollRestoreTimeout = 0,
   onNavigate,
   onError = (err) => console.error('[fire-app-shell/router]', err),
   viewTransition = null,
@@ -146,6 +159,11 @@ export function createRouter({
   let leaveGuard = null;
   let active = false;
   let navSerial = 0;
+  let stopScrollRestore = null;
+  let ownedLiveRegion = null;
+  const restoreTimeoutMs = scrollRestoreTimeout > 0
+    ? scrollRestoreTimeout
+    : asyncScrollRestore ? 1500 : 0;
 
   const isSameApp = (url) => {
     if (url.origin !== location.origin) return false;
@@ -184,23 +202,172 @@ export function createRouter({
     }
   };
 
-  const dispatch = async (state, { kind = 'push', restoreScroll = false } = {}) => {
-    const serial = ++navSerial;
-    leaveGuard = null;
-    const work = async () => {
-      await onNavigate?.(state, { kind, serial, isCurrent: () => serial === navSerial });
-      if (serial !== navSerial) return;
-      if (restoreScroll) {
-        const y = scrollByKey.get(history.state?.fdKey);
-        if (typeof y === 'number') window.scrollTo(0, y);
-      } else if (state.hash) {
-        const target = document.getElementById(state.hash.slice(1));
-        if (target) target.scrollIntoView();
-      } else {
-        window.scrollTo(0, 0);
+  const cancelScrollRestore = () => {
+    if (stopScrollRestore) {
+      stopScrollRestore();
+      stopScrollRestore = null;
+    }
+  };
+
+  const restoreScrollPosition = (y, serial) => {
+    cancelScrollRestore();
+    window.scrollTo(0, y);
+    if (y <= 0 || restoreTimeoutMs <= 0 || Math.abs(window.scrollY - y) <= 2 || typeof ResizeObserver === 'undefined') return;
+    let done = false;
+    let observer = null;
+    let timer = null;
+    const cancelKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    const onKey = (ev) => { if (cancelKeys.has(ev.key)) cleanupRestore(); };
+    const cleanupRestore = () => {
+      if (done) return;
+      done = true;
+      observer?.disconnect();
+      if (timer !== null) clearTimeout(timer);
+      window.removeEventListener('wheel', cleanupRestore);
+      window.removeEventListener('touchstart', cleanupRestore);
+      window.removeEventListener('pointerdown', cleanupRestore);
+      window.removeEventListener('keydown', onKey);
+      if (stopScrollRestore === cleanupRestore) stopScrollRestore = null;
+    };
+    const attempt = () => {
+      if (done || serial !== navSerial) { cleanupRestore(); return; }
+      window.scrollTo(0, y);
+      if (Math.abs(window.scrollY - y) <= 2) cleanupRestore();
+    };
+    stopScrollRestore = cleanupRestore;
+    window.addEventListener('wheel', cleanupRestore, { passive: true, once: true });
+    window.addEventListener('touchstart', cleanupRestore, { passive: true, once: true });
+    window.addEventListener('pointerdown', cleanupRestore, { passive: true, once: true });
+    window.addEventListener('keydown', onKey);
+    observer = new ResizeObserver(attempt);
+    observer.observe(document.documentElement);
+    timer = setTimeout(cleanupRestore, restoreTimeoutMs);
+  };
+
+  const resolveLiveRegion = () => {
+    if (!liveRegion || typeof document === 'undefined') return null;
+    if (liveRegion === true) {
+      if (!ownedLiveRegion || !ownedLiveRegion.isConnected) {
+        ownedLiveRegion = document.createElement('div');
+        ownedLiveRegion.className = 'fd-sr-only';
+        ownedLiveRegion.setAttribute('role', 'status');
+        ownedLiveRegion.setAttribute('aria-live', 'polite');
+        ownedLiveRegion.setAttribute('aria-atomic', 'true');
+        ownedLiveRegion.setAttribute('data-fd-route-announcer', '');
+        document.body?.appendChild(ownedLiveRegion);
       }
+      return ownedLiveRegion;
+    }
+    if (typeof liveRegion === 'string') return document.querySelector(liveRegion);
+    return liveRegion;
+  };
+
+  const announceRoute = (state) => {
+    const title = typeof formatTitle === 'function'
+      ? formatTitle(state)
+      : (state.route?.title || (typeof document !== 'undefined' ? document.title : ''));
+    if (!title) return;
+    if (typeof announce === 'function') {
+      announce(title, state);
+      return;
+    }
+    const region = resolveLiveRegion();
+    if (!region) return;
+    region.textContent = '';
+    const commit = () => { region.textContent = title; };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(commit);
+    else setTimeout(commit, 0);
+  };
+
+  const runGuardChain = async (initialState, serial) => {
+    let state = initialState;
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      if (serial !== navSerial) return null;
+      let target = null;
+      if (typeof state.route?.redirect === 'string' && state.route.redirect) {
+        target = state.route.redirect;
+      } else if (typeof state.route?.guard === 'function') {
+        const arg = typeof guardContext === 'function'
+          ? guardContext(state)
+          : guardContext ? { ...guardContext, state } : state;
+        const verdict = await state.route.guard(arg);
+        if (serial !== navSerial) return null;
+        if (verdict === false) return null;
+        if (typeof verdict === 'string' && verdict) target = verdict;
+      }
+      if (!target) return state;
+      if (hop === maxRedirects) {
+        throw new Error(`[fire-app-shell/router] Redirect limit (${maxRedirects}) exceeded.`);
+      }
+      const nextUrl = new URL(target, state.url.href);
+      if (!isSameApp(nextUrl)) {
+        location.assign(nextUrl.href);
+        return null;
+      }
+      const key = history.state?.fdKey || nextKey();
+      history.replaceState({ fdKey: key }, '', nextUrl.pathname + nextUrl.search + nextUrl.hash);
+      state = resolve(nextUrl.href);
+    }
+    return state;
+  };
+
+  const dispatch = async (initialState, { kind = 'push', restoreScroll = false } = {}) => {
+    const serial = ++navSerial;
+    cancelScrollRestore();
+    leaveGuard = null;
+    let barStarted = false;
+    let barTimer = null;
+    if (pagebar && typeof pagebar.start === 'function' && kind !== 'initial') {
+      if (pagebarDelay > 0) {
+        barTimer = setTimeout(() => {
+          barTimer = null;
+          if (serial === navSerial) {
+            barStarted = true;
+            pagebar.start();
+          }
+        }, pagebarDelay);
+      } else {
+        barStarted = true;
+        pagebar.start();
+      }
+    }
+    const finishPagebar = () => {
+      if (barTimer !== null) { clearTimeout(barTimer); barTimer = null; }
+      if (barStarted) { barStarted = false; pagebar?.done?.(); }
     };
     try {
+      const state = runGuards ? await runGuardChain(initialState, serial) : initialState;
+      if (!state || serial !== navSerial) return;
+      const work = async () => {
+        await onNavigate?.(state, { kind, serial, isCurrent: () => serial === navSerial });
+        if (serial !== navSerial) return;
+        if (restoreScroll) {
+          const y = scrollByKey.get(history.state?.fdKey);
+          if (typeof y === 'number') restoreScrollPosition(y, serial);
+        } else if (state.hash) {
+          const target = document.getElementById(state.hash.slice(1));
+          if (target) target.scrollIntoView();
+        } else {
+          window.scrollTo(0, 0);
+        }
+        if (typeof focusQuiet === 'function' && !restoreScroll && !state.hash && (kind !== 'initial' || focusOnInitial)) {
+          let heading = null;
+          if (typeof focusTarget === 'function') {
+            heading = focusTarget(state);
+          } else if (typeof focusTarget === 'string') {
+            for (const sel of focusTarget.split(',')) {
+              const trimmed = sel.trim();
+              if (!trimmed) continue;
+              heading = document.querySelector(trimmed);
+              if (heading) break;
+            }
+          }
+          if (heading) focusQuiet(heading, { preventScroll: true });
+        }
+        if ((announce || liveRegion) && kind !== 'initial') {
+          announceRoute(state);
+        }
+      };
       if (typeof viewTransition === 'function' && kind !== 'initial') {
         await viewTransition(work, { direction: kind === 'pop' ? 'back' : 'forward' });
       } else {
@@ -208,6 +375,8 @@ export function createRouter({
       }
     } catch (error) {
       onError(error);
+    } finally {
+      finishPagebar();
     }
   };
 
@@ -321,6 +490,11 @@ export function createRouter({
     stop() {
       if (!active) return;
       active = false;
+      cancelScrollRestore();
+      if (ownedLiveRegion) {
+        ownedLiveRegion.remove();
+        ownedLiveRegion = null;
+      }
       document.removeEventListener('click', onClick);
       document.removeEventListener('pointerover', onHover);
       document.removeEventListener('focusin', onHover);

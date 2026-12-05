@@ -51,6 +51,7 @@ export interface ScreenLabels {
   errorTitle?: string;
   errorDesc?: string;
   retry?: string;
+  slowLoading?: string;
 }
 
 export interface ScreenInstance {
@@ -89,6 +90,7 @@ export declare function createScreenBase<T extends LitElementConstructor>(deps: 
   renderHead?: ((opts: { title?: string }) => unknown) | null;
   renderSkeleton?: ((kind: string) => unknown) | null;
   renderError?: ((error: unknown, opts?: { retry?: () => void; title?: string; size?: string }) => unknown) | null;
+  delayedSkeleton?: boolean;
   labels?: ScreenLabels;
 }): {
   FireLight: T;

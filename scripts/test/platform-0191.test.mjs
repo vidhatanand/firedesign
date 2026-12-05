@@ -452,6 +452,36 @@ test('fire-app-shell/api: CSRF injection, typed ApiError fields, 401 hook, versi
     () => oauthApi.get('/api/custom-err'),
     (err) => err instanceof ApiError && err.status === 418 && err.code === 'TEAPOT' && err.message === 'Short and stout' && err.redirecting === false,
   );
+
+  // v0.19.3: csrfCookie auto-resolves __Host-<name> & string[] lists, and responseType: 'text' returns raw text.
+  const prevDoc = globalThis.document;
+  try {
+    globalThis.document = { cookie: '__Host-imprim_csrf=host-tok-99; other=1' };
+    const textApi = createApiClient({
+      csrfCookie: 'imprim_csrf',
+      fetch: async (url, init) => {
+        calls.push({ url, init });
+        return { ok: true, status: 200, headers: new Headers(), text: async () => 'From: a@example.com\r\nSubject: Hi' };
+      },
+    });
+    const rawMime = await textApi.post('/api/raw-mime', { id: 1 }, { responseType: 'text' });
+    assert.equal(rawMime, 'From: a@example.com\r\nSubject: Hi');
+    assert.equal(calls.at(-1).init.headers['X-CSRF-Token'], 'host-tok-99', 'csrfCookie auto-checks __Host-<name>');
+    assert.equal(calls.at(-1).init.headers.accept, 'text/plain, */*');
+
+    globalThis.document = { cookie: 'fallback_csrf=plain-tok-42' };
+    const listApi = createApiClient({
+      csrfCookie: ['primary_csrf', 'fallback_csrf'],
+      fetch: async (url, init) => {
+        calls.push({ url, init });
+        return { ok: true, status: 200, headers: new Headers(), text: async () => '{}' };
+      },
+    });
+    await listApi.post('/api/check', {});
+    assert.equal(calls.at(-1).init.headers['X-CSRF-Token'], 'plain-tok-42', 'csrfCookie supports string[] fallback');
+  } finally {
+    globalThis.document = prevDoc;
+  }
 });
 
 test('fire-app-shell/chrome & screen: extractScopeId, busy guard, and browser Screen/Section/mountScreen lifecycle', async () => {
@@ -487,6 +517,19 @@ test('fire-app-shell/chrome & screen: extractScopeId, busy guard, and browser Sc
   const errHtml = svgView.errorState({}, { retry: () => {} });
   assert.match(errHtml, /Laden fehlgeschlagen/);
   assert.match(errHtml, /Erneut versuchen/);
+
+  // #48 §4b: opt-in delayed slow-loading skeletons (data-fd-loading="true" + .fd-skeleton-late) & Fire presets.
+  const defaultSkel = svgView.skeleton('list');
+  assert.doesNotMatch(defaultSkel, /data-fd-loading/, 'default skeleton remains unchanged when delayedSkeleton is off');
+  const delayedView = createViewHelpers({
+    html: rawHtml, nothing: '', delayedSkeleton: true,
+    labels: { slowLoading: 'Still loading. This is taking longer than usual.' },
+  });
+  const delayedSkel = delayedView.skeleton('table');
+  assert.match(delayedSkel, /data-fd-loading="true"/);
+  assert.match(delayedSkel, /aria-busy="true"/);
+  assert.match(delayedSkel, /class=fd-skeleton-table aria-hidden="true"/);
+  assert.match(delayedSkel, /<p class="fd-skeleton-late">Still loading\. This is taking longer than usual\.<\/p>/);
   const fakeBtn = { disabled: false, attrs: new Map(), getAttribute(k) { return this.attrs.get(k); }, setAttribute(k, v) { this.attrs.set(k, v); }, removeAttribute(k) { this.attrs.delete(k); } };
   let runs = 0;
   let release;
@@ -615,5 +658,145 @@ test('fire-app-shell/testing: route-parity, REST-path parity, screen hygiene, an
     assert.equal(lint.ok, true, JSON.stringify(lint.errors));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('fire-app-shell/router (#48 §2c): opt-in guard/redirect chains, focusQuiet, pagebar delay, liveRegion, and ResizeObserver scroll restore', async () => {
+  const { server, port } = await startStatic({
+    '/app': `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/fire/fire.css"><style>.tall { height: 2400px; }</style></head><body>
+      <main id="main"><h1 id="heading">Home</h1><div id="content" class="tall"></div></main>
+      <a id="spa-link" href="/app/slow">Slow</a>
+      <a id="ssr-link" href="/app/server-only">SSR</a>
+      <script type="module">
+        import { focusQuiet } from '/fire/fire.js';
+        import { createRouter } from '/packages/fire-app-shell/router.mjs';
+
+        const barEvents = [];
+        const errors = [];
+        const visited = [];
+        let loopCount = 0;
+
+        const router = createRouter({
+          base: '/app',
+          onlyMatchedRoutes: true,
+          runGuards: true,
+          maxRedirects: 3,
+          focusQuiet,
+          liveRegion: true,
+          asyncScrollRestore: true,
+          scrollRestoreTimeout: 800,
+          pagebar: {
+            start: () => barEvents.push('start'),
+            done: () => barEvents.push('done'),
+          },
+          pagebarDelay: 40,
+          onError: (e) => errors.push(e.message),
+          routes: [
+            { path: '/', title: 'Home' },
+            { path: '/legacy', redirect: '/app/guarded' },
+            { path: '/guarded', guard: async () => '/app/target' },
+            { path: '/blocked', guard: () => false },
+            { path: '/loop-a', redirect: '/app/loop-b' },
+            { path: '/loop-b', redirect: '/app/loop-a' },
+            { path: '/target', title: 'Target screen' },
+            { path: '/slow', title: 'Slow screen' },
+            { path: '/short', title: 'Short screen' },
+          ],
+          onNavigate: async (state) => {
+            visited.push(state.path);
+            if (state.path === '/slow') await new Promise((r) => setTimeout(r, 80));
+            const h1 = document.getElementById('heading');
+            h1.textContent = state.route?.title || state.path;
+            const content = document.getElementById('content');
+            if (state.path === '/short') {
+              content.className = '';
+            } else if (state.path === '/') {
+              // Simulate async-loading screen expanding height after popstate.
+              content.className = '';
+              setTimeout(() => { content.className = 'tall'; }, 50);
+            }
+          },
+        });
+
+        await router.start();
+        // Make initial Home tall and scroll down before navigating away.
+        document.getElementById('content').className = 'tall';
+        window.scrollTo(0, 600);
+        const scrolledBefore = window.scrollY;
+
+        // 1. Fast redirect + async guard chain (/legacy -> /guarded -> /target) should NOT trigger pagebar.
+        await router.navigate('/app/legacy');
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const afterChain = {
+          path: location.pathname,
+          focusedId: document.activeElement?.id,
+          tabIndex: document.activeElement?.getAttribute('tabindex'),
+          announcer: document.querySelector('[data-fd-route-announcer]')?.textContent,
+          barEventsAfterFast: [...barEvents],
+        };
+
+        // 2. Blocked guard returns false and does not call onNavigate.
+        const visitedBeforeBlock = visited.length;
+        await router.navigate('/app/blocked');
+        const blockedVisitedDelta = visited.length - visitedBeforeBlock;
+
+        // 3. Redirect loop triggers maxRedirects guard via onError.
+        await router.navigate('/app/loop-a');
+        const loopError = errors.at(-1) || '';
+
+        // 4. Slow route (> 40ms) triggers pagebar start + done.
+        await router.navigate('/app/slow');
+        const barEventsAfterSlow = [...barEvents];
+
+        // 5. Async scroll restoration via ResizeObserver on popstate back to '/'.
+        await router.navigate('/app/');
+        document.getElementById('content').className = 'tall';
+        window.scrollTo(0, 700);
+        await router.navigate('/app/short');
+        history.back();
+        await new Promise((r) => setTimeout(r, 220));
+        const restoredScrollY = window.scrollY;
+
+        // 6. onlyMatchedRoutes skips unmatched SSR link click (router does not call preventDefault).
+        let ssrPreventedByRouter = null;
+        window.addEventListener('click', (ev) => {
+          ssrPreventedByRouter = ev.defaultPrevented;
+          ev.preventDefault(); // stop browser from leaving test page during verification
+        }, { once: true });
+        document.getElementById('ssr-link').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+
+        router.stop();
+        const announcerRemoved = !document.querySelector('[data-fd-route-announcer]');
+        window.__routerResult = {
+          scrolledBefore, afterChain, blockedVisitedDelta, loopError, barEventsAfterSlow,
+          restoredScrollY, ssrPrevented: ssrPreventedByRouter, announcerRemoved,
+        };
+      </script>
+    </body></html>`,
+  });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 600 } });
+    const pageErrors = [];
+    page.on('pageerror', (e) => pageErrors.push(e.message));
+    await page.goto(`http://127.0.0.1:${port}/app`, { waitUntil: 'load' });
+    await page.waitForFunction(() => Boolean(window.__routerResult), null, { timeout: 6000 });
+    const r = await page.evaluate(() => window.__routerResult);
+    assert.deepEqual(pageErrors, []);
+    assert.equal(r.afterChain.path, '/app/target');
+    assert.equal(r.afterChain.focusedId, 'heading', 'focusQuiet focuses heading on SPA transition');
+    assert.equal(r.afterChain.tabIndex, '-1');
+    assert.equal(r.afterChain.announcer, 'Target screen', 'live region announces route title');
+    assert.deepEqual(r.afterChain.barEventsAfterFast, [], 'fast navigation never flashes pagebar');
+    assert.equal(r.blockedVisitedDelta, 0, 'false guard aborts navigation');
+    assert.match(r.loopError, /Redirect limit/, 'redirect loop bounded by maxRedirects');
+    assert.deepEqual(r.barEventsAfterSlow, ['start', 'done'], 'slow navigation runs pagebar start/done');
+    assert.ok(r.restoredScrollY >= 680, `ResizeObserver restored async scroll position (got ${r.restoredScrollY})`);
+    assert.equal(r.ssrPrevented, false, 'onlyMatchedRoutes leaves unmatched SSR link to browser');
+    assert.equal(r.announcerRemoved, true, 'router.stop() cleans up owned live region');
+  } finally {
+    await browser.close();
+    server.closeAllConnections();
+    server.close();
   }
 });

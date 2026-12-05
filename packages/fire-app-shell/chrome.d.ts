@@ -18,7 +18,10 @@ export interface ViewLabels {
   errorTitle?: string;
   errorDesc?: string;
   retry?: string;
+  slowLoading?: string;
 }
+
+export type SkeletonKind = 'list' | 'detail' | 'form' | 'queue' | 'none' | 'table' | 'card' | 'grid' | 'stat' | 'chart' | 'thread' | 'hero' | 'page' | 'text';
 
 export declare function syncSidebarNav(root: ParentNode | null | undefined, activeKeyOrPath: string): Element | null;
 export declare function bindWorkspaceSwitcher(switcherEl: EventTarget | null | undefined, handlers?: { onSelect?: (detail: unknown) => void; onAdd?: (detail: unknown) => void }): () => void;
@@ -40,11 +43,12 @@ export declare function createViewHelpers(deps: {
   nothing?: unknown;
   iconMode?: 'element' | 'svg';
   iconHrefPrefix?: string;
+  delayedSkeleton?: boolean;
   labels?: ViewLabels;
 }): {
   icon(name: string, opts?: { size?: string | number; nudge?: boolean; cls?: string }): unknown;
   pageHead(opts?: { title?: string; desc?: string; eyebrow?: string; actions?: unknown; size?: 'sm' | string }): unknown;
-  skeleton(kind?: 'list' | 'detail' | 'form' | 'queue' | 'none'): unknown;
+  skeleton(kind?: SkeletonKind, opts?: { delayed?: boolean; lateLabel?: string }): unknown;
   emptyState(opts?: { iconName?: string; title?: string; desc?: string; action?: unknown }): unknown;
   errorState(error: unknown, opts?: { title?: string; retry?: () => void; retryLabel?: string; size?: string }): unknown;
 };

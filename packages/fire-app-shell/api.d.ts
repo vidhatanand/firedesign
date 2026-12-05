@@ -27,6 +27,7 @@ export interface ApiRequestOptions {
   idempotencyKey?: string | null;
   retry?: boolean;
   keepalive?: boolean;
+  responseType?: 'json' | 'text';
   allowUnauthenticated?: boolean;
 }
 
@@ -41,7 +42,7 @@ export interface ApiClientOptions {
   baseUrl?: string;
   operations?: Record<string, ApiOperationSpec> | null;
   loadOperations?: (() => Promise<Record<string, ApiOperationSpec>> | Record<string, ApiOperationSpec>) | null;
-  csrfCookie?: string | null;
+  csrfCookie?: string | string[] | null;
   csrfHeader?: string;
   csrfToken?: string | (() => string) | null;
   credentials?: RequestCredentials;

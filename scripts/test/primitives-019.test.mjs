@@ -89,6 +89,40 @@ test('#36, #43, #44, #49: docs/charts.html renders fd-graph (dag, overlap, ego) 
   assert.equal(res.egoNodes, 5);
   assert.equal(res.propSegs, 5);
   assert.equal(res.ticks, 20);
+
+  // v0.19.3: raw f32 float edge weights format to max 2 decimals, and .fd-row/.fd-stack[data-stack-only] preserve flex on phone width.
+  const weightTxt = await page.evaluate(async () => {
+    const { graph } = await import('/fire/fire.js');
+    const host = document.createElement('div');
+    host.className = 'fd-graph';
+    document.body.appendChild(host);
+    graph.renderGraph(host, {
+      nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }],
+      edges: [{ from: 'a', to: 'b', label: 'calls', weight: 0.9800000190734863 }],
+    });
+    const label = host.querySelector('.fd-graph-edge-label')?.textContent?.trim();
+    host.remove();
+    return label;
+  });
+  assert.equal(weightTxt, 'calls · 0.98', 'f32 float edge weights round cleanly to at most 2 decimals');
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  const stackDisplays = await page.evaluate(() => {
+    const wrap = document.createElement('div');
+    wrap.className = 'fd-table-wrap';
+    wrap.innerHTML = `<table class="fd-table" data-stack><thead><tr><th>Item</th></tr></thead><tbody><tr><td>
+      <div class="fd-row" data-stack-only id="r12-row"><span>A</span><span>B</span></div>
+      <div class="fd-stack" data-stack-only id="r12-stack"><span>C</span><span>D</span></div>
+    </td></tr></tbody></table>`;
+    document.body.appendChild(wrap);
+    const out = {
+      row: getComputedStyle(document.getElementById('r12-row')).display,
+      stack: getComputedStyle(document.getElementById('r12-stack')).display,
+    };
+    wrap.remove();
+    return out;
+  });
+  assert.deepEqual(stackDisplays, { row: 'flex', stack: 'flex' }, 'R12: .fd-row/.fd-stack[data-stack-only] preserve flex when table stacks');
   await page.close();
 });
 

@@ -1,0 +1,155 @@
+{
+  "id": "graph",
+  "job": "Explore directed dependencies, call paths, lineage or dual-cone overlaps on an interactive canvas.",
+  "purpose": "A pan-and-zoom node-link dependency canvas styled with Fire's tokens. Renders semantic node cards with left accent stripes, typed directed SVG edges with optional labels and weights, hover and click path highlighting, keyboard edge traversal, and dual-set overlap comparison (Only A, Shared overlap, Only B). Always pair with fd-viewswitch and an accessible list or table view.",
+  "useWhen": [
+    "People need to explore multi-hop callers, callees, service topology, data lineage or blast radius visually.",
+    "Two concurrent changes need to be compared on one graph to spot shared overlap nodes and edges."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A sequential single-run CI or job workflow with parallel stages.",
+      "instead": "pipeline"
+    },
+    {
+      "when": "Nested timing spans from one execution trace.",
+      "instead": "trace"
+    },
+    {
+      "when": "Flat records with no directed edges.",
+      "instead": "table"
+    }
+  ],
+  "aka": [
+    "call graph",
+    "dependency graph",
+    "DAG viewer",
+    "lineage map",
+    "network graph",
+    "topology canvas",
+    "blast-radius graph",
+    "ego graph"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "list",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "ready",
+      "how": "default state: interactive nodes and edges rendered in .fd-graph-stage"
+    },
+    {
+      "name": "loading",
+      "how": "data-state=\"loading\" renders a centered loading state in the stage"
+    },
+    {
+      "name": "empty",
+      "how": "data-state=\"empty\" or empty nodes array shows a structured empty state"
+    },
+    {
+      "name": "compare",
+      "how": "nodes carrying set=\"a|b|both\" render the 3-bucket overlap summary bar and color-coded cones"
+    },
+    {
+      "name": "capped",
+      "how": "capped string in JSON config displays a warning banner above the stage"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-layout",
+      "value": "dag",
+      "useWhen": "Multi-hop left-to-right topological dependency or blast-radius graph."
+    },
+    {
+      "attribute": "data-layout",
+      "value": "ego",
+      "useWhen": "Compact 1-hop symbol ego graph (Callers -> Focus -> Callees & Tests)."
+    },
+    {
+      "attribute": "data-size",
+      "value": "sm",
+      "useWhen": "Compact 240px stage inside a detail panel or inspector."
+    },
+    {
+      "attribute": "data-size",
+      "value": "lg",
+      "useWhen": "Tall 480px primary canvas in a full graph explorer screen."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-graph",
+      "role": "Root container holding a <script type=\"application/json\"> config or rendered via graph.renderGraph()."
+    },
+    {
+      "class": "fd-graph-summary",
+      "role": "Optional 3-bucket overlap bar (Only A, Shared overlap, Only B) in compare mode."
+    },
+    {
+      "class": "fd-graph-stage",
+      "role": "Pan-and-zoom dot-grid viewport hosting the zoom controls, SVG edges and node cards."
+    },
+    {
+      "class": "fd-graph-controls",
+      "role": "Floating zoom-in, zoom-out, Fit and Reset toolbar."
+    },
+    {
+      "class": "fd-graph-node",
+      "role": "Interactive semantic node card (data-state=\"focus|affected|changed|overlap|muted\", data-set=\"a|b|both\")."
+    },
+    {
+      "class": "fd-graph-edge",
+      "role": "Directed SVG path connecting two nodes (data-dashed, data-set, data-active)."
+    },
+    {
+      "class": "fd-graph-foot",
+      "role": "Footer carrying the semantic legend and keyboard hint."
+    }
+  ],
+  "relation": {
+    "distinctFrom": "pipeline",
+    "because": "Use graph for arbitrary multi-hop directed dependency, call, lineage or dual-cone overlap exploration with pan/zoom and path highlighting; use pipeline for linear staged job runs."
+  },
+  "related": [
+    "pipeline",
+    "trace",
+    "viewswitch",
+    "score",
+    "table",
+    "legend"
+  ],
+  "keyboard": [
+    {
+      "keys": "ArrowRight, ArrowDown",
+      "does": "Move focus along outgoing edges to a connected downstream node."
+    },
+    {
+      "keys": "ArrowLeft, ArrowUp",
+      "does": "Move focus along incoming edges to a connected upstream node."
+    },
+    {
+      "keys": "Enter, Space",
+      "does": "Select the focused node, dim unrelated paths and fire fd:select."
+    },
+    {
+      "keys": "+, -, 0",
+      "does": "Zoom in, zoom out and fit the graph to the stage."
+    },
+    {
+      "keys": "Escape",
+      "does": "Clear active node selection and restore all edges."
+    }
+  ],
+  "example": "docs/charts.html#graph",
+  "provenance": [
+    "docs/charts.html#graph",
+    "fire/components/graph.css",
+    "fire/js/graph.js"
+  ],
+  "since": "0.19.0"
+}

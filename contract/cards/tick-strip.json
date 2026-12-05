@@ -1,0 +1,95 @@
+{
+  "id": "tick-strip",
+  "job": "Show bucketed activity cadence and bursts across a fixed time window in one slim row.",
+  "purpose": "A declarative SVG strip of evenly spaced vertical ticks (typically 20 to 48 buckets) where each bar's height reflects bucket count and its data-level classifies idle, active, peak or error intervals. Geometry stays in SVG attributes so reactive frameworks and strict-CSP apps re-render without imperative init().",
+  "useWhen": [
+    "A summary card, status header or service row shows recent request cadence, heartbeat activity or burst timing across fixed buckets.",
+    "Individual buckets need distinct visual levels (idle, active, peak, danger) rather than a single start-to-end trend colour."
+  ],
+  "avoidWhen": [
+    {
+      "when": "Readers need exact axis ticks, timestamps and hover tooltips for every point.",
+      "instead": "chart"
+    },
+    {
+      "when": "A tiny inline line or area sparkline beside a single KPI shows overall directional trend.",
+      "instead": "sparkline"
+    },
+    {
+      "when": "Two-dimensional day-by-hour density matters more than a single horizontal strip.",
+      "instead": "heatgrid"
+    }
+  ],
+  "aka": [
+    "uptime strip",
+    "cadence bars",
+    "heartbeat strip",
+    "activity histogram",
+    "status ticks"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "series"
+  ],
+  "states": [
+    {
+      "name": "active",
+      "how": "Buckets carry data-level=\"idle|active|peak|danger\" on each rect.fd-tick-strip-bar"
+    },
+    {
+      "name": "empty",
+      "how": "All buckets render at minimum baseline height with data-level=\"idle\""
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-level",
+      "value": "idle",
+      "useWhen": "A bucket has zero recorded events."
+    },
+    {
+      "attribute": "data-level",
+      "value": "active",
+      "useWhen": "A bucket has non-zero activity below the peak threshold."
+    },
+    {
+      "attribute": "data-level",
+      "value": "peak",
+      "useWhen": "A bucket reaches the top activity tier."
+    },
+    {
+      "attribute": "data-level",
+      "value": "danger",
+      "useWhen": "A bucket contains errors or degraded responses."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-tick-strip",
+      "role": "The SVG container with role=\"img\" and a summary aria-label."
+    },
+    {
+      "class": "fd-tick-strip-bar",
+      "role": "One vertical SVG rect bucket styled by data-level."
+    }
+  ],
+  "relation": {
+    "distinctFrom": "sparkline",
+    "because": "Use tick-strip for declarative per-bucket cadence levels (idle, active, peak, danger) in reactive strict-CSP views; use sparkline for a single-trend line or area beside a KPI."
+  },
+  "related": [
+    "sparkline",
+    "chart",
+    "heatgrid",
+    "card"
+  ],
+  "keyboard": [],
+  "example": "docs/charts.html#tick-strip",
+  "provenance": [
+    "docs/charts.html#tick-strip",
+    "fire/components/charts.css"
+  ],
+  "since": "0.19.0"
+}

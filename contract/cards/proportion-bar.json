@@ -1,0 +1,116 @@
+{
+  "id": "proportion-bar",
+  "job": "Show how a total splits across two to six categories in one compact horizontal bar.",
+  "purpose": "A declarative SVG stacked proportion bar paired with a wrapping tabular-figure legend. Segment widths are expressed as SVG rect attributes so strict-CSP apps and reactive frameworks update the bar on every render without inline style mutations or quota cap semantics.",
+  "useWhen": [
+    "A summary card or header shows the categorical share of requests, statuses or storage classes summing to a total.",
+    "The counts update reactively when filters change and the app runs under a strict CSP without unsafe-inline styles."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A value is measured against a quota cap with warning and danger thresholds.",
+      "instead": "meter"
+    },
+    {
+      "when": "Items are ranked from highest to lowest with individual labels and figures per row.",
+      "instead": "bars"
+    },
+    {
+      "when": "A full circular chart with a central total figure fits the card better than a slim horizontal strip.",
+      "instead": "donut"
+    }
+  ],
+  "aka": [
+    "stacked bar",
+    "segmented bar",
+    "breakdown bar",
+    "composition bar",
+    "distribution bar"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "series"
+  ],
+  "states": [
+    {
+      "name": "populated",
+      "how": "Two or more rect.fd-proportion-bar-seg elements with semantic data-tone values"
+    },
+    {
+      "name": "empty",
+      "how": "Single rect.fd-proportion-bar-seg[data-tone=\"empty\"] spanning the full viewBox when total is 0"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-tone",
+      "value": "success",
+      "useWhen": "Segment or legend swatch represents a succeeded or healthy category."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "accent",
+      "useWhen": "Segment or legend swatch represents the primary or highlighted category."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "warning",
+      "useWhen": "Segment or legend swatch represents a held, retried or queued category."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "danger",
+      "useWhen": "Segment or legend swatch represents a failed or rejected category."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "info",
+      "useWhen": "Segment or legend swatch represents an informational or reverted category."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-proportion-bar",
+      "role": "Root stack holding the SVG bar and optional legend."
+    },
+    {
+      "class": "fd-proportion-bar-track",
+      "role": "Responsive SVG track with viewBox 0 0 300 10 and role=\"img\"."
+    },
+    {
+      "class": "fd-proportion-bar-seg",
+      "role": "Individual SVG rect segment coloured by data-tone."
+    },
+    {
+      "class": "fd-proportion-bar-legend",
+      "role": "Wrapping ul listing each category with its swatch and tabular count."
+    },
+    {
+      "class": "fd-proportion-bar-item",
+      "role": "Single legend list item."
+    },
+    {
+      "class": "fd-proportion-bar-dot",
+      "role": "Circular colour swatch matching the segment data-tone."
+    }
+  ],
+  "relation": {
+    "distinctFrom": "meter",
+    "because": "Use proportion-bar for declarative SVG categorical shares summing to 100% without quota cap thresholds; use meter for consumption against a cap."
+  },
+  "related": [
+    "meter",
+    "bars",
+    "donut",
+    "card"
+  ],
+  "keyboard": [],
+  "example": "docs/charts.html#proportion-bar",
+  "provenance": [
+    "docs/charts.html#proportion-bar",
+    "fire/components/charts.css"
+  ],
+  "since": "0.19.0"
+}

@@ -82,6 +82,12 @@
   --fd-status-pill-x: 10px;                 /* where the ping starts inside a pill */
   --fd-status-pill-x-sm: 8px;
   --fd-status-sep: 3px;                     /* the dot between a status and its note */
+  /* score pill (#39) */
+  --fd-score-h: 22px;
+  --fd-score-h-sm: 18px;
+  --fd-score-bar-w: 20px;
+  --fd-score-bar-h: 4px;
+  --fd-score-sep: 3px;
   /* callout, banner */
   --fd-callout-dismiss: 24px;
   --fd-banner-min: 44px;
@@ -121,22 +127,22 @@
   --fd-queue-min-h: 560px;                  /* a queue holds this much height so the case does not jump */
 }
 
-:is(.fd-badge, .fd-tile, .fd-status, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="accent"] {
+:is(.fd-badge, .fd-tile, .fd-status, .fd-score, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="accent"] {
   --_c-c: var(--fd-accent); --_c-t: var(--fd-accent-text); --_c-bg: var(--fd-accent-8); --_c-l: var(--fd-accent-16);
 }
-:is(.fd-badge, .fd-tile, .fd-status, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="success"] {
+:is(.fd-badge, .fd-tile, .fd-status, .fd-score, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="success"] {
   --_c-c: var(--fd-success-solid); --_c-t: var(--fd-success-text); --_c-bg: var(--fd-success-bg); --_c-l: var(--fd-success-line);
 }
-:is(.fd-badge, .fd-tile, .fd-status, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="warning"] {
+:is(.fd-badge, .fd-tile, .fd-status, .fd-score, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="warning"] {
   --_c-c: var(--fd-warning-solid); --_c-t: var(--fd-warning-text); --_c-bg: var(--fd-warning-bg); --_c-l: var(--fd-warning-line);
 }
-:is(.fd-badge, .fd-tile, .fd-status, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="danger"] {
+:is(.fd-badge, .fd-tile, .fd-status, .fd-score, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="danger"] {
   --_c-c: var(--fd-danger-solid); --_c-t: var(--fd-danger-text); --_c-bg: var(--fd-danger-bg); --_c-l: var(--fd-danger-line);
 }
-:is(.fd-badge, .fd-tile, .fd-status, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="info"] {
+:is(.fd-badge, .fd-tile, .fd-status, .fd-score, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="info"] {
   --_c-c: var(--fd-info-solid); --_c-t: var(--fd-info-text); --_c-bg: var(--fd-info-bg); --_c-l: var(--fd-info-line);
 }
-:is(.fd-badge, .fd-tile, .fd-status, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="violet"] {
+:is(.fd-badge, .fd-tile, .fd-status, .fd-score, .fd-callout, .fd-banner, .fd-timeline-item, .fd-empty, .fd-avatar, .fd-impact, .fd-hold, .fd-decision-outcome)[data-tone="violet"] {
   --_c-c: var(--fd-violet-solid); --_c-t: var(--fd-violet-text); --_c-bg: var(--fd-violet-bg); --_c-l: var(--fd-violet-line);
 }
 
@@ -622,6 +628,45 @@ button.fd-tag:active, a.fd-tag:active { scale: var(--fd-press-scale); }
 }
 .fd-status[data-size="sm"] > .fd-status-note::before { margin-inline-end: var(--fd-space-1-5); }
 .fd-status[data-variant="pill"] > .fd-status-note { color: inherit; font-weight: var(--fd-weight-regular); }
+
+/* ==========================================================================
+   Score — inline confidence / relevance pill for tables and search results (#39)
+   <span class="fd-score" data-tone="high" data-fd-vars="--_c-score: 0.98">
+     <span class="fd-score-bar" aria-hidden="true"><i></i></span>
+     <span class="fd-score-val">0.98</span>
+     <span class="fd-score-note">import</span>
+   </span>
+   data-tone  neutral | high | medium | low | success | warning | danger | accent
+   data-size  sm
+   ========================================================================== */
+.fd-score {
+  --_c-c: var(--fd-text-3); --_c-t: var(--fd-text-2); --_c-bg: var(--fd-fill); --_c-l: transparent;
+  display: inline-flex; align-items: center; gap: var(--fd-space-1-5); flex: none;
+  height: var(--fd-score-h); padding-inline: var(--fd-space-2);
+  border-radius: var(--fd-radius-full);
+  background: var(--_c-bg); color: var(--_c-t); box-shadow: inset 0 0 0 var(--fd-hairline) var(--_c-l);
+  font-family: var(--fd-font-mono); font-size: var(--fd-text-xs); line-height: 1; font-weight: var(--fd-weight-label);
+  font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: middle;
+}
+.fd-score[data-size="sm"] { height: var(--fd-score-h-sm); padding-inline: var(--fd-space-1-5); gap: var(--fd-space-1); font-size: var(--fd-text-2xs); }
+.fd-score[data-tone="high"] { --_c-c: var(--fd-success-solid); --_c-t: var(--fd-success-text); --_c-bg: var(--fd-success-bg); --_c-l: var(--fd-success-line); }
+.fd-score[data-tone="medium"] { --_c-c: var(--fd-warning-solid); --_c-t: var(--fd-warning-text); --_c-bg: var(--fd-warning-bg); --_c-l: var(--fd-warning-line); }
+.fd-score[data-tone="low"] { --_c-c: var(--fd-danger-solid); --_c-t: var(--fd-danger-text); --_c-bg: var(--fd-danger-bg); --_c-l: var(--fd-danger-line); }
+.fd-score-bar {
+  flex: none; inline-size: var(--fd-score-bar-w); block-size: var(--fd-score-bar-h);
+  border-radius: var(--fd-radius-full); background: var(--fd-a12); overflow: hidden;
+}
+.fd-score-bar > i {
+  display: block; block-size: 100%;
+  inline-size: clamp(0%, calc(var(--_c-score, var(--_score, 0)) * 100%), 100%);
+  border-radius: inherit; background: var(--_c-c);
+}
+.fd-score-val { font-variant-numeric: tabular-nums; }
+.fd-score-note { display: inline-flex; align-items: center; gap: var(--fd-space-1); font-weight: var(--fd-weight-regular); color: var(--fd-text-3); }
+.fd-score-note::before {
+  content: ""; inline-size: var(--fd-score-sep); block-size: var(--fd-score-sep);
+  border-radius: var(--fd-radius-full); background: currentColor;
+}
 
 /* ==========================================================================
    Callout — a message inside content

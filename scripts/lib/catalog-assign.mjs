@@ -25,29 +25,35 @@ export const EXTRA_ROOTS = {
   'fd-file': 'Forms',                  // an uploaded file row (fd-filelist is its list)
   'fd-filters': 'Data',                 // the combined filter: one button, a menu of fields, chips (0.8)
   'fd-glyph': 'Texture & loading',
+  'fd-graph': 'Charts',                // 0.19: interactive node-edge dependency, blast-radius and overlap canvas
   'fd-initial': 'Shell',               // a dot-matrix mark drawn from a name's first letter
   'fd-inline-ai': 'Agent',
   'fd-list-detail': 'Data',           // a list beside the record it opens (one pane at a time on a phone)
   'fd-listbox': 'Forms',
   'fd-matrix': 'Forms',                // a table of switches
+  'fd-microbar': 'Data',               // 0.19: inline categorical relative-share micro-bar for table cells
   'fd-model-menu': 'Agent',
   'fd-noise': 'Texture & loading',
   'fd-notification': 'Overlays',
   'fd-option': 'Forms',                // an option row (fd-options is its list)
+  'fd-option-picker': 'Navigation',    // 0.19: categorized multi-row option-pill picker for app setup
   'fd-pagebar': 'Texture & loading',
   'fd-pending': 'Texture & loading',
   'fd-period': 'Overlays',             // the trigger of a date range with a compare band
   'fd-pick': 'Overlays',               // pickable object card
   'fd-player': 'Content',              // frame around native video
+  'fd-proportion-bar': 'Charts',       // 0.19: declarative multi-segment proportion bar with tabular legend
   'fd-reason': 'Forms',                // a disabled control and the reason it is off
   'fd-result': 'Agent',
   'fd-running': 'Shell',               // the running-now pill and its popover list
+  'fd-score': 'Content',               // 0.19: inline confidence and relevance pill
   'fd-scroller': 'Content',
   'fd-service-status': 'Shell',        // the top bar's service status
   'fd-shortcuts': 'Shell',             // the shortcut sheet's list
   'fd-swatch': 'Forms',                // a colour that is content
   'fd-tabbar': 'Shell',                // the phone tab bar
   'fd-thumb': 'Content',               // 0.13: a picture at a fixed ratio with a stand-in icon (content.css, beside the tile)
+  'fd-tick-strip': 'Charts',           // 0.19: declarative single-row bucketed activity tick strip
   'fd-tooltip': 'Overlays',            // the vocabulary lists it only as the part of data-fd-tooltip
   'fd-usage-chip': 'Agent',
   'fd-use-agent': 'Agent',
@@ -88,6 +94,8 @@ export const EXTRA_ROOTS = {
   'fd-trace': 'Agent',                 // 0.17: nested AI execution trace waterfall
   'fd-tree': 'Navigation',             // Nested lists of folder links (nav.css, nav.js).
   'fd-workbench': 'Agent',             // 0.17: resizable split AI workspace (thread + artifact pane)
+  'fd-workbench-grid': 'Shell',        // 0.19: asymmetric 62/38 in-band stage + sticky inspector rail
+  'fd-workspace-switcher': 'Shell',    // 0.19: sidebar workspace/project switcher with live status and quick-add
 };
 
 /** Classes (and their dash-descendants) that are parts of another component: class -> root of the component.
@@ -136,13 +144,14 @@ export const PART_OF = {
   'fd-site-refs': 'fd-site-article',     // 0.8: the reference list
   'fd-doc-step': 'fd-doc-steps',         // 0.13: the numbered steps are their own component (no behaviour: a site's steps rail
                                          // must not keep docsite.js in a slim build); before, the steps joined doc and doc-setup
+  'fd-workspace': 'fd-workspace-switcher', // 0.19: parts of the sidebar workspace switcher (trigger, meta, popover, list, item, foot)
 };
 
 /** Component ids that differ from the root class without its `fd-` (the vocabulary says Buttons, the class is btn). */
 export const ID_ALIASES = { 'fd-btn': 'button' };
 
 /** Kind of a component. Default: `layout` in the Layout family, otherwise `component`. */
-export const PATTERNS = new Set(['fd-agent', 'fd-workbench', 'fd-form-section', 'fd-screen', 'fd-playground', 'fd-preview', 'fd-queue', 'fd-states', 'fd-site', 'fd-site-container', 'fd-site-head']);
+export const PATTERNS = new Set(['fd-agent', 'fd-workbench', 'fd-workbench-grid', 'fd-workspace-switcher', 'fd-form-section', 'fd-screen', 'fd-playground', 'fd-preview', 'fd-queue', 'fd-states', 'fd-site', 'fd-site-container', 'fd-site-head']);
 
 /** Families whose roots are website sections (kind `section`), except the roots that are PATTERNS (the foundation). */
 export const SECTION_FAMILIES = new Set(['Website']);
@@ -175,7 +184,7 @@ export const FAMILY_PAGES = {
 
 /** The behaviour module whose header documents the events of a family. */
 export const FAMILY_MODULES = {
-  Agent: ['agent'], Chat: ['chat'], Charts: ['charts'], Code: ['code'], Content: ['content'], Data: ['data', 'filters'],
+  Agent: ['agent'], Chat: ['chat'], Charts: ['charts', 'graph'], Code: ['code'], Content: ['content'], Data: ['data', 'filters'],
   Documentation: ['docsite'], Forms: ['forms'], Navigation: ['nav'], Overlays: ['overlays'], Shell: ['shell'],
   'Texture & loading': ['texture'], Tweaks: ['tweaks'], Website: ['site'],
 };

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en" data-fd-surface="app" data-fd-transition="fade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code search and symbols · Ember</title>
+<link rel="stylesheet" href="../fire/fire.css">
+<link rel="stylesheet" href="../fire/transitions.css">
+<script src="../fire/boot.js"></script>
+<script type="module" blocking="render" src="../fire/fire.js"></script>
+<script type="module" blocking="render" src="./shell.js"></script>
+</head>
+<body data-shell data-active="search" data-title="Search and symbols">
+<main class="fd-page" id="main" tabindex="-1">
+  <div class="fd-frame">
+    <!-- 1. Page head -->
+    <section class="fd-band fd-rise" data-pad="sm" aria-label="Page head">
+      <div class="fd-page-head">
+        <div class="fd-page-head-text">
+          <h1 class="fd-page-head-title">Search and symbols</h1>
+          <p class="fd-page-head-desc">Locate symbols across indexed repositories, inspect annotated source lines and jump to immediate callers or tests.</p>
+        </div>
+        <div class="fd-page-head-actions">
+          <span class="fd-status" data-variant="pill" data-size="sm" data-tone="success">Indexed<span class="fd-status-note">main · 70e0093</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Search & facet toolbar -->
+    <section class="fd-band fd-rise" data-pad="sm" data-fd-vars="--fd-i: 1" aria-label="Search controls">
+      <div class="fd-toolbar">
+        <label class="fd-search fd-toolbar-search" data-size="sm">
+          <i data-icon="search"></i>
+          <input class="fd-search-input" id="cb-query" type="search" value="tax rounding" placeholder="Search intent, symbol or file path…" aria-label="Search symbols">
+        </label>
+        <div class="fd-segmented" id="cb-mode" data-size="sm" role="radiogroup" aria-label="Search mode">
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="context">Context</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="locate">Locate</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="symbol">Symbol</button>
+        </div>
+        <div class="fd-segmented" id="cb-kind" data-size="sm" role="radiogroup" aria-label="Symbol kind">
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="all">All</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="function">Function</button>
+          <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="test">Test</button>
+        </div>
+        <div class="fd-toolbar-end">
+          <button class="fd-btn" type="button" data-size="sm" id="cb-tree-toggle" aria-pressed="false"><i data-icon="folder"></i><span>Files tree</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Split browser: ranked hits on left, annotated source + ego graph on right -->
+    <section class="fd-band fd-rise" data-pad="sm" data-fd-vars="--fd-i: 2" aria-label="Results and inspector">
+      <div class="fd-states" id="cb-states" data-state="ready">
+        <div data-when="ready">
+          <div class="fd-workbench-grid" data-rail="start">
+            <aside class="fd-workbench-grid-rail fd-stack" data-gap="3" aria-label="Ranked hits">
+              <div class="fd-workspace-switcher">
+                <button class="fd-workspace-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-ws-menu">
+                  <span class="fd-tile" data-size="28" data-fd-initial="Ember API"></span>
+                  <span class="fd-workspace-meta">
+                    <span class="fd-workspace-name">ember-api</span>
+                    <span class="fd-workspace-sub"><span class="fd-workspace-dot" data-tone="success" aria-hidden="true"></span><span>main · 70e0093</span></span>
+                  </span>
+                  <i data-icon="chevrons-up-down"></i>
+                </button>
+                <div class="fd-popover fd-workspace-popover" id="cb-ws-menu" popover="auto">
+                  <div class="fd-workspace-search">
+                    <label class="fd-search" data-size="sm"><i data-icon="search"></i><input class="fd-search-input" type="search" placeholder="Switch repository…" aria-label="Filter repositories"></label>
+                  </div>
+                  <div class="fd-workspace-list" role="listbox" aria-label="Repositories">
+                    <button class="fd-workspace-item" type="button" role="option" aria-selected="true" data-value="ember-api" data-sub="main · 70e0093" data-tone="success">
+                      <span class="fd-tile" data-size="20" data-fd-initial="Ember API"></span>
+                      <span class="fd-workspace-item-text"><span class="fd-workspace-item-name">ember-api</span><span class="fd-workspace-item-sub">main · 67 files</span></span>
+                      <span class="fd-workspace-item-status"><span class="fd-workspace-dot" data-tone="success"></span><span class="fd-sr-only">Fresh</span></span>
+                      <i class="fd-workspace-check" data-icon="check"></i>
+                    </button>
+                    <button class="fd-workspace-item" type="button" role="option" aria-selected="false" data-value="ember-web" data-sub="main · 9f41c02" data-tone="success">
+                      <span class="fd-tile" data-size="20" data-fd-initial="Ember Web"></span>
+                      <span class="fd-workspace-item-text"><span class="fd-workspace-item-name">ember-web</span><span class="fd-workspace-item-sub">main · 142 files</span></span>
+                      <span class="fd-workspace-item-status"><span class="fd-workspace-dot" data-tone="success"></span><span class="fd-sr-only">Fresh</span></span>
+                      <i class="fd-workspace-check" data-icon="check"></i>
+                    </button>
+                  </div>
+                  <p class="fd-workspace-empty" hidden>No matching repositories</p>
+                  <div class="fd-workspace-foot">
+                    <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-block data-workspace-add><i data-icon="plus"></i><span>Add repository</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <nav class="fd-tree" id="cb-tree" aria-label="Repository files" hidden>
+                <ul class="fd-tree-list">
+                  <li class="fd-tree-item" aria-expanded="true">
+                    <div class="fd-tree-row">
+                      <button class="fd-btn fd-tree-toggle" type="button" data-variant="ghost" data-size="sm" data-icon-only aria-expanded="true" aria-controls="cb-tree-billing" aria-label="Toggle billing"><i data-icon="chevron-down"></i></button>
+                      <a class="fd-tree-link" href="#tax" data-hit-id="tax"><i data-icon="folder-open"></i><span>billing</span></a>
+                    </div>
+                    <ul class="fd-tree-list" id="cb-tree-billing">
+                      <li class="fd-tree-item"><div class="fd-tree-row"><span class="fd-tree-spacer"></span><a class="fd-tree-link" href="#tax" data-hit-id="tax"><i data-icon="file-code"></i><span>tax.py</span></a></div></li>
+                      <li class="fd-tree-item"><div class="fd-tree-row"><span class="fd-tree-spacer"></span><a class="fd-tree-link" href="#rates" data-hit-id="rates"><i data-icon="file-code"></i><span>rates.py</span></a></div></li>
+                    </ul>
+                  </li>
+                  <li class="fd-tree-item" aria-expanded="true">
+                    <div class="fd-tree-row">
+                      <button class="fd-btn fd-tree-toggle" type="button" data-variant="ghost" data-size="sm" data-icon-only aria-expanded="true" aria-controls="cb-tree-orders" aria-label="Toggle orders"><i data-icon="chevron-down"></i></button>
+                      <a class="fd-tree-link" href="#checkout" data-hit-id="checkout"><i data-icon="folder-open"></i><span>orders</span></a>
+                    </div>
+                    <ul class="fd-tree-list" id="cb-tree-orders">
+                      <li class="fd-tree-item"><div class="fd-tree-row"><span class="fd-tree-spacer"></span><a class="fd-tree-link" href="#checkout" data-hit-id="checkout"><i data-icon="file-code"></i><span>service.py</span></a></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </nav>
+
+              <div class="fd-list" id="cb-hits" role="listbox" aria-label="Search hits"></div>
+            </aside>
+
+            <div class="fd-workbench-grid-stage fd-stack" data-gap="4" id="cb-detail">
+              <div class="fd-row" data-justify="between" data-wrap data-gap="3">
+                <div class="fd-stack" data-gap="0-5">
+                  <div class="fd-row" data-gap="2">
+                    <h2 class="fd-h3 fd-mono" id="cb-sym-name">billing.tax.calculate_tax</h2>
+                    <span class="fd-badge" data-variant="mono" id="cb-sym-kind">function</span>
+                  </div>
+                  <span class="fd-caption fd-muted fd-mono" id="cb-sym-loc">src/billing/tax.py:48-54</span>
+                </div>
+                <div class="fd-row" data-gap="2">
+                  <button class="fd-btn" type="button" data-size="sm" data-fd-copy="src/billing/tax.py:48-54" id="cb-copy-loc"><i data-icon="copy"></i><span>Copy path</span></button>
+                  <a class="fd-btn" data-variant="primary" data-size="sm" href="graph-explorer.html" id="cb-trace-link"><i data-icon="network"></i><span>Trace impact</span></a>
+                </div>
+              </div>
+
+              <!-- Annotated source block (#37) -->
+              <figure class="fd-codeblock" data-lines id="cb-source">
+                <div class="fd-codeblock-head">
+                  <span class="fd-codeblock-file"><i data-icon="file-code"></i><span id="cb-source-file">src/billing/tax.py</span><span class="fd-badge" data-variant="mono" id="cb-source-range">L48-54</span></span>
+                  <div class="fd-codeblock-actions">
+                    <button class="fd-codeblock-btn" type="button" data-action="wrap" aria-pressed="false" aria-label="Wrap lines"><i data-icon="wrap-text"></i></button>
+                    <button class="fd-codeblock-copy" type="button" aria-label="Copy source"><i data-icon="copy"></i></button>
+                  </div>
+                </div>
+                <div class="fd-codeblock-lines" data-lang="python" id="cb-source-lines" role="region" aria-label="Annotated source excerpt"></div>
+              </figure>
+
+              <!-- Compact 1-hop Ego Graph (#36) with Graph | Lists viewswitch -->
+              <div class="fd-stack" data-gap="3" id="cb-ego-wrap" data-fd-views>
+                <div class="fd-row" data-justify="between" data-wrap>
+                  <p class="fd-eyebrow">1-hop relationships</p>
+                  <div class="fd-viewswitch" role="tablist" aria-label="Relationship view" data-target="#cb-ego-wrap">
+                    <button class="fd-viewswitch-item" type="button" role="tab" aria-selected="true" data-value="ego-graph">Graph</button>
+                    <button class="fd-viewswitch-item" type="button" role="tab" aria-selected="false" data-value="ego-lists">Lists</button>
+                  </div>
+                </div>
+                <div data-view="ego-graph">
+                  <div class="fd-graph" id="cb-ego-graph" data-layout="ego" data-size="sm" data-label="1-hop symbol ego graph"></div>
+                </div>
+                <div data-view="ego-lists" hidden>
+                  <div class="fd-list" id="cb-ego-lists"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fd-empty" data-when="empty">
+          <span class="fd-empty-icon"><i data-icon="file-search"></i></span>
+          <h2 class="fd-empty-title">No matching symbols</h2>
+          <p class="fd-empty-text">Broaden the search phrase or switch the kind filter back to All.</p>
+          <div class="fd-empty-actions"><button class="fd-btn" type="button" id="cb-reset-search">Reset filters</button></div>
+        </div>
+
+        <div class="fd-stack" data-gap="4" data-when="loading" aria-busy="true" aria-label="Searching symbols">
+          <div class="fd-skeleton-list" data-rows="4"></div>
+        </div>
+
+        <div class="fd-empty" data-when="error" data-tone="danger" role="alert">
+          <span class="fd-empty-icon"><i data-icon="triangle-alert"></i></span>
+          <h2 class="fd-empty-title">Search index unavailable</h2>
+          <p class="fd-empty-text">Reconnect the local symbol index or try the query again.</p>
+          <div class="fd-empty-actions"><button class="fd-btn" type="button" id="cb-retry"><i data-icon="refresh-cw"></i><span>Try again</span></button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module">
+import { content, graph } from '../fire/fire.js';
+
+const HITS = [
+  {
+    id: 'tax',
+    name: 'calculate_tax()',
+    qualified: 'billing.tax.calculate_tax',
+    kind: 'function',
+    score: 0.98,
+    scoreNote: 'exact',
+    file: 'src/billing/tax.py',
+    range: 'L48-54',
+    snippet: 'def calculate_tax(subtotal: Decimal, rate: Decimal) -> Decimal:',
+    lines: [
+      { ln: 48, text: 'def calculate_tax(subtotal: Decimal, rate: Decimal) -> Decimal:' },
+      { ln: 49, text: '    raw = subtotal * rate', hl: true, tone: 'danger', diag: { tone: 'danger', rule: 'ROUND-01', msg: 'Missing explicit ROUND_HALF_UP quantize step before returning currency amount.' } },
+      { ln: 50, text: '    if rate > Decimal("0.25"):', hl: true, tone: 'warning', diag: { tone: 'warning', rule: 'TAX-04', msg: 'Hardcoded ceiling ignores regional VAT table overrides.' } },
+      { ln: 51, text: '        return raw' },
+      { ln: 52, text: '    return raw' },
+    ],
+    ego: {
+      selected: 'tax',
+      nodes: [
+        { id: 'checkout', label: 'checkout_order()', meta: 'orders/service.py:112', kind: 'caller', hop: -1 },
+        { id: 'invoice', label: 'render_invoice()', meta: 'billing/pdf.py:84', kind: 'caller', hop: -1 },
+        { id: 'tax', label: 'calculate_tax()', meta: 'billing/tax.py:48', kind: 'symbol', hop: 0, state: 'focus' },
+        { id: 'rates', label: 'lookup_vat_rate()', meta: 'billing/rates.py:19', kind: 'callee', hop: 1 },
+        { id: 'test-tax', label: 'test_tax_rounding()', meta: 'tests/test_tax.py:14', kind: 'test', hop: 1 },
+      ],
+      edges: [
+        { from: 'checkout', to: 'tax', label: 'calls', weight: 0.98 },
+        { from: 'invoice', to: 'tax', label: 'calls', weight: 0.94 },
+        { from: 'tax', to: 'rates', label: 'calls', weight: 0.99 },
+        { from: 'tax', to: 'test-tax', label: 'covered by', weight: 0.95, dashed: true },
+      ],
+    },
+  },
+  {
+    id: 'checkout',
+    name: 'checkout_order()',
+    qualified: 'orders.service.checkout_order',
+    kind: 'function',
+    score: 0.91,
+    scoreNote: 'caller',
+    file: 'src/orders/service.py',
+    range: 'L110-116',
+    snippet: 'tax = calculate_tax(cart.subtotal, vat_for(region))',
+    lines: [
+      { ln: 110, text: 'def checkout_order(cart: Cart, region: str) -> Receipt:' },
+      { ln: 111, text: '    rate = lookup_vat_rate(region)' },
+      { ln: 112, text: '    tax = calculate_tax(cart.subtotal, rate)', hl: true },
+      { ln: 113, text: '    return charge_and_receipt(cart, tax)' },
+    ],
+    ego: {
+      selected: 'checkout',
+      nodes: [
+        { id: 'handler', label: 'post_checkout()', meta: 'api/routes.py:88', kind: 'caller', hop: -1 },
+        { id: 'checkout', label: 'checkout_order()', meta: 'orders/service.py:112', kind: 'symbol', hop: 0, state: 'focus' },
+        { id: 'tax', label: 'calculate_tax()', meta: 'billing/tax.py:48', kind: 'callee', hop: 1 },
+        { id: 'test-checkout', label: 'test_checkout_vat()', meta: 'tests/test_orders.py:61', kind: 'test', hop: 1 },
+      ],
+      edges: [
+        { from: 'handler', to: 'checkout', label: 'calls', weight: 0.97 },
+        { from: 'checkout', to: 'tax', label: 'calls', weight: 0.98 },
+        { from: 'checkout', to: 'test-checkout', label: 'covered by', weight: 0.96, dashed: true },
+      ],
+    },
+  },
+  {
+    id: 'rates',
+    name: 'lookup_vat_rate()',
+    qualified: 'billing.rates.lookup_vat_rate',
+    kind: 'function',
+    score: 0.78,
+    scoreNote: 'semantic',
+    file: 'src/billing/rates.py',
+    range: 'L18-24',
+    snippet: 'return REGIONAL_VAT.get(region, Decimal("0.20"))',
+    lines: [
+      { ln: 18, text: 'def lookup_vat_rate(region: str) -> Decimal:' },
+      { ln: 19, text: '    return REGIONAL_VAT.get(region, Decimal("0.20"))', hl: true },
+    ],
+    ego: {
+      selected: 'rates',
+      nodes: [
+        { id: 'tax', label: 'calculate_tax()', meta: 'billing/tax.py:48', kind: 'caller', hop: -1 },
+        { id: 'rates', label: 'lookup_vat_rate()', meta: 'billing/rates.py:19', kind: 'symbol', hop: 0, state: 'focus' },
+      ],
+      edges: [
+        { from: 'tax', to: 'rates', label: 'calls', weight: 0.99 },
+      ],
+    },
+  },
+  {
+    id: 'test-tax',
+    name: 'test_tax_rounding()',
+    qualified: 'tests.test_tax.test_tax_rounding',
+    kind: 'test',
+    score: 0.72,
+    scoreNote: 'test',
+    file: 'tests/test_tax.py',
+    range: 'L14-18',
+    snippet: 'assert calculate_tax(Decimal("19.99"), Decimal("0.19")) == Decimal("3.80")',
+    lines: [
+      { ln: 14, text: 'def test_tax_rounding():' },
+      { ln: 15, text: '    assert calculate_tax(Decimal("19.99"), Decimal("0.19")) == Decimal("3.80")', hl: true },
+    ],
+    ego: {
+      selected: 'test-tax',
+      nodes: [
+        { id: 'test-tax', label: 'test_tax_rounding()', meta: 'tests/test_tax.py:14', kind: 'symbol', hop: 0, state: 'focus' },
+        { id: 'tax', label: 'calculate_tax()', meta: 'billing/tax.py:48', kind: 'target', hop: 1 },
+      ],
+      edges: [
+        { from: 'test-tax', to: 'tax', label: 'verifies', weight: 0.95, dashed: true },
+      ],
+    },
+  },
+];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const toneOf = (s) => (s >= 0.85 ? 'high' : s >= 0.7 ? 'medium' : 'low');
+
+const states = document.getElementById('cb-states');
+const hitsEl = document.getElementById('cb-hits');
+const egoGraphEl = document.getElementById('cb-ego-graph');
+const egoListsEl = document.getElementById('cb-ego-lists');
+const queryEl = document.getElementById('cb-query');
+
+let kindFilter = 'all';
+let activeId = 'tax';
+
+function visibleHits() {
+  const q = queryEl.value.trim().toLowerCase();
+  return HITS.filter((h) => {
+    if (kindFilter !== 'all' && h.kind !== kindFilter) return false;
+    if (!q) return true;
+    return `${h.name} ${h.qualified} ${h.file} ${h.snippet}`.toLowerCase().includes(q) || q.split(/\s+/).some((w) => `${h.name} ${h.snippet} ${h.file}`.toLowerCase().includes(w));
+  });
+}
+
+function showDetail(hit) {
+  activeId = hit.id;
+  document.getElementById('cb-sym-name').textContent = hit.qualified;
+  document.getElementById('cb-sym-kind').textContent = hit.kind;
+  document.getElementById('cb-sym-loc').textContent = `${hit.file}:${hit.range.replace(/^L/, '')}`;
+  document.getElementById('cb-copy-loc').dataset.fdCopy = `${hit.file}:${hit.range.replace(/^L/, '')}`;
+  document.getElementById('cb-source-file').textContent = hit.file;
+  document.getElementById('cb-source-range').textContent = hit.range;
+
+  const linesEl = document.getElementById('cb-source-lines');
+  linesEl.innerHTML = hit.lines.map((l) => {
+    const hlAttr = l.hl ? ` data-highlight${l.tone ? ` data-tone="${l.tone}"` : ''}` : '';
+    const diag = l.diag
+      ? `<div class="fd-codeblock-annotation" data-tone="${l.diag.tone}" role="note"><span class="fd-codeblock-annotation-rule">${esc(l.diag.rule)}</span><span class="fd-codeblock-annotation-text">${esc(l.diag.msg)}</span></div>`
+      : '';
+    return `<div class="fd-codeblock-line"${hlAttr}><span class="fd-codeblock-ln">${l.ln}</span><code>${esc(l.text)}</code></div>${diag}`;
+  }).join('');
+
+  graph.renderGraph(egoGraphEl, hit.ego);
+  egoListsEl.innerHTML = hit.ego.edges.map((e) => {
+    const peerId = e.from === hit.id ? e.to : e.from;
+    const peer = hit.ego.nodes.find((n) => n.id === peerId);
+    const w = e.weight ?? 0.95;
+    return `<button class="fd-list-row" type="button" data-hit-id="${peerId}">
+      <div class="fd-list-main"><span class="fd-list-title fd-mono">${esc(peer?.label || peerId)}</span><span class="fd-list-sub">${esc(peer?.kind || 'symbol')} · ${esc(e.label || 'rel')}</span></div>
+      <span class="fd-score" data-size="sm" data-tone="${toneOf(w)}" data-fd-vars="--_c-score: ${w}"><span class="fd-score-bar" aria-hidden="true"><i></i></span><span class="fd-score-val">${w.toFixed(2)}</span></span>
+    </button>`;
+  }).join('');
+
+  for (const row of hitsEl.querySelectorAll('.fd-list-row')) {
+    row.setAttribute('aria-selected', String(row.dataset.hitId === activeId));
+  }
+}
+
+function renderHits() {
+  const list = visibleHits();
+  if (!list.length) {
+    content.setState(states, 'empty');
+    return;
+  }
+  content.setState(states, 'ready');
+  hitsEl.innerHTML = list.map((h) => `<button class="fd-list-row" type="button" role="option" aria-selected="${h.id === activeId ? 'true' : 'false'}" data-hit-id="${h.id}">
+    <div class="fd-list-main">
+      <div class="fd-row" data-gap="1-5"><span class="fd-list-title fd-mono">${esc(h.name)}</span><span class="fd-badge" data-variant="mono">${esc(h.kind)}</span></div>
+      <span class="fd-list-sub fd-mono">${esc(h.file)} · ${esc(h.range)}</span>
+    </div>
+    <span class="fd-score" data-size="sm" data-tone="${toneOf(h.score)}" data-fd-vars="--_c-score: ${h.score}"><span class="fd-score-bar" aria-hidden="true"><i></i></span><span class="fd-score-val">${h.score.toFixed(2)}</span><span class="fd-score-note">${esc(h.scoreNote)}</span></span>
+  </button>`).join('');
+  const current = list.find((h) => h.id === activeId) || list[0];
+  showDetail(current);
+}
+
+document.addEventListener('click', (event) => {
+  const row = event.target instanceof Element ? event.target.closest('[data-hit-id]') : null;
+  if (!row) return;
+  if (row.tagName === 'A') event.preventDefault();
+  const hit = HITS.find((h) => h.id === row.dataset.hitId);
+  if (hit) showDetail(hit);
+});
+egoGraphEl.addEventListener('fd:select', (event) => {
+  const hit = HITS.find((h) => h.id === event.detail?.id);
+  if (hit) showDetail(hit);
+});
+document.getElementById('cb-kind').addEventListener('fd:change', (event) => {
+  kindFilter = event.detail.value;
+  renderHits();
+});
+queryEl.addEventListener('input', renderHits);
+document.getElementById('cb-tree-toggle').addEventListener('click', (event) => {
+  const btn = event.currentTarget;
+  const open = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', String(open));
+  document.getElementById('cb-tree').hidden = !open;
+});
+document.getElementById('cb-reset-search').addEventListener('click', () => {
+  queryEl.value = '';
+  kindFilter = 'all';
+  renderHits();
+});
+document.getElementById('cb-retry').addEventListener('click', renderHits);
+document.addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  if (event.key === '/') { event.preventDefault(); queryEl.focus(); return; }
+  const list = visibleHits();
+  if (!list.length) return;
+  const idx = Math.max(0, list.findIndex((h) => h.id === activeId));
+  if (event.key === 'j' || event.key === 'ArrowDown') {
+    event.preventDefault();
+    showDetail(list[(idx + 1) % list.length]);
+  } else if (event.key === 'k' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    showDetail(list[(idx - 1 + list.length) % list.length]);
+  }
+});
+
+const asked = new URLSearchParams(location.search).get('state');
+if (['empty', 'loading', 'error'].includes(asked)) {
+  renderHits();
+  content.setState(states, asked);
+} else {
+  renderHits();
+}
+</script>
+</body>
+</html>

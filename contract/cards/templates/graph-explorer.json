@@ -1,0 +1,84 @@
+{
+  "id": "graph-explorer",
+  "archetype": "dependency-graph-explorer",
+  "analogies": [
+    "blast radius viewer",
+    "service topology console",
+    "data lineage explorer",
+    "impact overlap analyzer",
+    "call graph browser"
+  ],
+  "job": "Explore directed dependencies, blast radius or two-change overlaps visually while inspecting any selected node beside it.",
+  "purpose": "A graph-first explorer screen pairing mode tabs (Blast radius, Overlap, Architecture), traversal controls (seed, direction, hop depth, confidence slider), a compact summary stat strip, an asymmetric workbench grid with an interactive fd-graph canvas (or accessible table via fd-viewswitch), and a sticky inspector panel with highlighted source excerpts and scored edges.",
+  "useWhen": [
+    "Users need to trace multi-hop callers, callees, service dependencies, data lineage or overlapping change cones visually.",
+    "Clicking a node should inspect its source lines, metadata and scored edges without losing graph context."
+  ],
+  "avoidWhen": [
+    {
+      "when": "Records have no directed edges and are best scanned as a flat filterable table.",
+      "instead": "logs"
+    },
+    {
+      "when": "The user is co-editing a file alongside an AI conversation.",
+      "instead": "workbench"
+    },
+    {
+      "when": "Comparing prompt or model evaluation runs across test cases.",
+      "instead": "evals"
+    }
+  ],
+  "aka": [
+    "dependency graph screen",
+    "blast radius explorer",
+    "lineage viewer",
+    "topology explorer",
+    "overlap analyzer"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "list",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "ready",
+      "how": "the default (?state=ready): interactive blast-radius graph with live node inspector"
+    },
+    {
+      "name": "compare",
+      "how": "?state=compare: dual-cone overlap mode with 3-bucket summary (Only A, Shared overlap, Only B)"
+    },
+    {
+      "name": "list",
+      "how": "?state=list: accessible sortable table view via fd-viewswitch"
+    },
+    {
+      "name": "capped",
+      "how": "?state=capped: warning banner when large graphs are truncated to top-N nodes"
+    },
+    {
+      "name": "empty",
+      "how": "?state=empty: no seed chosen yet with quick-pick starter buttons"
+    },
+    {
+      "name": "loading",
+      "how": "?state=loading: stage and list skeleton placeholders"
+    },
+    {
+      "name": "error",
+      "how": "?state=error: failed graph load with Retry action"
+    }
+  ],
+  "example": "templates/graph-explorer.html",
+  "relation": {
+    "distinctFrom": "logs",
+    "because": "Use graph-explorer when directed multi-hop relationships, visual topology and dual-cone overlaps are primary; use logs for flat chronological event tables."
+  },
+  "provenance": [
+    "templates/graph-explorer.html"
+  ],
+  "since": "0.19.0"
+}

@@ -37,6 +37,11 @@ export const UNDRIVEN = {
   // docsite.js reads the steps only inside a docs article (the Markdown copy, the contents list), and the article keeps
   // docsite itself; a site's steps rail (fd-site-steps data-layout="rail") must not carry docsite.js and overlays.js.
   'doc-steps': 'pure CSS: docsite.js reads it only inside a docs article',
+  'proportion-bar': 'pure CSS: declarative SVG stacked proportion bar with no script',
+  'tick-strip': 'pure CSS: declarative SVG bucketed cadence strip with no script',
+  'microbar': 'pure CSS: declarative SVG table-cell microbar with no script',
+  'score': 'pure CSS: inline confidence/relevance pill with no script',
+  'workbench-grid': 'pure CSS: asymmetric in-band stage and sticky rail grid with no script',
 };
 const OUT = path.join(ROOT, 'contract/slim-map.json');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');

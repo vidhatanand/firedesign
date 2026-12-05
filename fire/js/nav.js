@@ -458,6 +458,39 @@ function onScroll() {
   });
 }
 
+/* ---------- Option picker (#47) ---------- */
+const optionsIn = (picker) => $$('.fd-option-picker-pill', picker);
+const optionAttr = (pill) => (pill.getAttribute('role') === 'tab' ? 'aria-selected' : pill.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed');
+
+/** Select one pill inside `.fd-option-picker`, updating roving tabindex and emitting `fd:change`. */
+export function selectOption(pill, { focus = false, silent = false } = {}) {
+  const picker = pill?.closest('.fd-option-picker');
+  if (!picker || isDisabled(pill)) return;
+  const pills = optionsIn(picker);
+  const attr = optionAttr(pill);
+  const previous = pills.find((p) => p.getAttribute(attr) === 'true');
+  for (const p of pills) {
+    const on = p === pill;
+    p.setAttribute(optionAttr(p), String(on));
+    p.tabIndex = on ? 0 : -1;
+  }
+  if (focus) pill.focus();
+  if (!silent && pill !== previous) {
+    emit(picker, 'fd:change', { value: pill.dataset.value ?? pill.textContent.trim(), item: pill });
+  }
+}
+
+function setupOptionPicker(picker) {
+  const pills = optionsIn(picker);
+  if (!pills.length) return;
+  const enabled = pills.filter((p) => !isDisabled(p));
+  const active = enabled.find((p) => p.getAttribute(optionAttr(p)) === 'true') || enabled[0];
+  for (const p of pills) {
+    if (p.tagName === 'BUTTON' && !p.hasAttribute('type')) p.type = 'button';
+    p.tabIndex = p === active ? 0 : -1;
+  }
+}
+
 /* ---------- Keyboard ---------- */
 function moveKey(event, orientation = 'horizontal') {
   const rtl = getComputedStyle(event.target).direction === 'rtl';
@@ -501,6 +534,17 @@ function onKeydown(event) {
     if (!dir) return;
     const next = step(segmentsIn(root), seg, dir);
     if (next) { event.preventDefault(); selectSegment(next, { focus: true }); }
+    return;
+  }
+
+  const pill = target.closest('.fd-option-picker-pill');
+  if (pill) {
+    const picker = pill.closest('.fd-option-picker');
+    if (!picker) return;
+    const dir = moveKey(event, 'both');
+    if (!dir) return;
+    const next = step(optionsIn(picker), pill, dir);
+    if (next) { event.preventDefault(); selectOption(next, { focus: true }); }
   }
 }
 
@@ -526,6 +570,13 @@ function onClick(event) {
     if (segmentRadio(seg)) return;                       // a native radio: the browser selects it
     if (isDisabled(seg)) { event.preventDefault(); return; }
     selectSegment(seg);
+    return;
+  }
+
+  const pill = target.closest('.fd-option-picker-pill');
+  if (pill && pill.closest('.fd-option-picker')) {
+    if (isDisabled(pill)) { event.preventDefault(); return; }
+    selectOption(pill);
     return;
   }
 
@@ -595,6 +646,8 @@ export function init(root = document) {
   }
   $$('.fd-tabs', root).forEach(setupTabs);
   $$('.fd-segmented', root).forEach(setupSegmented);
+  $$('.fd-option-picker', root).forEach(setupOptionPicker);
+  if (root.matches?.('.fd-option-picker')) setupOptionPicker(root);
   $$('.fd-chip-nav', root).forEach(setupChips);
   $$('.fd-subnav', root).forEach(setupSubnav);
   if (root.matches?.('.fd-tree')) setupTree(root);

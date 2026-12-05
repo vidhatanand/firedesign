@@ -1,5 +1,5 @@
 {
-  "fire": "0.18.1",
+  "fire": "0.19.0",
   "components": [
     {
       "id": "accordion",
@@ -4619,6 +4619,9 @@
       "classes": [
         "fd-codeblock",
         "fd-codeblock-actions",
+        "fd-codeblock-annotation",
+        "fd-codeblock-annotation-rule",
+        "fd-codeblock-annotation-text",
         "fd-codeblock-body",
         "fd-codeblock-btn",
         "fd-codeblock-copy",
@@ -4627,6 +4630,8 @@
         "fd-codeblock-head",
         "fd-codeblock-lang",
         "fd-codeblock-line",
+        "fd-codeblock-lines",
+        "fd-codeblock-ln",
         "fd-codeblock-more",
         "fd-codeblock-tab",
         "fd-codeblock-tabs",
@@ -4662,14 +4667,30 @@
         ]
       },
       "partAttributes": {
+        "fd-codeblock-annotation": {
+          "data-tone": [
+            "accent",
+            "danger",
+            "info",
+            "warning"
+          ]
+        },
         "fd-codeblock-btn": {
           "data-action": [
             "wrap"
           ]
         },
         "fd-codeblock-line": {
+          "data-highlight": [
+            ""
+          ],
           "data-hl": [
             ""
+          ],
+          "data-tone": [
+            "danger",
+            "info",
+            "warning"
           ]
         },
         "fd-codeblock-tab": {
@@ -4781,6 +4802,11 @@
             "useWhen": "On a line: the highlighted line bar."
           },
           {
+            "attribute": "data-highlight",
+            "value": "",
+            "useWhen": "On a structured .fd-codeblock-line inside .fd-codeblock-lines (or as a range string on the block); pair with data-tone=\"accent|warning|danger|info\"."
+          },
+          {
             "attribute": "data-collapse",
             "value": "*",
             "useWhen": "Fold to a pixel height with a Show all button."
@@ -4848,8 +4874,31 @@
             ]
           },
           {
+            "class": "fd-codeblock-lines",
+            "role": "Structured line-list body holding explicit .fd-codeblock-line rows and inline .fd-codeblock-annotation strips.",
+            "parent": [
+              "fd-codeblock"
+            ]
+          },
+          {
             "class": "fd-codeblock-line",
             "role": "One line, with its number."
+          },
+          {
+            "class": "fd-codeblock-ln",
+            "role": "Explicit line-number gutter cell inside a structured .fd-codeblock-lines row."
+          },
+          {
+            "class": "fd-codeblock-annotation",
+            "role": "Inline diagnostic callout strip anchored beneath a source line (data-tone=\"danger|warning|info|accent\")."
+          },
+          {
+            "class": "fd-codeblock-annotation-rule",
+            "role": "Monospace diagnostic rule identifier inside an annotation (e.g. ROUND-01)."
+          },
+          {
+            "class": "fd-codeblock-annotation-text",
+            "role": "Diagnostic explanation text inside an annotation."
           },
           {
             "class": "fd-codeblock-more",
@@ -11522,6 +11571,280 @@
       }
     },
     {
+      "id": "graph",
+      "name": "Graph",
+      "family": "Charts",
+      "kind": "component",
+      "root": "fd-graph",
+      "classes": [
+        "fd-graph",
+        "fd-graph-banner",
+        "fd-graph-banner-text",
+        "fd-graph-bucket",
+        "fd-graph-controls",
+        "fd-graph-ctrl",
+        "fd-graph-edge",
+        "fd-graph-edge-label",
+        "fd-graph-edges",
+        "fd-graph-empty",
+        "fd-graph-foot",
+        "fd-graph-legend",
+        "fd-graph-legend-item",
+        "fd-graph-legend-swatch",
+        "fd-graph-node",
+        "fd-graph-node-head",
+        "fd-graph-node-kind",
+        "fd-graph-node-meta",
+        "fd-graph-node-tag",
+        "fd-graph-node-title",
+        "fd-graph-nodes",
+        "fd-graph-stage",
+        "fd-graph-summary",
+        "fd-graph-viewport"
+      ],
+      "attributes": {
+        "data-layout": [
+          "dag",
+          "ego"
+        ],
+        "data-size": [
+          "lg",
+          "sm"
+        ],
+        "data-state": [
+          "capped",
+          "empty",
+          "loading",
+          "ready"
+        ]
+      },
+      "partAttributes": {
+        "fd-graph-bucket": {
+          "data-set": [
+            "a",
+            "b",
+            "both"
+          ]
+        },
+        "fd-graph-edge": {
+          "data-active": [
+            "true"
+          ],
+          "data-dashed": [
+            "true"
+          ],
+          "data-muted": [
+            "true"
+          ],
+          "data-set": [
+            "a",
+            "b",
+            "both"
+          ]
+        },
+        "fd-graph-edge-label": {
+          "data-active": [
+            "true"
+          ],
+          "data-muted": [
+            "true"
+          ]
+        },
+        "fd-graph-legend-swatch": {
+          "data-tone": [
+            "accent",
+            "danger",
+            "info",
+            "violet",
+            "warning"
+          ]
+        },
+        "fd-graph-node": {
+          "data-muted": [
+            "true"
+          ],
+          "data-set": [
+            "a",
+            "b",
+            "both"
+          ],
+          "data-state": [
+            "affected",
+            "changed",
+            "focus",
+            "muted",
+            "overlap"
+          ]
+        },
+        "fd-graph-stage": {
+          "data-panning": [
+            ""
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:select"
+      ],
+      "docs": "docs/charts.html#graph",
+      "card": {
+        "id": "graph",
+        "job": "Explore directed dependencies, call paths, lineage or dual-cone overlaps on an interactive canvas.",
+        "purpose": "A pan-and-zoom node-link dependency canvas styled with Fire's tokens. Renders semantic node cards with left accent stripes, typed directed SVG edges with optional labels and weights, hover and click path highlighting, keyboard edge traversal, and dual-set overlap comparison (Only A, Shared overlap, Only B). Always pair with fd-viewswitch and an accessible list or table view.",
+        "useWhen": [
+          "People need to explore multi-hop callers, callees, service topology, data lineage or blast radius visually.",
+          "Two concurrent changes need to be compared on one graph to spot shared overlap nodes and edges."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A sequential single-run CI or job workflow with parallel stages.",
+            "instead": "pipeline"
+          },
+          {
+            "when": "Nested timing spans from one execution trace.",
+            "instead": "trace"
+          },
+          {
+            "when": "Flat records with no directed edges.",
+            "instead": "table"
+          }
+        ],
+        "aka": [
+          "call graph",
+          "dependency graph",
+          "DAG viewer",
+          "lineage map",
+          "network graph",
+          "topology canvas",
+          "blast-radius graph",
+          "ego graph"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "list",
+          "record"
+        ],
+        "states": [
+          {
+            "name": "ready",
+            "how": "default state: interactive nodes and edges rendered in .fd-graph-stage"
+          },
+          {
+            "name": "loading",
+            "how": "data-state=\"loading\" renders a centered loading state in the stage"
+          },
+          {
+            "name": "empty",
+            "how": "data-state=\"empty\" or empty nodes array shows a structured empty state"
+          },
+          {
+            "name": "compare",
+            "how": "nodes carrying set=\"a|b|both\" render the 3-bucket overlap summary bar and color-coded cones"
+          },
+          {
+            "name": "capped",
+            "how": "capped string in JSON config displays a warning banner above the stage"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-layout",
+            "value": "dag",
+            "useWhen": "Multi-hop left-to-right topological dependency or blast-radius graph."
+          },
+          {
+            "attribute": "data-layout",
+            "value": "ego",
+            "useWhen": "Compact 1-hop symbol ego graph (Callers -> Focus -> Callees & Tests)."
+          },
+          {
+            "attribute": "data-size",
+            "value": "sm",
+            "useWhen": "Compact 240px stage inside a detail panel or inspector."
+          },
+          {
+            "attribute": "data-size",
+            "value": "lg",
+            "useWhen": "Tall 480px primary canvas in a full graph explorer screen."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-graph",
+            "role": "Root container holding a <script type=\"application/json\"> config or rendered via graph.renderGraph()."
+          },
+          {
+            "class": "fd-graph-summary",
+            "role": "Optional 3-bucket overlap bar (Only A, Shared overlap, Only B) in compare mode."
+          },
+          {
+            "class": "fd-graph-stage",
+            "role": "Pan-and-zoom dot-grid viewport hosting the zoom controls, SVG edges and node cards."
+          },
+          {
+            "class": "fd-graph-controls",
+            "role": "Floating zoom-in, zoom-out, Fit and Reset toolbar."
+          },
+          {
+            "class": "fd-graph-node",
+            "role": "Interactive semantic node card (data-state=\"focus|affected|changed|overlap|muted\", data-set=\"a|b|both\")."
+          },
+          {
+            "class": "fd-graph-edge",
+            "role": "Directed SVG path connecting two nodes (data-dashed, data-set, data-active)."
+          },
+          {
+            "class": "fd-graph-foot",
+            "role": "Footer carrying the semantic legend and keyboard hint."
+          }
+        ],
+        "relation": {
+          "distinctFrom": "pipeline",
+          "because": "Use graph for arbitrary multi-hop directed dependency, call, lineage or dual-cone overlap exploration with pan/zoom and path highlighting; use pipeline for linear staged job runs."
+        },
+        "related": [
+          "pipeline",
+          "trace",
+          "viewswitch",
+          "score",
+          "table",
+          "legend"
+        ],
+        "keyboard": [
+          {
+            "keys": "ArrowRight, ArrowDown",
+            "does": "Move focus along outgoing edges to a connected downstream node."
+          },
+          {
+            "keys": "ArrowLeft, ArrowUp",
+            "does": "Move focus along incoming edges to a connected upstream node."
+          },
+          {
+            "keys": "Enter, Space",
+            "does": "Select the focused node, dim unrelated paths and fire fd:select."
+          },
+          {
+            "keys": "+, -, 0",
+            "does": "Zoom in, zoom out and fit the graph to the stage."
+          },
+          {
+            "keys": "Escape",
+            "does": "Clear active node selection and restore all edges."
+          }
+        ],
+        "example": "docs/charts.html#graph",
+        "provenance": [
+          "docs/charts.html#graph",
+          "fire/components/graph.css",
+          "fire/js/graph.js"
+        ],
+        "since": "0.19.0"
+      }
+    },
+    {
       "id": "grid",
       "name": "Grid",
       "family": "Layout",
@@ -15800,6 +16123,150 @@
       }
     },
     {
+      "id": "microbar",
+      "name": "Microbar",
+      "family": "Data",
+      "kind": "component",
+      "root": "fd-microbar",
+      "classes": [
+        "fd-microbar",
+        "fd-microbar-cell",
+        "fd-microbar-fill",
+        "fd-microbar-track",
+        "fd-microbar-val"
+      ],
+      "attributes": {},
+      "partAttributes": {
+        "fd-microbar-fill": {
+          "data-tone": [
+            "accent",
+            "danger",
+            "info",
+            "success",
+            "violet",
+            "warning"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/data.html#microbar",
+      "card": {
+        "id": "microbar",
+        "job": "Compare one scalar value across table rows with a tiny categorical fill bar.",
+        "purpose": "A compact inline SVG bar (pill-rounded) styled with categorical tones for relative latency, volume share or recency inside table cells. Fill width lives in an SVG rect attribute so strict-CSP and reactive tables update cleanly without quota thresholds or inline styles.",
+        "useWhen": [
+          "A table column compares relative latency, request count, byte size or recency across rows.",
+          "The bar reflects relative share against the current table maximum rather than a hard quota limit."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A row shows consumption against a hard quota or billing cap with warning and danger thresholds.",
+            "instead": "meter"
+          },
+          {
+            "when": "A cell shows an active job's completion percentage.",
+            "instead": "progress"
+          },
+          {
+            "when": "A cell shows a multi-point trend over time.",
+            "instead": "sparkline"
+          }
+        ],
+        "aka": [
+          "cell bar",
+          "inline bar",
+          "relative bar",
+          "table bar",
+          "magnitude bar"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "record",
+          "series"
+        ],
+        "states": [
+          {
+            "name": "default",
+            "how": "SVG rect.fd-microbar-fill sized from 0 to 80 inside the 80x8 viewBox"
+          },
+          {
+            "name": "zero",
+            "how": "SVG rect.fd-microbar-fill with width=\"0\" showing only the sunken track"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-tone",
+            "value": "accent",
+            "useWhen": "Default comparative fill colour for neutral metrics such as recency or volume."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "success",
+            "useWhen": "Categorical fill for succeeded, write or fast-tier rows."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "warning",
+            "useWhen": "Categorical fill for held, retried or slow-tier rows."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "danger",
+            "useWhen": "Categorical fill for failed or deleted rows."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "info",
+            "useWhen": "Categorical fill for informational or reverted rows."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-microbar-cell",
+            "role": "Inline flex wrapper aligning the micro-bar with its tabular value."
+          },
+          {
+            "class": "fd-microbar",
+            "role": "Compact pill-rounded SVG container (viewBox 0 0 80 8)."
+          },
+          {
+            "class": "fd-microbar-track",
+            "role": "Background SVG track rect."
+          },
+          {
+            "class": "fd-microbar-fill",
+            "role": "Proportional SVG fill rect coloured by data-tone."
+          },
+          {
+            "class": "fd-microbar-val",
+            "role": "Right-aligned tabular-nums figure paired beside the bar."
+          }
+        ],
+        "relation": {
+          "distinctFrom": "meter",
+          "because": "Use microbar for declarative SVG relative-magnitude comparison inside table cells without quota cap thresholds; use meter for bounded quotas."
+        },
+        "related": [
+          "table",
+          "meter",
+          "sparkline",
+          "bars"
+        ],
+        "keyboard": [],
+        "example": "docs/data.html#microbar",
+        "provenance": [
+          "docs/data.html#microbar",
+          "fire/components/data.css"
+        ],
+        "since": "0.19.0"
+      }
+    },
+    {
       "id": "mobile-nav",
       "name": "Mobile Nav",
       "family": "Shell",
@@ -16235,6 +16702,141 @@
           "fire/js/forms.js"
         ],
         "since": "0.1.0"
+      }
+    },
+    {
+      "id": "option-picker",
+      "name": "Option Picker",
+      "family": "Navigation",
+      "kind": "component",
+      "root": "fd-option-picker",
+      "classes": [
+        "fd-option-picker",
+        "fd-option-picker-group",
+        "fd-option-picker-label",
+        "fd-option-picker-pill",
+        "fd-option-picker-pills"
+      ],
+      "attributes": {
+        "data-layout": [
+          "inline"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/navigation.html#option-picker",
+      "card": {
+        "id": "option-picker",
+        "job": "Choose one target from eight to twelve grouped options shown in compact pill rows.",
+        "purpose": "A multi-row categorized pill selector for the app surface. Each category renders an eyebrow label beside or above a wrapping row of compact toggle pills so people scan every supported client, runtime or integration at once and reveal its setup panel in place.",
+        "useWhen": [
+          "An in-app setup, export or integration screen lets a person pick one of 8 to 12 targets that naturally fall into 2 to 4 categories.",
+          "All targets should remain visible at once for quick scanning instead of hiding behind a select menu."
+        ],
+        "avoidWhen": [
+          {
+            "when": "There are two to five ungrouped options that fit on one line.",
+            "instead": "segmented"
+          },
+          {
+            "when": "There are more than fifteen options or people need to type to search.",
+            "instead": "combobox"
+          },
+          {
+            "when": "The picker lives on a documentation website rather than inside the app.",
+            "instead": "doc-setup"
+          },
+          {
+            "when": "Options filter a catalogue across a single horizontal strip.",
+            "instead": "chip-nav"
+          }
+        ],
+        "aka": [
+          "grouped pills",
+          "categorized tabs",
+          "client picker",
+          "integration selector",
+          "multi-row segmented"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "list",
+          "form"
+        ],
+        "states": [
+          {
+            "name": "selected",
+            "how": "aria-checked=\"true\", aria-pressed=\"true\" or aria-selected=\"true\" on the active pill button"
+          },
+          {
+            "name": "disabled",
+            "how": "disabled or aria-disabled=\"true\" on an unavailable option pill"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-layout",
+            "value": "inline",
+            "useWhen": "Wide cards where the category label sits in a fixed leading column beside its row of pills."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-option-picker",
+            "role": "Root stack holding the categorized option groups."
+          },
+          {
+            "class": "fd-option-picker-group",
+            "role": "One category row pairing its label and wrapping pill list."
+          },
+          {
+            "class": "fd-option-picker-label",
+            "role": "Muted eyebrow heading naming the category."
+          },
+          {
+            "class": "fd-option-picker-pills",
+            "role": "Wrapping flex list of pill buttons for one category."
+          },
+          {
+            "class": "fd-option-picker-pill",
+            "role": "Interactive single-choice option pill button."
+          }
+        ],
+        "relation": {
+          "distinctFrom": "segmented",
+          "because": "Use option-picker for 8 to 12 grouped setup targets across multiple labelled rows; use segmented for 2 to 5 ungrouped choices on a single track."
+        },
+        "related": [
+          "segmented",
+          "chip-nav",
+          "combobox",
+          "doc-setup"
+        ],
+        "keyboard": [
+          {
+            "keys": "Arrow keys",
+            "does": "Move selection linearly across all enabled pills across groups with roving tabindex."
+          },
+          {
+            "keys": "Home, End",
+            "does": "Jump to the first or last enabled option pill."
+          },
+          {
+            "keys": "Enter, Space",
+            "does": "Select the focused pill and fire fd:change."
+          }
+        ],
+        "example": "docs/navigation.html#option-picker",
+        "provenance": [
+          "docs/navigation.html#option-picker",
+          "fire/components/nav.css",
+          "fire/js/nav.js"
+        ],
+        "since": "0.19.0"
       }
     },
     {
@@ -18833,6 +19435,165 @@
       }
     },
     {
+      "id": "proportion-bar",
+      "name": "Proportion Bar",
+      "family": "Charts",
+      "kind": "component",
+      "root": "fd-proportion-bar",
+      "classes": [
+        "fd-proportion-bar",
+        "fd-proportion-bar-dot",
+        "fd-proportion-bar-item",
+        "fd-proportion-bar-legend",
+        "fd-proportion-bar-seg",
+        "fd-proportion-bar-track"
+      ],
+      "attributes": {},
+      "partAttributes": {
+        "fd-proportion-bar-dot": {
+          "data-tone": [
+            "accent",
+            "danger",
+            "info",
+            "success",
+            "violet",
+            "warning"
+          ]
+        },
+        "fd-proportion-bar-seg": {
+          "data-tone": [
+            "accent",
+            "danger",
+            "empty",
+            "info",
+            "success",
+            "violet",
+            "warning"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/charts.html#proportion-bar",
+      "card": {
+        "id": "proportion-bar",
+        "job": "Show how a total splits across two to six categories in one compact horizontal bar.",
+        "purpose": "A declarative SVG stacked proportion bar paired with a wrapping tabular-figure legend. Segment widths are expressed as SVG rect attributes so strict-CSP apps and reactive frameworks update the bar on every render without inline style mutations or quota cap semantics.",
+        "useWhen": [
+          "A summary card or header shows the categorical share of requests, statuses or storage classes summing to a total.",
+          "The counts update reactively when filters change and the app runs under a strict CSP without unsafe-inline styles."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A value is measured against a quota cap with warning and danger thresholds.",
+            "instead": "meter"
+          },
+          {
+            "when": "Items are ranked from highest to lowest with individual labels and figures per row.",
+            "instead": "bars"
+          },
+          {
+            "when": "A full circular chart with a central total figure fits the card better than a slim horizontal strip.",
+            "instead": "donut"
+          }
+        ],
+        "aka": [
+          "stacked bar",
+          "segmented bar",
+          "breakdown bar",
+          "composition bar",
+          "distribution bar"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "series"
+        ],
+        "states": [
+          {
+            "name": "populated",
+            "how": "Two or more rect.fd-proportion-bar-seg elements with semantic data-tone values"
+          },
+          {
+            "name": "empty",
+            "how": "Single rect.fd-proportion-bar-seg[data-tone=\"empty\"] spanning the full viewBox when total is 0"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-tone",
+            "value": "success",
+            "useWhen": "Segment or legend swatch represents a succeeded or healthy category."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "accent",
+            "useWhen": "Segment or legend swatch represents the primary or highlighted category."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "warning",
+            "useWhen": "Segment or legend swatch represents a held, retried or queued category."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "danger",
+            "useWhen": "Segment or legend swatch represents a failed or rejected category."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "info",
+            "useWhen": "Segment or legend swatch represents an informational or reverted category."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-proportion-bar",
+            "role": "Root stack holding the SVG bar and optional legend."
+          },
+          {
+            "class": "fd-proportion-bar-track",
+            "role": "Responsive SVG track with viewBox 0 0 300 10 and role=\"img\"."
+          },
+          {
+            "class": "fd-proportion-bar-seg",
+            "role": "Individual SVG rect segment coloured by data-tone."
+          },
+          {
+            "class": "fd-proportion-bar-legend",
+            "role": "Wrapping ul listing each category with its swatch and tabular count."
+          },
+          {
+            "class": "fd-proportion-bar-item",
+            "role": "Single legend list item."
+          },
+          {
+            "class": "fd-proportion-bar-dot",
+            "role": "Circular colour swatch matching the segment data-tone."
+          }
+        ],
+        "relation": {
+          "distinctFrom": "meter",
+          "because": "Use proportion-bar for declarative SVG categorical shares summing to 100% without quota cap thresholds; use meter for consumption against a cap."
+        },
+        "related": [
+          "meter",
+          "bars",
+          "donut",
+          "card"
+        ],
+        "keyboard": [],
+        "example": "docs/charts.html#proportion-bar",
+        "provenance": [
+          "docs/charts.html#proportion-bar",
+          "fire/components/charts.css"
+        ],
+        "since": "0.19.0"
+      }
+    },
+    {
       "id": "prose",
       "name": "Prose",
       "family": "Documentation",
@@ -20337,6 +21098,133 @@
           "fire/js/code.js"
         ],
         "since": "0.1.0"
+      }
+    },
+    {
+      "id": "score",
+      "name": "Score",
+      "family": "Content",
+      "kind": "component",
+      "root": "fd-score",
+      "classes": [
+        "fd-score",
+        "fd-score-bar",
+        "fd-score-note",
+        "fd-score-val"
+      ],
+      "attributes": {
+        "data-size": [
+          "sm"
+        ],
+        "data-tone": [
+          "accent",
+          "danger",
+          "high",
+          "info",
+          "low",
+          "medium",
+          "neutral",
+          "success",
+          "violet",
+          "warning"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/content.html#score",
+      "card": {
+        "id": "score",
+        "job": "Show a numeric confidence, relevance or coverage score inline in a table cell or search hit.",
+        "purpose": "A compact tabular-nums monospace pill with an optional proportional fill bar and short qualifier note. Semantic tones (high, medium, low or standard status tones) map scores to Fire's status tokens so people can scan trustworthiness down a column at a glance.",
+        "useWhen": [
+          "Search hits, graph edges, evaluation rows or extraction results carry a numeric confidence or match score.",
+          "A table column needs vertically aligned tabular scores with a compact visual magnitude cue."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A quota or budget with a cap and usage total.",
+            "instead": "meter"
+          },
+          {
+            "when": "A before-and-after change between two values.",
+            "instead": "delta"
+          },
+          {
+            "when": "A categorical label or status with no numeric magnitude.",
+            "instead": "badge"
+          }
+        ],
+        "aka": [
+          "confidence pill",
+          "relevance score",
+          "match score",
+          "confidence badge",
+          "score readout",
+          "precision pill"
+        ],
+        "surfaces": [
+          "app",
+          "website",
+          "phone"
+        ],
+        "data": [
+          "record"
+        ],
+        "states": [],
+        "variants": [
+          {
+            "attribute": "data-tone",
+            "value": "high",
+            "useWhen": "High confidence or strong match (success tokens)."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "medium",
+            "useWhen": "Moderate or fallback confidence (warning tokens)."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "low",
+            "useWhen": "Low confidence or heuristic guess (danger tokens)."
+          },
+          {
+            "attribute": "data-size",
+            "value": "sm",
+            "useWhen": "Compact inline metadata rows and dense graph edge lists."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-score",
+            "role": "The pill container; pass 0..1 fill ratio via data-fd-vars=\"--_c-score: 0.98\"."
+          },
+          {
+            "class": "fd-score-bar",
+            "role": "Optional proportional micro-bar holding an <i> fill element."
+          },
+          {
+            "class": "fd-score-val",
+            "role": "The tabular-nums numeric score (e.g. 0.98 or 95.0%)."
+          },
+          {
+            "class": "fd-score-note",
+            "role": "Optional short qualifier after the score (e.g. import, fallback)."
+          }
+        ],
+        "related": [
+          "badge",
+          "status",
+          "meter",
+          "delta"
+        ],
+        "keyboard": [],
+        "example": "docs/content.html#score",
+        "provenance": [
+          "docs/content.html#score"
+        ],
+        "since": "0.19.0"
       }
     },
     {
@@ -28395,6 +29283,8 @@
         "fd-table-foot",
         "fd-table-foot-actions",
         "fd-table-foot-info",
+        "fd-table-ghost-bar",
+        "fd-table-ghost-row",
         "fd-table-group",
         "fd-table-group-count",
         "fd-table-group-head",
@@ -28486,6 +29376,20 @@
         "fd-table-empty": {
           "data-tone": [
             "danger"
+          ]
+        },
+        "fd-table-ghost-bar": {
+          "data-size": [
+            "lg",
+            "md",
+            "sm",
+            "xs"
+          ]
+        },
+        "fd-table-ghost-row": {
+          "data-fade": [
+            "1",
+            "2"
           ]
         },
         "fd-table-group": {
@@ -28713,6 +29617,11 @@
             "attribute": "data-collapsible",
             "value": "",
             "useWhen": "Groups open and close: data.js turns each group heading into a toggle button."
+          },
+          {
+            "attribute": "data-fade",
+            "value": "1",
+            "useWhen": "On a static .fd-table-ghost-row preview row: softens opacity progressively toward the empty message (1 or 2)."
           }
         ],
         "parts": [
@@ -28750,6 +29659,14 @@
           {
             "class": "fd-table-lead",
             "role": "The leading tile of a cell."
+          },
+          {
+            "class": "fd-table-ghost-row",
+            "role": "Static non-animated preview row (aria-hidden=\"true\") above an empty table state; softens with data-fade=\"1|2\"."
+          },
+          {
+            "class": "fd-table-ghost-bar",
+            "role": "Placeholder pill bar inside a ghost preview cell (data-size=\"xs|sm|md|lg\")."
           },
           {
             "class": "fd-table-two",
@@ -30162,6 +31079,127 @@
           "fire/js/content.js"
         ],
         "since": "0.13.0"
+      }
+    },
+    {
+      "id": "tick-strip",
+      "name": "Tick Strip",
+      "family": "Charts",
+      "kind": "component",
+      "root": "fd-tick-strip",
+      "classes": [
+        "fd-tick-strip",
+        "fd-tick-strip-bar"
+      ],
+      "attributes": {},
+      "partAttributes": {
+        "fd-tick-strip-bar": {
+          "data-level": [
+            "active",
+            "danger",
+            "idle",
+            "peak"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/charts.html#tick-strip",
+      "card": {
+        "id": "tick-strip",
+        "job": "Show bucketed activity cadence and bursts across a fixed time window in one slim row.",
+        "purpose": "A declarative SVG strip of evenly spaced vertical ticks (typically 20 to 48 buckets) where each bar's height reflects bucket count and its data-level classifies idle, active, peak or error intervals. Geometry stays in SVG attributes so reactive frameworks and strict-CSP apps re-render without imperative init().",
+        "useWhen": [
+          "A summary card, status header or service row shows recent request cadence, heartbeat activity or burst timing across fixed buckets.",
+          "Individual buckets need distinct visual levels (idle, active, peak, danger) rather than a single start-to-end trend colour."
+        ],
+        "avoidWhen": [
+          {
+            "when": "Readers need exact axis ticks, timestamps and hover tooltips for every point.",
+            "instead": "chart"
+          },
+          {
+            "when": "A tiny inline line or area sparkline beside a single KPI shows overall directional trend.",
+            "instead": "sparkline"
+          },
+          {
+            "when": "Two-dimensional day-by-hour density matters more than a single horizontal strip.",
+            "instead": "heatgrid"
+          }
+        ],
+        "aka": [
+          "uptime strip",
+          "cadence bars",
+          "heartbeat strip",
+          "activity histogram",
+          "status ticks"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "series"
+        ],
+        "states": [
+          {
+            "name": "active",
+            "how": "Buckets carry data-level=\"idle|active|peak|danger\" on each rect.fd-tick-strip-bar"
+          },
+          {
+            "name": "empty",
+            "how": "All buckets render at minimum baseline height with data-level=\"idle\""
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-level",
+            "value": "idle",
+            "useWhen": "A bucket has zero recorded events."
+          },
+          {
+            "attribute": "data-level",
+            "value": "active",
+            "useWhen": "A bucket has non-zero activity below the peak threshold."
+          },
+          {
+            "attribute": "data-level",
+            "value": "peak",
+            "useWhen": "A bucket reaches the top activity tier."
+          },
+          {
+            "attribute": "data-level",
+            "value": "danger",
+            "useWhen": "A bucket contains errors or degraded responses."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-tick-strip",
+            "role": "The SVG container with role=\"img\" and a summary aria-label."
+          },
+          {
+            "class": "fd-tick-strip-bar",
+            "role": "One vertical SVG rect bucket styled by data-level."
+          }
+        ],
+        "relation": {
+          "distinctFrom": "sparkline",
+          "because": "Use tick-strip for declarative per-bucket cadence levels (idle, active, peak, danger) in reactive strict-CSP views; use sparkline for a single-trend line or area beside a KPI."
+        },
+        "related": [
+          "sparkline",
+          "chart",
+          "heatgrid",
+          "card"
+        ],
+        "keyboard": [],
+        "example": "docs/charts.html#tick-strip",
+        "provenance": [
+          "docs/charts.html#tick-strip",
+          "fire/components/charts.css"
+        ],
+        "since": "0.19.0"
       }
     },
     {
@@ -32904,6 +33942,327 @@
         ],
         "since": "0.17.0"
       }
+    },
+    {
+      "id": "workbench-grid",
+      "name": "Workbench Grid",
+      "family": "Shell",
+      "kind": "pattern",
+      "root": "fd-workbench-grid",
+      "classes": [
+        "fd-workbench-grid",
+        "fd-workbench-grid-item",
+        "fd-workbench-grid-rail",
+        "fd-workbench-grid-scroll",
+        "fd-workbench-grid-stage"
+      ],
+      "attributes": {
+        "data-rail": [
+          "start"
+        ]
+      },
+      "partAttributes": {
+        "fd-workbench-grid-item": {
+          "data-active": [
+            "true"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/shell.html#workbench-grid",
+      "card": {
+        "id": "workbench-grid",
+        "job": "Place a wide primary stage beside a narrower sticky inspector rail inside a page band.",
+        "purpose": "An asymmetric two-column CSS grid (1.62fr / 1fr) for interactive playgrounds, run inspectors and comparison workflows that live inside an ordinary fd-band. The stage scrolls naturally with the page while the inspector rail stays pinned near the top; below 960px the columns stack and the rail becomes static.",
+        "useWhen": [
+          "A playground, query runner, graph explorer or evaluation screen needs a wide main stage alongside a persistent controls or inspector rail.",
+          "The page scrolls normally inside fd-frame and fd-band rather than locking to a full-viewport resizable pane."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A list needs a fixed 320px detail panel or sub-navigation column.",
+            "instead": "split"
+          },
+          {
+            "when": "An agent chat thread edits a persistent code or document artifact with a draggable divider.",
+            "instead": "workbench"
+          },
+          {
+            "when": "Cards or stat tiles should sit in equal-width columns.",
+            "instead": "grid"
+          }
+        ],
+        "aka": [
+          "two-column workbench",
+          "asymmetric split",
+          "stage and rail",
+          "sticky inspector layout",
+          "60/40 grid"
+        ],
+        "surfaces": [
+          "app"
+        ],
+        "data": [
+          "record",
+          "list",
+          "form"
+        ],
+        "states": [
+          {
+            "name": "default",
+            "how": "Two-column 1.62fr / 1fr grid above 960px with sticky rail"
+          },
+          {
+            "name": "stacked",
+            "how": "Single-column flow below 960px with rail set to position: static"
+          },
+          {
+            "name": "active item",
+            "how": "fd-workbench-grid-item[data-active=\"true\"] marks the inspected stage item with an accent start border"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-rail",
+            "value": "start",
+            "useWhen": "The sticky controls rail precedes the main stage instead of sitting on the trailing edge."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-workbench-grid",
+            "role": "The two-column asymmetric grid container inside a band."
+          },
+          {
+            "class": "fd-workbench-grid-stage",
+            "role": "Primary wider column holding feeds, graphs, comparisons or editors."
+          },
+          {
+            "class": "fd-workbench-grid-rail",
+            "role": "Secondary narrower sticky column holding controls or an inspector."
+          },
+          {
+            "class": "fd-workbench-grid-item",
+            "role": "Selectable stage item supporting data-active=\"true\"."
+          },
+          {
+            "class": "fd-workbench-grid-scroll",
+            "role": "Bounded scrollable region inside the rail."
+          }
+        ],
+        "relation": {
+          "distinctFrom": "split",
+          "because": "Use workbench-grid for an asymmetric 62/38 in-band layout with a sticky scrolling inspector rail; use split for a fixed 320px hairline-bordered side panel."
+        },
+        "related": [
+          "split",
+          "workbench",
+          "panel",
+          "grid"
+        ],
+        "keyboard": [],
+        "example": "docs/shell.html#workbench-grid",
+        "provenance": [
+          "docs/shell.html#workbench-grid",
+          "fire/components/shell.css"
+        ],
+        "since": "0.19.0"
+      }
+    },
+    {
+      "id": "workspace-switcher",
+      "name": "Workspace Switcher",
+      "family": "Shell",
+      "kind": "pattern",
+      "root": "fd-workspace-switcher",
+      "classes": [
+        "fd-workspace-check",
+        "fd-workspace-dot",
+        "fd-workspace-empty",
+        "fd-workspace-foot",
+        "fd-workspace-item",
+        "fd-workspace-item-name",
+        "fd-workspace-item-status",
+        "fd-workspace-item-sub",
+        "fd-workspace-item-text",
+        "fd-workspace-list",
+        "fd-workspace-meta",
+        "fd-workspace-name",
+        "fd-workspace-popover",
+        "fd-workspace-search",
+        "fd-workspace-sub",
+        "fd-workspace-switcher",
+        "fd-workspace-trigger"
+      ],
+      "attributes": {},
+      "partAttributes": {
+        "fd-workspace-dot": {
+          "data-tone": [
+            "accent",
+            "danger",
+            "info",
+            "success",
+            "warning"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [
+        "fd:change",
+        "fd:close",
+        "fd:open",
+        "fd:select"
+      ],
+      "docs": "docs/shell.html#workspace-switcher",
+      "card": {
+        "id": "workspace-switcher",
+        "job": "Switch between active projects, repositories or workspaces from the sidebar with live status and quick-add.",
+        "purpose": "A compact sidebar trigger showing a workspace tile, name, mono branch/snapshot metadata and live status dot, opening a searchable listbox popover with a pinned Add footer action. Collapses cleanly to a tile in the icon rail.",
+        "useWhen": [
+          "An app switches between multiple repositories, environments or projects and needs status freshness visible in the sidebar.",
+          "There are 3 to 30+ workspaces where quick typing filter and a pinned Add action save navigation."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A top-bar organisation menu with only 2–4 teams and no search or status metadata.",
+            "instead": "topbar"
+          },
+          {
+            "when": "A form field that selects one value from a list.",
+            "instead": "combobox"
+          }
+        ],
+        "aka": [
+          "project switcher",
+          "repo switcher",
+          "repository picker",
+          "workspace selector",
+          "sidebar switcher",
+          "environment switcher"
+        ],
+        "surfaces": [
+          "app",
+          "phone"
+        ],
+        "data": [
+          "list"
+        ],
+        "states": [
+          {
+            "name": "open",
+            "how": "aria-expanded=\"true\" on .fd-workspace-trigger while the popover is open"
+          },
+          {
+            "name": "selected",
+            "how": "aria-selected=\"true\" on the active .fd-workspace-item option"
+          },
+          {
+            "name": "empty",
+            "how": ".fd-workspace-empty shown when the search filter matches no options"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-tone",
+            "value": "success",
+            "useWhen": "On .fd-workspace-dot: fresh or synced workspace."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "warning",
+            "useWhen": "On .fd-workspace-dot: stale or indexing workspace."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "danger",
+            "useWhen": "On .fd-workspace-dot: workspace sync or index error."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-workspace-switcher",
+            "role": "Root container."
+          },
+          {
+            "class": "fd-workspace-trigger",
+            "role": "Sidebar trigger button holding tile, metadata and chevron."
+          },
+          {
+            "class": "fd-workspace-meta",
+            "role": "Two-line name and mono subtitle stack."
+          },
+          {
+            "class": "fd-workspace-name",
+            "role": "Active workspace name."
+          },
+          {
+            "class": "fd-workspace-sub",
+            "role": "Mono metadata row (status dot + branch/snapshot)."
+          },
+          {
+            "class": "fd-workspace-dot",
+            "role": "Live status dot tinted by data-tone."
+          },
+          {
+            "class": "fd-workspace-popover",
+            "role": "Popover panel holding search, listbox and footer."
+          },
+          {
+            "class": "fd-workspace-search",
+            "role": "Filter input wrapper."
+          },
+          {
+            "class": "fd-workspace-list",
+            "role": "Scrollable listbox of workspace options."
+          },
+          {
+            "class": "fd-workspace-item",
+            "role": "Selectable workspace option button (role=\"option\")."
+          },
+          {
+            "class": "fd-workspace-empty",
+            "role": "Shown when filtering matches no workspaces."
+          },
+          {
+            "class": "fd-workspace-foot",
+            "role": "Pinned footer holding the quick-add button ([data-workspace-add])."
+          }
+        ],
+        "related": [
+          "sidebar",
+          "topbar",
+          "popover",
+          "search",
+          "tile",
+          "status"
+        ],
+        "keyboard": [
+          {
+            "keys": "Enter, Space, ArrowDown",
+            "does": "Open the switcher popover and focus the workspace filter."
+          },
+          {
+            "keys": "ArrowUp, ArrowDown, Home, End",
+            "does": "Move focus through visible workspace options."
+          },
+          {
+            "keys": "Enter",
+            "does": "Select the focused (or first filtered) workspace and close the popover."
+          },
+          {
+            "keys": "Escape",
+            "does": "Close the popover and restore focus to the trigger."
+          }
+        ],
+        "example": "docs/shell.html#workspace-switcher",
+        "provenance": [
+          "docs/shell.html#workspace-switcher"
+        ],
+        "since": "0.19.0"
+      }
     }
   ],
   "modules": [
@@ -33577,6 +34936,9 @@
     "fd-code": "inline-code",
     "fd-codeblock": "codeblock",
     "fd-codeblock-actions": "codeblock",
+    "fd-codeblock-annotation": "codeblock",
+    "fd-codeblock-annotation-rule": "codeblock",
+    "fd-codeblock-annotation-text": "codeblock",
     "fd-codeblock-body": "codeblock",
     "fd-codeblock-btn": "codeblock",
     "fd-codeblock-copy": "codeblock",
@@ -33585,6 +34947,8 @@
     "fd-codeblock-head": "codeblock",
     "fd-codeblock-lang": "codeblock",
     "fd-codeblock-line": "codeblock",
+    "fd-codeblock-lines": "codeblock",
+    "fd-codeblock-ln": "codeblock",
     "fd-codeblock-more": "codeblock",
     "fd-codeblock-tab": "codeblock",
     "fd-codeblock-tabs": "codeblock",
@@ -34030,6 +35394,30 @@
     "fd-frame": "page",
     "fd-free-runs": "composer",
     "fd-glyph": "texture",
+    "fd-graph": "graph",
+    "fd-graph-banner": "graph",
+    "fd-graph-banner-text": "graph",
+    "fd-graph-bucket": "graph",
+    "fd-graph-controls": "graph",
+    "fd-graph-ctrl": "graph",
+    "fd-graph-edge": "graph",
+    "fd-graph-edge-label": "graph",
+    "fd-graph-edges": "graph",
+    "fd-graph-empty": "graph",
+    "fd-graph-foot": "graph",
+    "fd-graph-legend": "graph",
+    "fd-graph-legend-item": "graph",
+    "fd-graph-legend-swatch": "graph",
+    "fd-graph-node": "graph",
+    "fd-graph-node-head": "graph",
+    "fd-graph-node-kind": "graph",
+    "fd-graph-node-meta": "graph",
+    "fd-graph-node-tag": "graph",
+    "fd-graph-node-title": "graph",
+    "fd-graph-nodes": "graph",
+    "fd-graph-stage": "graph",
+    "fd-graph-summary": "graph",
+    "fd-graph-viewport": "graph",
     "fd-grid": "grid",
     "fd-grow": "grow",
     "fd-h1": "type",
@@ -34197,6 +35585,11 @@
     "fd-meter-legend-value": "meter",
     "fd-meter-seg": "meter",
     "fd-meter-track": "meter",
+    "fd-microbar": "microbar",
+    "fd-microbar-cell": "microbar",
+    "fd-microbar-fill": "microbar",
+    "fd-microbar-track": "microbar",
+    "fd-microbar-val": "microbar",
     "fd-mobile-nav": "mobile-nav",
     "fd-mobile-nav-account": "mobile-nav",
     "fd-mobile-nav-actions": "mobile-nav",
@@ -34242,6 +35635,11 @@
     "fd-option-label": "listbox",
     "fd-option-main": "listbox",
     "fd-option-meta": "listbox",
+    "fd-option-picker": "option-picker",
+    "fd-option-picker-group": "option-picker",
+    "fd-option-picker-label": "option-picker",
+    "fd-option-picker-pill": "option-picker",
+    "fd-option-picker-pills": "option-picker",
     "fd-options": "listbox",
     "fd-otp": "otp",
     "fd-otp-sep": "otp",
@@ -34363,6 +35761,12 @@
     "fd-progress-steps": "progress",
     "fd-progress-track": "progress",
     "fd-progress-value": "progress",
+    "fd-proportion-bar": "proportion-bar",
+    "fd-proportion-bar-dot": "proportion-bar",
+    "fd-proportion-bar-item": "proportion-bar",
+    "fd-proportion-bar-legend": "proportion-bar",
+    "fd-proportion-bar-seg": "proportion-bar",
+    "fd-proportion-bar-track": "proportion-bar",
     "fd-prose": "prose",
     "fd-qr": "qr",
     "fd-quadrant-axis": "chart",
@@ -34453,6 +35857,10 @@
     "fd-schema-toggle": "schema",
     "fd-schema-type": "schema",
     "fd-schema-value": "schema",
+    "fd-score": "score",
+    "fd-score-bar": "score",
+    "fd-score-note": "score",
+    "fd-score-val": "score",
     "fd-screen": "screen",
     "fd-screen-foot": "screen",
     "fd-screen-head": "screen",
@@ -34835,6 +36243,8 @@
     "fd-table-foot": "table",
     "fd-table-foot-actions": "table",
     "fd-table-foot-info": "table",
+    "fd-table-ghost-bar": "table",
+    "fd-table-ghost-row": "table",
     "fd-table-group": "table",
     "fd-table-group-count": "table",
     "fd-table-group-head": "table",
@@ -34867,6 +36277,8 @@
     "fd-thumb": "thumb",
     "fd-thumb-img": "thumb",
     "fd-thumb-label": "thumb",
+    "fd-tick-strip": "tick-strip",
+    "fd-tick-strip-bar": "tick-strip",
     "fd-tile": "tile",
     "fd-timeline": "timeline",
     "fd-timeline-body": "timeline",
@@ -35003,11 +36415,33 @@
     "fd-warning-text": "text",
     "fd-wordmark": "brand",
     "fd-workbench": "workbench",
+    "fd-workbench-grid": "workbench-grid",
+    "fd-workbench-grid-item": "workbench-grid",
+    "fd-workbench-grid-rail": "workbench-grid",
+    "fd-workbench-grid-scroll": "workbench-grid",
+    "fd-workbench-grid-stage": "workbench-grid",
     "fd-workbench-handle": "workbench",
     "fd-workbench-pane": "workbench",
     "fd-workbench-tab": "workbench",
     "fd-workbench-tabs": "workbench",
-    "fd-workbench-thread": "workbench"
+    "fd-workbench-thread": "workbench",
+    "fd-workspace-check": "workspace-switcher",
+    "fd-workspace-dot": "workspace-switcher",
+    "fd-workspace-empty": "workspace-switcher",
+    "fd-workspace-foot": "workspace-switcher",
+    "fd-workspace-item": "workspace-switcher",
+    "fd-workspace-item-name": "workspace-switcher",
+    "fd-workspace-item-status": "workspace-switcher",
+    "fd-workspace-item-sub": "workspace-switcher",
+    "fd-workspace-item-text": "workspace-switcher",
+    "fd-workspace-list": "workspace-switcher",
+    "fd-workspace-meta": "workspace-switcher",
+    "fd-workspace-name": "workspace-switcher",
+    "fd-workspace-popover": "workspace-switcher",
+    "fd-workspace-search": "workspace-switcher",
+    "fd-workspace-sub": "workspace-switcher",
+    "fd-workspace-switcher": "workspace-switcher",
+    "fd-workspace-trigger": "workspace-switcher"
   },
   "elements": [
     {
@@ -35725,6 +37159,7 @@
           "{ trigger }"
         ],
         "shell": [
+          "{ value, item, name, sub, tone }",
           "{ value: \"expanded\"|\"collapsed\" }",
           "{ value: count }",
           "{ value: status }"
@@ -35913,9 +37348,15 @@
         "forms": [
           "{ value, item }"
         ],
+        "graph": [
+          "{ id, node }"
+        ],
         "overlays": [
           "{ value, item, trigger }",
           "{ value, item, data }"
+        ],
+        "shell": [
+          "{ action: \"add\", value: \"add\" }"
         ]
       }
     },
@@ -36647,6 +38088,11 @@
       "job": "Browse data providers by category and open one to see what it returns."
     },
     {
+      "path": "templates/code-browser.html",
+      "title": "Search and symbols",
+      "job": "Search symbols, inspect annotated source excerpts and hop through a 1-hop ego graph."
+    },
+    {
       "path": "templates/decision-case.html",
       "title": "Decision case",
       "job": "One wide-reaching change: the evidence, who it touches, a held commit, then the record."
@@ -36690,6 +38136,11 @@
       "path": "templates/form.html",
       "title": "Register an app",
       "job": "A long create form in sections: choices, switches, lists and pairs, with no JSON in sight."
+    },
+    {
+      "path": "templates/graph-explorer.html",
+      "title": "Dependency graph",
+      "job": "Trace multi-hop blast radius and dual-cone overlaps beside a live node inspector."
     },
     {
       "path": "templates/install.html",

@@ -454,6 +454,61 @@
     </ul>
   </section>
 
+  <section class="doc-section" id="workspace-switcher">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Workspace switcher</h2>
+      <p>A sidebar-head project or repository switcher showing the active workspace’s live status and branch metadata, opening a searchable popover with quick-add at the foot.</p>
+    </div>
+    <div class="doc-specimen" data-layout="grid" data-code>
+      <div class="fd-stack" data-gap="3" data-frame="sidebar">
+        <div class="fd-workspace-switcher">
+          <button class="fd-workspace-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="doc-ws-menu">
+            <span class="fd-tile" data-size="28" data-fd-initial="Ember API"></span>
+            <span class="fd-workspace-meta">
+              <span class="fd-workspace-name">ember-api</span>
+              <span class="fd-workspace-sub"><span class="fd-workspace-dot" data-tone="success" aria-hidden="true"></span><span>main · 70e0093</span></span>
+            </span>
+            <i data-icon="chevrons-up-down"></i>
+          </button>
+          <div class="fd-popover fd-workspace-popover" id="doc-ws-menu" popover="auto">
+            <div class="fd-workspace-search">
+              <label class="fd-search" data-size="sm"><i data-icon="search"></i><input class="fd-search-input" type="search" placeholder="Switch workspace…" aria-label="Filter workspaces"></label>
+            </div>
+            <div class="fd-workspace-list" role="listbox" aria-label="Workspaces">
+              <button class="fd-workspace-item" type="button" role="option" aria-selected="true" data-value="ember-api" data-sub="main · 70e0093" data-tone="success">
+                <span class="fd-tile" data-size="20" data-fd-initial="Ember API"></span>
+                <span class="fd-workspace-item-text"><span class="fd-workspace-item-name">ember-api</span><span class="fd-workspace-item-sub">main · 67 files</span></span>
+                <span class="fd-workspace-item-status"><span class="fd-workspace-dot" data-tone="success"></span><span class="fd-sr-only">Fresh</span></span>
+                <i class="fd-workspace-check" data-icon="check"></i>
+              </button>
+              <button class="fd-workspace-item" type="button" role="option" aria-selected="false" data-value="ember-web" data-sub="main · 9f41c02" data-tone="success">
+                <span class="fd-tile" data-size="20" data-fd-initial="Ember Web"></span>
+                <span class="fd-workspace-item-text"><span class="fd-workspace-item-name">ember-web</span><span class="fd-workspace-item-sub">main · 142 files</span></span>
+                <span class="fd-workspace-item-status"><span class="fd-workspace-dot" data-tone="success"></span><span class="fd-sr-only">Fresh</span></span>
+                <i class="fd-workspace-check" data-icon="check"></i>
+              </button>
+              <button class="fd-workspace-item" type="button" role="option" aria-selected="false" data-value="ember-cli" data-sub="dev · stale" data-tone="warning">
+                <span class="fd-tile" data-size="20" data-fd-initial="Ember CLI"></span>
+                <span class="fd-workspace-item-text"><span class="fd-workspace-item-name">ember-cli</span><span class="fd-workspace-item-sub">dev · reindex needed</span></span>
+                <span class="fd-workspace-item-status"><span class="fd-workspace-dot" data-tone="warning"></span><span class="fd-sr-only">Stale</span></span>
+                <i class="fd-workspace-check" data-icon="check"></i>
+              </button>
+            </div>
+            <p class="fd-workspace-empty" hidden>No matching workspaces</p>
+            <div class="fd-workspace-foot">
+              <button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-block data-workspace-add><i data-icon="plus"></i><span>Add repository</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="doc-notes">
+      <li>Choosing an option updates the trigger’s name, mono subtitle, status dot and initial tile, closes the popover, returns focus to the trigger and fires <code class="fd-code">fd:change</code> with <code class="fd-code">{ value, item, name, sub, tone }</code>.</li>
+      <li>Pressing <code class="fd-code">[data-workspace-add]</code> closes the popover and fires <code class="fd-code">fd:select</code> with <code class="fd-code">{ action: "add", value: "add" }</code>.</li>
+      <li>Inside a collapsed sidebar rail (<code class="fd-code">data-sidebar="collapsed"</code>), the trigger collapses to its tile and shows its rail tooltip on hover or focus.</li>
+    </ul>
+  </section>
+
   <section class="doc-section" id="topbar">
     <div class="doc-section-head">
       <h2 class="fd-h3">Top bar</h2>
@@ -802,6 +857,45 @@
             </div>
           </section>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" id="workbench-grid">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Workbench grid</h2>
+      <p>An asymmetric two-column (1.62fr / 1fr) in-band grid pairing a wide scrolling stage with a sticky inspector rail. Stacks cleanly below 960px; add <code class="fd-code">data-rail="start"</code> to place controls on the leading edge.</p>
+    </div>
+    <div class="doc-specimen" data-layout="stack" data-code>
+      <div class="fd-workbench-grid">
+        <div class="fd-workbench-grid-stage fd-stack" data-gap="3">
+          <article class="fd-card fd-workbench-grid-item" data-active="true">
+            <header class="fd-card-head">
+              <div class="fd-card-heading"><h3 class="fd-title">Run #402 · /v2/extract</h3><p class="fd-card-desc">Selected item marked with <code class="fd-code">data-active="true"</code></p></div>
+              <span class="fd-status" data-tone="success">Completed</span>
+            </header>
+            <div class="fd-card-body"><p class="fd-body">Extracted 14 structured pricing tiers in 842 ms with zero retries.</p></div>
+          </article>
+          <article class="fd-card fd-workbench-grid-item">
+            <header class="fd-card-head">
+              <div class="fd-card-heading"><h3 class="fd-title">Run #401 · /v2/scrape</h3><p class="fd-card-desc">Previous run in stage</p></div>
+              <span class="fd-status" data-tone="warning">Retried</span>
+            </header>
+            <div class="fd-card-body"><p class="fd-body">Recovered on second browser pool attempt after upstream 503.</p></div>
+          </article>
+        </div>
+        <aside class="fd-workbench-grid-rail">
+          <article class="fd-card">
+            <header class="fd-card-head"><div class="fd-card-heading"><h3 class="fd-title">Inspector</h3><p class="fd-card-desc">Stays pinned while stage scrolls</p></div></header>
+            <div class="fd-card-body fd-workbench-grid-scroll">
+              <dl class="fd-kv">
+                <dt class="fd-kv-key">Run ID</dt><dd class="fd-kv-value" data-mono>run_9f3a2c</dd>
+                <dt class="fd-kv-key">Agent</dt><dd class="fd-kv-value">deploy-bot</dd>
+                <dt class="fd-kv-key">Tokens</dt><dd class="fd-kv-value">1,284</dd>
+              </dl>
+            </div>
+          </article>
+        </aside>
       </div>
     </div>
   </section>
@@ -1899,6 +1993,7 @@
         <tr><td>.fd-nav-group</td><td>A <code class="fd-code">.fd-nav-item</code> button with <code class="fd-code">aria-expanded</code> + <code class="fd-code">aria-controls</code>, then <code class="fd-code">.fd-nav-sub</code>. Opens itself when a child is current. Fires <code class="fd-code">fd:open</code> / <code class="fd-code">fd:close</code>.</td></tr>
         <tr><td>.fd-usage-card</td><td><code class="fd-code">-head</code>, <code class="fd-code">-ring</code> (<code class="fd-code">--value</code>), <code class="fd-code">-title</code>, <code class="fd-code">-link</code>, <code class="fd-code">-meta</code>, <code class="fd-code">-meter</code> (<code class="fd-code">--value</code>).</td></tr>
         <tr><td>.fd-account</td><td><code class="fd-code">-avatar</code>, <code class="fd-code">-email</code>, trailing icon.</td></tr>
+        <tr><td>.fd-workspace-switcher</td><td>Sidebar workspace/project switcher: <code class="fd-code">-trigger</code>, <code class="fd-code">-meta</code>, <code class="fd-code">-name</code>, <code class="fd-code">-sub</code>, <code class="fd-code">-dot</code>, <code class="fd-code">-popover</code>, <code class="fd-code">-search</code>, <code class="fd-code">-list</code>, <code class="fd-code">-item</code>, <code class="fd-code">-foot</code>. <code class="fd-code">shell.selectWorkspace(switcher, value)</code>; fires <code class="fd-code">fd:change</code> and <code class="fd-code">fd:select</code>.</td></tr>
         <tr><td>.fd-topbar</td><td><code class="fd-code">-actions</code>, <code class="fd-code">-brand</code> (phones), <code class="fd-code">-dot</code> (unread), <code class="fd-code">-title</code>. <code class="fd-code">.fd-team-switch</code> with <code class="fd-code">-tile</code> and <code class="fd-code">-meta</code>.</td></tr>
         <tr><td>.fd-brand</td><td><code class="fd-code">-mark</code> (an inline SVG or an <code class="fd-code">img</code>), <code class="fd-code">-name</code>, or <code class="fd-code">-logo</code> (a wide image standing in for both). <code class="fd-code">.fd-wordmark</code>: a logotype in the current colour, <code class="fd-code">data-size="sm"</code>, <code class="fd-code">data-tone="accent"</code>.</td></tr>
         <tr><td>.fd-screen-foot</td><td>The legal row of a centred screen: copyright, Terms, Privacy, a language link. In a <code class="fd-code">fd-band</code> after the centred one.</td></tr>
@@ -1908,6 +2003,7 @@
         <tr><td>.fd-page-head</td><td><code class="fd-code">-text</code>, <code class="fd-code">-title</code>, <code class="fd-code">-desc</code>, <code class="fd-code">-actions</code>.</td></tr>
         <tr><td>.fd-toolbar</td><td><code class="fd-code">-search</code>, <code class="fd-code">-sep</code>, <code class="fd-code">-end</code>, and <code class="fd-code">-filters</code> (optional wrapper around the filters). Wraps by its container.</td></tr>
         <tr><td>.fd-split / .fd-panel</td><td><code class="fd-code">data-side="start"</code>; <code class="fd-code">.fd-split-main</code>; panel <code class="fd-code">-head</code>, <code class="fd-code">-title</code>, <code class="fd-code">-body</code>. <code class="fd-code">.fd-panel[data-variant="pane"]</code> as a direct child of <code class="fd-code">.fd-app</code>.</td></tr>
+        <tr><td>.fd-workbench-grid</td><td>Asymmetric 1.62fr / 1fr in-band grid (<code class="fd-code">data-rail="start"</code>): <code class="fd-code">-stage</code>, <code class="fd-code">-rail</code> (sticky), <code class="fd-code">-item[data-active="true"]</code>, <code class="fd-code">-scroll</code>.</td></tr>
         <tr><td>.fd-mobile-nav</td><td><code class="fd-code">-actions</code>, <code class="fd-code">-account</code>, <code class="fd-code">-section</code>, <code class="fd-code">-label</code>, <code class="fd-code">-item</code>. Opened by <code class="fd-code">[data-fd-mobile-nav]</code>; fires <code class="fd-code">fd:open</code> / <code class="fd-code">fd:close</code>.</td></tr>
         <tr><td>.fd-tabbar</td><td>The phone tab bar, a direct child of <code class="fd-code">.fd-app</code>: <code class="fd-code">nav aria-label="Primary"</code> holding three to five <code class="fd-code">.fd-tabbar-item</code> (a link, or a <code class="fd-code">button[data-fd-mobile-nav]</code> "More"), each with an icon and <code class="fd-code">.fd-tabbar-label</code>; <code class="fd-code">aria-current="page"</code>; <code class="fd-code">.fd-tabbar-badge</code>; <code class="fd-code">data-dot</code>. Shows under 640px. <code class="fd-code">--fd-tabbar-space</code>.</td></tr>
         <tr><td>[data-fd-initial]</td><td>On <code class="fd-code">.fd-tile</code>, <code class="fd-code">.fd-avatar</code>, <code class="fd-code">.fd-account-avatar</code> or <code class="fd-code">.fd-brand-mark</code>: draws the name's first letter as a dot-matrix mark, and a tone for a tile or avatar. <code class="fd-code">svg.fd-initial</code> is the drawing; <code class="fd-code">shell.setInitial(host, name)</code> redraws; <code class="fd-code">initialMark</code>, <code class="fd-code">initialRows</code> and <code class="fd-code">initialTone</code> need no DOM.</td></tr>

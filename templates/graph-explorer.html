@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-fd-surface="app" data-fd-transition="fade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency graph · Ember</title>
+<link rel="stylesheet" href="../fire/fire.css">
+<link rel="stylesheet" href="../fire/transitions.css">
+<script src="../fire/boot.js"></script>
+<script type="module" blocking="render" src="../fire/fire.js"></script>
+<script type="module" blocking="render" src="./shell.js"></script>
+</head>
+<body data-shell data-active="monitoring" data-title="Dependency graph">
+<main class="fd-page" id="main" tabindex="-1">
+  <div class="fd-frame">
+    <!-- 1. Page head -->
+    <section class="fd-band fd-rise" data-pad="sm" aria-label="Page head">
+      <div class="fd-page-head">
+        <div class="fd-page-head-text">
+          <h1 class="fd-page-head-title">Dependency graph</h1>
+          <p class="fd-page-head-desc">Trace multi-hop callers, blast radius and concurrent change overlaps across Ember services.</p>
+        </div>
+        <div class="fd-page-head-actions">
+          <div class="fd-viewswitch" id="ge-viewswitch" role="tablist" aria-label="View mode" data-target="#ge-views">
+            <button class="fd-viewswitch-item" type="button" role="tab" aria-selected="true" data-value="graph"><i data-icon="network"></i><span>Graph</span></button>
+            <button class="fd-viewswitch-item" type="button" role="tab" aria-selected="false" data-value="list"><i data-icon="list"></i><span>List</span></button>
+          </div>
+          <button class="fd-btn" type="button" data-variant="primary" id="ge-trace"><i data-icon="refresh-cw"></i><span>Trace impact</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Mode tabs & controls -->
+    <section class="fd-band fd-rise" data-pad="sm" data-fd-vars="--fd-i: 1" aria-label="Graph controls">
+      <div class="fd-stack" data-gap="3">
+        <div class="fd-tabs" id="ge-mode" role="tablist" aria-label="Analysis mode">
+          <button class="fd-tab" type="button" role="tab" aria-selected="true" data-value="blast">Blast radius</button>
+          <button class="fd-tab" type="button" role="tab" aria-selected="false" data-value="overlap">Overlap</button>
+          <button class="fd-tab" type="button" role="tab" aria-selected="false" data-value="arch">Architecture</button>
+        </div>
+        <div class="fd-toolbar">
+          <label class="fd-search fd-toolbar-search" data-size="sm">
+            <i data-icon="search"></i>
+            <input class="fd-search-input" id="ge-seed" type="search" value="calculate_tax" placeholder="Seed symbol or module…" aria-label="Seed symbol">
+          </label>
+          <div class="fd-segmented" id="ge-dir" data-size="sm" role="radiogroup" aria-label="Traversal direction">
+            <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="callers">Callers</button>
+            <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="callees">Callees</button>
+            <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="both">Both</button>
+          </div>
+          <div class="fd-segmented" id="ge-hops" data-size="sm" role="radiogroup" aria-label="Maximum hops">
+            <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="1">1 hop</button>
+            <button class="fd-segmented-item" type="button" role="radio" aria-checked="true" data-value="2">2 hops</button>
+            <button class="fd-segmented-item" type="button" role="radio" aria-checked="false" data-value="3">3 hops</button>
+          </div>
+          <div class="fd-toolbar-end">
+            <span class="fd-caption fd-muted" data-mono id="ge-conf-label">Min 0.80</span>
+            <input class="fd-slider" id="ge-conf" type="range" min="0.5" max="0.98" step="0.02" value="0.8" aria-label="Minimum edge confidence">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Summary stats -->
+    <section class="fd-band fd-rise" data-pad="sm" data-fd-vars="--fd-i: 2" aria-label="Impact summary">
+      <div class="fd-stats" id="ge-stats">
+        <div class="fd-stat-tile">
+          <p class="fd-eyebrow">Impacted units</p>
+          <div class="fd-stat-row"><span class="fd-stat" id="ge-stat-units">6</span><span class="fd-stat-delta" data-tone="neutral">2 hops</span></div>
+        </div>
+        <div class="fd-stat-tile">
+          <p class="fd-eyebrow">Affected files</p>
+          <div class="fd-stat-row"><span class="fd-stat" id="ge-stat-files">5</span><span class="fd-stat-delta" data-tone="neutral">billing, orders</span></div>
+        </div>
+        <div class="fd-stat-tile">
+          <p class="fd-eyebrow">Covering tests</p>
+          <div class="fd-stat-row"><span class="fd-stat" id="ge-stat-tests">2</span><span class="fd-stat-delta" data-tone="success">95% cov</span></div>
+        </div>
+        <div class="fd-stat-tile">
+          <p class="fd-eyebrow">Shared overlap</p>
+          <div class="fd-stat-row"><span class="fd-stat" id="ge-stat-overlap">0</span><span class="fd-stat-delta" data-tone="neutral" id="ge-stat-overlap-note">Single cone</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Main stage + sticky inspector -->
+    <section class="fd-band fd-rise" data-pad="sm" data-fd-vars="--fd-i: 3" aria-label="Graph workspace">
+      <div class="fd-states" id="ge-states" data-state="ready">
+        <div data-when="ready">
+          <div class="fd-workbench-grid">
+            <div class="fd-workbench-grid-stage" id="ge-views" data-fd-views>
+              <div data-view="graph">
+                <div class="fd-graph" id="ge-graph" data-layout="dag" data-size="lg" data-label="Dependency and blast-radius graph"></div>
+              </div>
+              <div data-view="list" hidden>
+                <div class="fd-table-wrap">
+                  <div class="fd-table-scroll">
+                    <table class="fd-table" data-stack aria-label="Impacted units list">
+                      <thead>
+                        <tr>
+                          <th scope="col" data-col="fill">Symbol</th>
+                          <th scope="col" data-col="sm">Kind</th>
+                          <th scope="col" data-col="sm" data-num>Hop</th>
+                          <th scope="col" data-col="md">Confidence</th>
+                          <th scope="col" data-actions><span class="fd-sr-only">Inspect</span></th>
+                        </tr>
+                      </thead>
+                      <tbody id="ge-list-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="fd-workbench-grid-rail" aria-label="Node inspector">
+              <article class="fd-card" id="ge-inspector">
+                <header class="fd-card-head">
+                  <div class="fd-card-heading">
+                    <h2 class="fd-title fd-mono" id="ge-node-title">checkout_order()</h2>
+                    <p class="fd-card-desc fd-mono" id="ge-node-meta">orders/service.py:112</p>
+                  </div>
+                  <span class="fd-badge" data-variant="mono" id="ge-node-kind">function</span>
+                </header>
+                <div class="fd-card-body fd-stack" data-gap="4">
+                  <div class="fd-row" data-gap="2" data-wrap>
+                    <button class="fd-btn" type="button" data-size="sm" id="ge-recenter"><i data-icon="target"></i><span>Re-center here</span></button>
+                    <a class="fd-btn" data-variant="ghost" data-size="sm" href="code-browser.html"><i data-icon="file-code"></i><span>Open source</span></a>
+                  </div>
+
+                  <figure class="fd-codeblock" data-lines id="ge-code">
+                    <div class="fd-codeblock-head">
+                      <span class="fd-codeblock-file"><i data-icon="file-code"></i><span id="ge-code-file">orders/service.py</span></span>
+                      <div class="fd-codeblock-actions">
+                        <button class="fd-codeblock-copy" type="button" aria-label="Copy excerpt"><i data-icon="copy"></i></button>
+                      </div>
+                    </div>
+                    <div class="fd-codeblock-lines" data-lang="python" id="ge-code-lines">
+                      <div class="fd-codeblock-line"><span class="fd-codeblock-ln">111</span><code>def checkout_order(cart: Cart, region: str) -&gt; Receipt:</code></div>
+                      <div class="fd-codeblock-line" data-highlight><span class="fd-codeblock-ln">112</span><code>    tax = calculate_tax(cart.subtotal, vat_for(region))</code></div>
+                      <div class="fd-codeblock-line"><span class="fd-codeblock-ln">113</span><code>    return charge_and_receipt(cart, tax)</code></div>
+                    </div>
+                  </figure>
+
+                  <div class="fd-stack" data-gap="2">
+                    <p class="fd-eyebrow">Connected edges</p>
+                    <div class="fd-list" id="ge-edges-list"></div>
+                  </div>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </div>
+
+        <div class="fd-empty" data-when="empty">
+          <span class="fd-empty-icon"><i data-icon="network"></i></span>
+          <h2 class="fd-empty-title">Choose a symbol to trace</h2>
+          <p class="fd-empty-text">Search for a function, module or service above, or start from a hot path below.</p>
+          <div class="fd-empty-actions">
+            <button class="fd-btn" type="button" data-variant="primary" data-pick-seed="calculate_tax">Trace calculate_tax()</button>
+            <button class="fd-btn" type="button" data-pick-seed="checkout_order">Trace checkout_order()</button>
+          </div>
+        </div>
+
+        <div class="fd-stack" data-gap="4" data-when="loading" aria-busy="true" aria-label="Loading dependency graph">
+          <div class="fd-skeleton" data-size="lg"></div>
+          <div class="fd-skeleton-list" data-rows="3"></div>
+        </div>
+
+        <div class="fd-empty" data-when="error" data-tone="danger" role="alert">
+          <span class="fd-empty-icon"><i data-icon="triangle-alert"></i></span>
+          <h2 class="fd-empty-title">Couldn’t load dependency graph</h2>
+          <p class="fd-empty-text">The index daemon did not answer in time. Try tracing again.</p>
+          <div class="fd-empty-actions"><button class="fd-btn" type="button" id="ge-retry"><i data-icon="refresh-cw"></i><span>Try again</span></button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module">
+import { content, graph, nav, overlays } from '../fire/fire.js';
+
+const GRAPHS = {
+  blast: {
+    selected: 'checkout',
+    stats: { units: '6', files: '5', tests: '2', overlap: '0', overlapNote: 'Single cone' },
+    nodes: [
+      { id: 'tax', label: 'calculate_tax()', meta: 'billing/tax.py:48', kind: 'function', hop: 0, state: 'changed', file: 'billing/tax.py', lines: [[48, 'def calculate_tax(subtotal: Decimal, rate: Decimal) -> Decimal:', false], [49, '    return (subtotal * rate).quantize(CENT)', true], [50, '    # uses ROUND_HALF_UP', false]] },
+      { id: 'checkout', label: 'checkout_order()', meta: 'orders/service.py:112', kind: 'function', hop: 1, state: 'focus', file: 'orders/service.py', lines: [[111, 'def checkout_order(cart: Cart, region: str) -> Receipt:', false], [112, '    tax = calculate_tax(cart.subtotal, vat_for(region))', true], [113, '    return charge_and_receipt(cart, tax)', false]] },
+      { id: 'invoice', label: 'render_invoice()', meta: 'billing/pdf.py:84', kind: 'function', hop: 1, state: 'affected', file: 'billing/pdf.py', lines: [[83, 'def render_invoice(order: Order) -> bytes:', false], [84, '    tax = calculate_tax(order.subtotal, order.rate)', true], [85, '    return build_pdf(order, tax)', false]] },
+      { id: 'receipt', label: 'send_receipt()', meta: 'notify/mail.py:40', kind: 'function', hop: 2, state: 'affected', file: 'notify/mail.py', lines: [[39, 'def send_receipt(receipt: Receipt) -> None:', false], [40, '    mailer.send(receipt.email, render_body(receipt))', true]] },
+      { id: 'test-checkout', label: 'test_checkout_vat()', meta: 'tests/test_orders.py:61', kind: 'test', hop: 2, state: 'affected', file: 'tests/test_orders.py', lines: [[60, 'def test_checkout_vat():', false], [61, '    assert checkout_order(CART, "DE").tax == Decimal("3.80")', true]] },
+      { id: 'test-invoice', label: 'test_invoice_totals()', meta: 'tests/test_pdf.py:29', kind: 'test', hop: 2, state: 'affected', file: 'tests/test_pdf.py', lines: [[28, 'def test_invoice_totals():', false], [29, '    assert b"3.80" in render_invoice(SAMPLE_ORDER)', true]] },
+    ],
+    edges: [
+      { from: 'tax', to: 'checkout', label: 'calls', weight: 0.98 },
+      { from: 'tax', to: 'invoice', label: 'calls', weight: 0.95 },
+      { from: 'checkout', to: 'receipt', label: 'calls', weight: 0.91 },
+      { from: 'checkout', to: 'test-checkout', label: 'covered by', weight: 0.96, dashed: true },
+      { from: 'invoice', to: 'test-invoice', label: 'covered by', weight: 0.89, dashed: true },
+    ],
+  },
+  overlap: {
+    selected: 'checkout',
+    stats: { units: '5', files: '5', tests: '1', overlap: '1', overlapNote: 'checkout_order()' },
+    nodes: [
+      { id: 'tax', label: 'calculate_tax()', meta: 'billing/tax.py:48', kind: 'change a', hop: 0, set: 'a', file: 'billing/tax.py', lines: [[48, 'def calculate_tax(subtotal: Decimal, rate: Decimal) -> Decimal:', false], [49, '    return (subtotal * rate).quantize(CENT)', true]] },
+      { id: 'promo', label: 'apply_discount()', meta: 'billing/promo.py:29', kind: 'change b', hop: 0, set: 'b', file: 'billing/promo.py', lines: [[28, 'def apply_discount(cart: Cart, code: str) -> Decimal:', false], [29, '    return min(cart.subtotal, lookup_coupon(code))', true]] },
+      { id: 'checkout', label: 'checkout_order()', meta: 'orders/service.py:112', kind: 'function', hop: 1, state: 'overlap', set: 'both', file: 'orders/service.py', lines: [[111, 'def checkout_order(cart: Cart, region: str) -> Receipt:', false], [112, '    net = cart.subtotal - apply_discount(cart, cart.coupon)', true], [113, '    tax = calculate_tax(net, vat_for(region))', true]] },
+      { id: 'receipt', label: 'send_receipt()', meta: 'notify/mail.py:40', kind: 'function', hop: 2, set: 'a', file: 'notify/mail.py', lines: [[40, '    mailer.send(receipt.email, render_body(receipt))', true]] },
+      { id: 'audit', label: 'record_promo_use()', meta: 'billing/audit.py:17', kind: 'function', hop: 2, set: 'b', file: 'billing/audit.py', lines: [[17, '    audit_log.write("promo.redeemed", cart.coupon)', true]] },
+    ],
+    edges: [
+      { from: 'tax', to: 'checkout', label: 'calls', weight: 0.98, set: 'a' },
+      { from: 'promo', to: 'checkout', label: 'calls', weight: 0.96, set: 'b' },
+      { from: 'checkout', to: 'receipt', label: 'emits', weight: 0.91, set: 'both' },
+      { from: 'promo', to: 'audit', label: 'logs', weight: 0.87, set: 'b', dashed: true },
+    ],
+  },
+  arch: {
+    selected: 'api',
+    stats: { units: '4', files: '4', tests: '12', overlap: '0', overlapNote: 'Service map' },
+    nodes: [
+      { id: 'gateway', label: 'edge-gateway', meta: 'services/gateway', kind: 'service', hop: 0, state: 'affected', file: 'services/gateway/router.ts', lines: [[14, 'export const routes = { "/v2/checkout": ordersClient };', true]] },
+      { id: 'api', label: 'orders-api', meta: 'services/orders', kind: 'service', hop: 1, state: 'focus', file: 'services/orders/index.ts', lines: [[22, 'await billing.calculateTax(order.subtotal, order.region);', true]] },
+      { id: 'billing', label: 'billing-core', meta: 'services/billing', kind: 'service', hop: 2, state: 'changed', file: 'services/billing/tax.py', lines: [[48, 'def calculate_tax(subtotal: Decimal, rate: Decimal) -> Decimal:', true]] },
+      { id: 'mailer', label: 'notify-worker', meta: 'services/notify', kind: 'worker', hop: 2, state: 'affected', file: 'services/notify/worker.ts', lines: [[9, 'queue.consume("receipt.ready", sendReceipt);', true]] },
+    ],
+    edges: [
+      { from: 'gateway', to: 'api', label: 'gRPC', weight: 0.99 },
+      { from: 'api', to: 'billing', label: 'gRPC', weight: 0.98 },
+      { from: 'api', to: 'mailer', label: 'queue', weight: 0.93, dashed: true },
+    ],
+  },
+};
+
+const states = document.getElementById('ge-states');
+const graphEl = document.getElementById('ge-graph');
+const listBody = document.getElementById('ge-list-body');
+const edgesList = document.getElementById('ge-edges-list');
+const confInput = document.getElementById('ge-conf');
+const confLabel = document.getElementById('ge-conf-label');
+
+let mode = 'blast';
+let minConf = 0.8;
+let cappedMsg = '';
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const toneOf = (w) => (w >= 0.9 ? 'high' : w >= 0.75 ? 'medium' : 'low');
+
+function inspectNode(nodeId) {
+  const cfg = GRAPHS[mode];
+  const node = cfg.nodes.find((n) => n.id === nodeId) || cfg.nodes[0];
+  if (!node) return;
+  document.getElementById('ge-node-title').textContent = node.label;
+  document.getElementById('ge-node-meta').textContent = node.meta;
+  document.getElementById('ge-node-kind').textContent = node.kind;
+  document.getElementById('ge-code-file').textContent = node.file || node.meta;
+  const codeLines = document.getElementById('ge-code-lines');
+  codeLines.innerHTML = (node.lines || []).map(([ln, text, hl]) =>
+    `<div class="fd-codeblock-line"${hl ? ' data-highlight' : ''}><span class="fd-codeblock-ln">${ln}</span><code>${esc(text)}</code></div>`
+  ).join('');
+  const connected = cfg.edges.filter((e) => e.from === node.id || e.to === node.id);
+  edgesList.innerHTML = connected.map((e) => {
+    const dir = e.from === node.id ? 'Outgoing' : 'Incoming';
+    const peerId = e.from === node.id ? e.to : e.from;
+    const peer = cfg.nodes.find((n) => n.id === peerId);
+    const w = e.weight ?? 0.9;
+    return `<button class="fd-list-row" type="button" data-select-node="${peerId}">
+      <div class="fd-list-main"><span class="fd-list-title fd-mono">${esc(peer?.label || peerId)}</span><span class="fd-list-sub">${dir} · ${esc(e.label || 'edge')}</span></div>
+      <span class="fd-score" data-size="sm" data-tone="${toneOf(w)}" data-fd-vars="--_c-score: ${w}"><span class="fd-score-bar" aria-hidden="true"><i></i></span><span class="fd-score-val">${w.toFixed(2)}</span></span>
+    </button>`;
+  }).join('');
+}
+
+function renderAll() {
+  const cfg = GRAPHS[mode];
+  const edges = cfg.edges.filter((e) => (e.weight ?? 1) >= minConf);
+  graph.renderGraph(graphEl, { ...cfg, edges, capped: cappedMsg || undefined });
+  document.getElementById('ge-stat-units').textContent = cfg.stats.units;
+  document.getElementById('ge-stat-files').textContent = cfg.stats.files;
+  document.getElementById('ge-stat-tests').textContent = cfg.stats.tests;
+  document.getElementById('ge-stat-overlap').textContent = cfg.stats.overlap;
+  document.getElementById('ge-stat-overlap-note').textContent = cfg.stats.overlapNote;
+  listBody.innerHTML = cfg.nodes.map((n) => {
+    const edge = edges.find((e) => e.to === n.id || e.from === n.id);
+    const w = edge?.weight ?? 0.98;
+    return `<tr>
+      <td data-stack-title><div class="fd-table-two"><span class="fd-table-title fd-mono">${esc(n.label)}</span><span class="fd-table-sub fd-mono">${esc(n.meta)}</span></div></td>
+      <td><span class="fd-badge" data-variant="mono">${esc(n.kind)}</span></td>
+      <td data-num>${n.hop ?? 0}</td>
+      <td><span class="fd-score" data-size="sm" data-tone="${toneOf(w)}" data-fd-vars="--_c-score: ${w}"><span class="fd-score-bar" aria-hidden="true"><i></i></span><span class="fd-score-val">${w.toFixed(2)}</span></span></td>
+      <td data-actions><button class="fd-btn" type="button" data-variant="ghost" data-size="sm" data-select-node="${n.id}">Inspect</button></td>
+    </tr>`;
+  }).join('');
+  inspectNode(cfg.selected);
+}
+
+graphEl.addEventListener('fd:select', (event) => {
+  if (event.detail?.id) inspectNode(event.detail.id);
+});
+document.addEventListener('click', (event) => {
+  const btn = event.target instanceof Element ? event.target.closest('[data-select-node]') : null;
+  if (btn) {
+    const id = btn.dataset.selectNode;
+    graph.selectNode(graphEl, id);
+    inspectNode(id);
+  }
+  const seedBtn = event.target instanceof Element ? event.target.closest('[data-pick-seed]') : null;
+  if (seedBtn) {
+    document.getElementById('ge-seed').value = seedBtn.dataset.pickSeed;
+    content.setState(states, 'ready');
+    renderAll();
+  }
+});
+document.getElementById('ge-mode').addEventListener('fd:change', (event) => {
+  mode = event.detail.value;
+  renderAll();
+});
+confInput.addEventListener('input', () => {
+  minConf = Number(confInput.value);
+  confLabel.textContent = `Min ${minConf.toFixed(2)}`;
+  renderAll();
+});
+document.getElementById('ge-trace').addEventListener('click', () => {
+  renderAll();
+  overlays.toast({ title: 'Trace updated', description: `Graph refreshed for ${document.getElementById('ge-seed').value || 'calculate_tax'}.`, tone: 'success' });
+});
+document.getElementById('ge-recenter').addEventListener('click', () => {
+  document.getElementById('ge-seed').value = document.getElementById('ge-node-title').textContent.replace(/\(\)$/, '');
+  overlays.toast({ title: 'Graph re-centered', description: `Seed set to ${document.getElementById('ge-seed').value}.` });
+});
+document.getElementById('ge-retry').addEventListener('click', () => {
+  content.setState(states, 'ready');
+  renderAll();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  if (event.key === '/') { event.preventDefault(); document.getElementById('ge-seed').focus(); }
+  if (event.key === 'v' || event.key === 'V') {
+    const next = document.querySelector('#ge-viewswitch .fd-viewswitch-item[aria-selected="false"]');
+    next?.click();
+  }
+});
+
+const asked = new URLSearchParams(location.search).get('state');
+if (asked === 'compare') {
+  mode = 'overlap';
+  nav.selectTab(document.querySelector('#ge-mode [data-value="overlap"]'), { silent: true });
+} else if (asked === 'capped') {
+  cappedMsg = 'Showing top 40 of 184 impacted nodes. Raise minimum confidence or lower hop depth to narrow.';
+} else if (asked === 'list') {
+  document.querySelector('#ge-viewswitch [data-value="list"]')?.click();
+} else if (['empty', 'loading', 'error'].includes(asked)) {
+  content.setState(states, asked);
+}
+renderAll();
+</script>
+</body>
+</html>

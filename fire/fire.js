@@ -13,13 +13,14 @@ import * as code from './js/code.js';
 import * as agent from './js/agent.js';
 import * as chat from './js/chat.js';
 import * as charts from './js/charts.js';
+import * as graph from './js/graph.js';
 import * as texture from './js/texture.js';
 import * as docsite from './js/docsite.js';
 import * as tweaks from './js/tweaks.js';
 import * as site from './js/site.js';
 import * as transitions from './js/transitions.js';
 
-const modules = { shell, nav, forms, overlays, data, filters, content, code, agent, chat, charts, texture, docsite, tweaks, site, transitions };
+const modules = { shell, nav, forms, overlays, data, filters, content, code, agent, chat, charts, graph, texture, docsite, tweaks, site, transitions };
 
 const newTabNotes = new WeakMap();
 function initLinks(root) {
@@ -65,4 +66,4 @@ ready(() => { initIcons(); init(document); bindCopy(); document.documentElement.
 export * from './js/core.js';
 export { icon, setIcon, ICONS } from './js/icons.js';
 export { transition } from './js/transitions.js';
-export { shell, nav, forms, overlays, data, filters, content, code, agent, chat, charts, texture, docsite, tweaks, site, transitions };
+export { shell, nav, forms, overlays, data, filters, content, code, agent, chat, charts, graph, texture, docsite, tweaks, site, transitions };

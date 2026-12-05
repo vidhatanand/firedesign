@@ -71,16 +71,27 @@
  *                                                  data-fd-brand-keep is left as written (a wordmark, a partner's mark). Markup
  *                                                  inserted later: call init(root), or setBrand() again.
  *
+ * Workspace switcher (#38)
+ *  .fd-workspace-switcher > .fd-workspace-trigger[aria-controls="id"] + .fd-popover.fd-workspace-popover#id[popover="auto"]
+ *                                                  Sidebar project/workspace switcher with live status dot, mono
+ *                                                  metadata, searchable listbox (.fd-workspace-list > .fd-workspace-item
+ *                                                  [role="option"][data-value]), and footer add action ([data-workspace-add]).
+ *                                                  Events: fd:open / fd:close on the switcher, fd:change { value, item, name, sub, tone }
+ *                                                  when a workspace is chosen, fd:select { action: "add", value: "add" } on Add.
+ *                                                  API: selectWorkspace(switcher, value, { silent? }).
+ *
  * Events (bubbling): fd:change { value: "expanded"|"collapsed" } on .fd-app;
- *  fd:open / fd:close on .fd-nav-group and .fd-mobile-nav;
- *  fd:keys { keys } on a control a key sequence activated; fd:change { value: count } on a .fd-running pill and
- *  fd:change { value: status } on a .fd-service-status when they change.
+ *  fd:open / fd:close on .fd-nav-group, .fd-mobile-nav and .fd-workspace-switcher;
+ *  fd:keys { keys } on a control a key sequence activated; fd:change { value: count } on a .fd-running pill,
+ *  fd:change { value: status } on a .fd-service-status and fd:change { value, item, name, sub, tone } on .fd-workspace-switcher;
+ *  fd:select { action: "add", value: "add" } on .fd-workspace-switcher.
  * API: init(root), setSidebar(app, state), toggleSidebar(app), setNavGroup(button, open),
  *  openMobileNav(sheet, trigger), closeMobileNav(), cycleTheme(),
  *  syncRunning(root), setServiceStatus(el, status, text?), setInitial(host, name), setBrand(brand, root?),
+ *  selectWorkspace(switcher, value, opts?),
  *  initialMark / initialRows / initialTone (from initial.js, which has no DOM and also runs on a server)
  */
-import { $$, once, emit, ensureId, focusables, position, getTheme, setTheme, label } from './core.js';
+import { $$, once, emit, ensureId, focusables, position, autoUpdate, getTheme, setTheme, label } from './core.js';
 import { icon, setIcon } from './icons.js';
 import { initialMark, initialRows, initialTone } from './initial.js';
 import { safeImageUrl } from './content.js';
@@ -228,7 +239,7 @@ function ensureTip() {
 }
 function tipText(item) {
   if (item.dataset.fdTooltip) return [item.dataset.fdTooltip, ''];
-  const label = item.querySelector('.fd-nav-text, .fd-account-email')?.textContent.trim() || item.getAttribute('aria-label') || '';
+  const label = item.querySelector('.fd-nav-text, .fd-account-email, .fd-workspace-name')?.textContent.trim() || item.getAttribute('aria-label') || '';
   const hint = item.querySelector('.fd-nav-hint')?.textContent.trim() || '';
   return [label, hint];
 }
@@ -250,7 +261,7 @@ function hideTip() {
   if (supportsPopover) { if (tip.matches(':popover-open')) tip.hidePopover(); }
   else tip.hidden = true;
 }
-const RAIL_ITEMS = '.fd-sidebar .fd-nav-item, .fd-sidebar .fd-account, .fd-sidebar [data-fd-sidebar-toggle]';
+const RAIL_ITEMS = '.fd-sidebar .fd-nav-item, .fd-sidebar .fd-account, .fd-sidebar .fd-workspace-trigger, .fd-sidebar [data-fd-sidebar-toggle]';
 
 /* ---------- Mobile nav ---------- */
 let openNav = null;
@@ -693,6 +704,209 @@ export function setServiceStatus(el, status, text) {
   if (changed) emit(el, 'fd:change', { value: status });
 }
 
+/* ---------- Workspace switcher (#38) ---------- */
+const wsCleanup = new WeakMap();
+
+function wsPopover(switcher) {
+  const trigger = switcher?.querySelector('.fd-workspace-trigger');
+  const id = trigger?.getAttribute('aria-controls');
+  return (id && document.getElementById(id)) || switcher?.querySelector('.fd-workspace-popover') || null;
+}
+function wsIsOpen(pop) {
+  if (!pop) return false;
+  return supportsPopover && pop.hasAttribute('popover') ? pop.matches(':popover-open') : !pop.hidden;
+}
+function wsFilter(switcher, query) {
+  const pop = wsPopover(switcher);
+  if (!pop) return;
+  const q = String(query || '').trim().toLowerCase();
+  const items = $$('.fd-workspace-item', pop);
+  let shown = 0;
+  for (const item of items) {
+    const hay = `${item.dataset.value || ''} ${item.textContent || ''}`.toLowerCase();
+    const match = !q || hay.includes(q);
+    item.hidden = !match;
+    if (match) shown += 1;
+  }
+  const empty = pop.querySelector('.fd-workspace-empty');
+  if (empty) empty.hidden = shown > 0;
+}
+function wsClose(switcher, { restoreFocus = false } = {}) {
+  const pop = wsPopover(switcher);
+  const trigger = switcher?.querySelector('.fd-workspace-trigger');
+  if (!pop || !wsIsOpen(pop)) return;
+  if (supportsPopover && pop.hasAttribute('popover')) pop.hidePopover();
+  else {
+    pop.hidden = true;
+    wsOnClosed(switcher, trigger, pop);
+  }
+  if (restoreFocus && trigger) trigger.focus();
+}
+function wsOnClosed(switcher, trigger, pop) {
+  wsCleanup.get(pop)?.();
+  wsCleanup.delete(pop);
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  emit(switcher, 'fd:close', {});
+}
+function wsOpen(switcher) {
+  const pop = wsPopover(switcher);
+  const trigger = switcher?.querySelector('.fd-workspace-trigger');
+  if (!pop || !trigger || wsIsOpen(pop)) return;
+  hideTip();
+  if (supportsPopover && pop.hasAttribute('popover')) pop.showPopover();
+  else pop.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+  const place = () => {
+    const collapsed = switcher.closest('.fd-app')?.dataset.sidebar === 'collapsed' && Boolean(switcher.closest('.fd-sidebar'));
+    position(trigger, pop, { placement: collapsed ? 'right-start' : 'bottom-start', offset: 6 });
+  };
+  place();
+  wsCleanup.get(pop)?.();
+  wsCleanup.set(pop, autoUpdate(place));
+  const input = pop.querySelector('.fd-workspace-search input');
+  if (input) {
+    input.value = '';
+    wsFilter(switcher, '');
+    requestAnimationFrame(() => input.focus());
+  } else {
+    const selected = pop.querySelector('.fd-workspace-item[aria-selected="true"]:not([hidden])') || pop.querySelector('.fd-workspace-item:not([hidden])');
+    if (selected) requestAnimationFrame(() => selected.focus());
+  }
+  emit(switcher, 'fd:open', {});
+}
+
+/** Select a workspace option inside `.fd-workspace-switcher` by `data-value`. */
+export function selectWorkspace(switcher, value, { silent = false } = {}) {
+  if (!switcher) return false;
+  const pop = wsPopover(switcher);
+  const trigger = switcher.querySelector('.fd-workspace-trigger');
+  const items = pop ? $$('.fd-workspace-item', pop) : [];
+  const item = items.find((el) => (el.dataset.value ?? el.querySelector('.fd-workspace-item-name')?.textContent.trim()) === value);
+  if (!item) return false;
+  for (const el of items) el.setAttribute('aria-selected', String(el === item));
+  const name = item.querySelector('.fd-workspace-item-name')?.textContent.trim() || value;
+  const sub = item.dataset.sub ?? item.querySelector('.fd-workspace-item-sub')?.textContent.trim() ?? '';
+  const tone = item.dataset.tone || item.querySelector('.fd-workspace-dot')?.dataset.tone || '';
+  if (trigger) {
+    const nameEl = trigger.querySelector('.fd-workspace-name');
+    if (nameEl) nameEl.textContent = name;
+    const subWrap = trigger.querySelector('.fd-workspace-sub');
+    if (subWrap && sub) {
+      const textSpan = subWrap.querySelector('span:last-child');
+      if (textSpan && !textSpan.classList.contains('fd-workspace-dot')) textSpan.textContent = sub;
+    }
+    const dot = trigger.querySelector('.fd-workspace-dot');
+    if (dot) {
+      if (tone) dot.dataset.tone = tone;
+      else delete dot.dataset.tone;
+    }
+    const trigTile = trigger.querySelector('.fd-tile');
+    const itemTile = item.querySelector('.fd-tile');
+    if (trigTile && itemTile) {
+      if (itemTile.hasAttribute('data-fd-initial')) {
+        if (itemTile.dataset.tone) trigTile.dataset.tone = itemTile.dataset.tone;
+        else delete trigTile.dataset.tone;
+        setInitial(trigTile, itemTile.dataset.fdInitial || name);
+      } else {
+        trigTile.textContent = itemTile.textContent;
+      }
+    }
+  }
+  if (!silent) emit(switcher, 'fd:change', { value, item, name, sub, tone });
+  return true;
+}
+
+function setupWorkspace(switcher) {
+  if (!once(switcher, 'fd-workspace')) return;
+  const trigger = switcher.querySelector('.fd-workspace-trigger');
+  const pop = wsPopover(switcher);
+  if (!trigger || !pop) return;
+  const id = ensureId(pop, 'fd-ws');
+  trigger.setAttribute('aria-controls', id);
+  if (!trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
+  if (supportsPopover && pop.hasAttribute('popover')) {
+    pop.addEventListener('toggle', (event) => {
+      if (event.newState === 'closed') wsOnClosed(switcher, trigger, pop);
+    });
+  }
+  trigger.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (wsIsOpen(pop)) wsClose(switcher, { restoreFocus: true });
+    else wsOpen(switcher);
+  });
+  trigger.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      wsOpen(switcher);
+    }
+  });
+  const input = pop.querySelector('.fd-workspace-search input');
+  if (input) {
+    pop.querySelector('.fd-workspace-search')?.addEventListener('fd:change', (event) => event.stopPropagation());
+    input.addEventListener('input', () => wsFilter(switcher, input.value));
+    input.addEventListener('keydown', (event) => {
+      const visible = $$('.fd-workspace-item:not([hidden])', pop);
+      if (event.key === 'ArrowDown' && visible.length) {
+        event.preventDefault();
+        visible[0].focus();
+      } else if (event.key === 'ArrowUp' && visible.length) {
+        event.preventDefault();
+        visible[visible.length - 1].focus();
+      } else if (event.key === 'Enter' && visible.length) {
+        event.preventDefault();
+        const first = visible[0];
+        const val = first.dataset.value ?? first.querySelector('.fd-workspace-item-name')?.textContent.trim() ?? '';
+        selectWorkspace(switcher, val);
+        wsClose(switcher, { restoreFocus: true });
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        wsClose(switcher, { restoreFocus: true });
+      }
+    });
+  }
+  pop.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const item = target.closest('.fd-workspace-item');
+    if (item) {
+      const val = item.dataset.value ?? item.querySelector('.fd-workspace-item-name')?.textContent.trim() ?? '';
+      selectWorkspace(switcher, val);
+      wsClose(switcher, { restoreFocus: true });
+      return;
+    }
+    if (target.closest('[data-workspace-add]')) {
+      wsClose(switcher, { restoreFocus: true });
+      emit(switcher, 'fd:select', { action: 'add', value: 'add' });
+    }
+  });
+  pop.addEventListener('keydown', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      wsClose(switcher, { restoreFocus: true });
+      return;
+    }
+    const item = target?.closest('.fd-workspace-item');
+    if (!item) return;
+    const visible = $$('.fd-workspace-item:not([hidden])', pop);
+    const i = visible.indexOf(item);
+    if (i < 0) return;
+    if (event.key === 'ArrowDown') { event.preventDefault(); (visible[i + 1] || visible[0]).focus(); }
+    else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (i === 0 && input) input.focus();
+      else (visible[i - 1] || visible[visible.length - 1]).focus();
+    } else if (event.key === 'Home') { event.preventDefault(); visible[0]?.focus(); }
+    else if (event.key === 'End') { event.preventDefault(); visible[visible.length - 1]?.focus(); }
+    else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const val = item.dataset.value ?? item.querySelector('.fd-workspace-item-name')?.textContent.trim() ?? '';
+      selectWorkspace(switcher, val);
+      wsClose(switcher, { restoreFocus: true });
+    }
+  });
+}
+
 /* ---------- Init ---------- */
 export function init(root = document) {
   if (once(document, 'fd-shell')) {
@@ -717,6 +931,8 @@ export function init(root = document) {
   $$('[data-fd-initial]', root).forEach(setupInitial);
   if (root instanceof Element && root.matches('[data-fd-initial]')) setupInitial(root);
   $$('.fd-nav-item[data-fd-keys]', root).forEach(setupNavKey);
+  $$('.fd-workspace-switcher', root).forEach(setupWorkspace);
+  if (root instanceof Element && root.matches('.fd-workspace-switcher')) setupWorkspace(root);
   syncRunning(root);
   syncThemeToggles(root);
 }

@@ -1,0 +1,73 @@
+{
+  "id": "code-browser",
+  "archetype": "code-search-inspector",
+  "analogies": [
+    "symbol search console",
+    "static analysis viewer",
+    "repository file browser",
+    "schema search portal",
+    "source inspector"
+  ],
+  "job": "Search symbols or files, inspect line-highlighted and annotated source excerpts, and hop to callers, callees or tests.",
+  "purpose": "A code search and symbol inspection screen combining a workspace switcher, search and facet toolbar, optional collapsible repository file tree, ranked hit list with confidence scores, an annotated fd-codeblock with inline diagnostic findings, and a compact 1-hop ego graph with a Graph/Lists toggle.",
+  "useWhen": [
+    "Users search a codebase, API schema collection or structured docs corpus where each hit links to highlighted source lines and typed relationships.",
+    "Inline compiler, linter or security diagnostics need to appear directly beneath the offending source lines."
+  ],
+  "avoidWhen": [
+    {
+      "when": "Users are exploring multi-hop topology or comparing two concurrent change cones.",
+      "instead": "graph-explorer"
+    },
+    {
+      "when": "Users are co-editing an artifact with an AI assistant.",
+      "instead": "workbench"
+    },
+    {
+      "when": "Users are reviewing a chronological event stream.",
+      "instead": "logs"
+    }
+  ],
+  "aka": [
+    "code search",
+    "symbol inspector",
+    "source browser",
+    "repository browser",
+    "diagnostic viewer"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "list",
+    "text",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "ready",
+      "how": "the default (?state=ready): ranked hits beside annotated source excerpt and 1-hop ego graph"
+    },
+    {
+      "name": "empty",
+      "how": "?state=empty: no matching symbols with Reset filters action"
+    },
+    {
+      "name": "loading",
+      "how": "?state=loading: hit-list skeleton placeholders"
+    },
+    {
+      "name": "error",
+      "how": "?state=error: unavailable index state with Try again action"
+    }
+  ],
+  "example": "templates/code-browser.html",
+  "relation": {
+    "distinctFrom": "workbench",
+    "because": "Use code-browser for deterministic code/symbol search with annotated source excerpts and 1-hop ego relationships; use workbench for AI chat co-editing."
+  },
+  "provenance": [
+    "templates/code-browser.html"
+  ],
+  "since": "0.19.0"
+}

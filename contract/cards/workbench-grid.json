@@ -1,0 +1,98 @@
+{
+  "id": "workbench-grid",
+  "job": "Place a wide primary stage beside a narrower sticky inspector rail inside a page band.",
+  "purpose": "An asymmetric two-column CSS grid (1.62fr / 1fr) for interactive playgrounds, run inspectors and comparison workflows that live inside an ordinary fd-band. The stage scrolls naturally with the page while the inspector rail stays pinned near the top; below 960px the columns stack and the rail becomes static.",
+  "useWhen": [
+    "A playground, query runner, graph explorer or evaluation screen needs a wide main stage alongside a persistent controls or inspector rail.",
+    "The page scrolls normally inside fd-frame and fd-band rather than locking to a full-viewport resizable pane."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A list needs a fixed 320px detail panel or sub-navigation column.",
+      "instead": "split"
+    },
+    {
+      "when": "An agent chat thread edits a persistent code or document artifact with a draggable divider.",
+      "instead": "workbench"
+    },
+    {
+      "when": "Cards or stat tiles should sit in equal-width columns.",
+      "instead": "grid"
+    }
+  ],
+  "aka": [
+    "two-column workbench",
+    "asymmetric split",
+    "stage and rail",
+    "sticky inspector layout",
+    "60/40 grid"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "record",
+    "list",
+    "form"
+  ],
+  "states": [
+    {
+      "name": "default",
+      "how": "Two-column 1.62fr / 1fr grid above 960px with sticky rail"
+    },
+    {
+      "name": "stacked",
+      "how": "Single-column flow below 960px with rail set to position: static"
+    },
+    {
+      "name": "active item",
+      "how": "fd-workbench-grid-item[data-active=\"true\"] marks the inspected stage item with an accent start border"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-rail",
+      "value": "start",
+      "useWhen": "The sticky controls rail precedes the main stage instead of sitting on the trailing edge."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-workbench-grid",
+      "role": "The two-column asymmetric grid container inside a band."
+    },
+    {
+      "class": "fd-workbench-grid-stage",
+      "role": "Primary wider column holding feeds, graphs, comparisons or editors."
+    },
+    {
+      "class": "fd-workbench-grid-rail",
+      "role": "Secondary narrower sticky column holding controls or an inspector."
+    },
+    {
+      "class": "fd-workbench-grid-item",
+      "role": "Selectable stage item supporting data-active=\"true\"."
+    },
+    {
+      "class": "fd-workbench-grid-scroll",
+      "role": "Bounded scrollable region inside the rail."
+    }
+  ],
+  "relation": {
+    "distinctFrom": "split",
+    "because": "Use workbench-grid for an asymmetric 62/38 in-band layout with a sticky scrolling inspector rail; use split for a fixed 320px hairline-bordered side panel."
+  },
+  "related": [
+    "split",
+    "workbench",
+    "panel",
+    "grid"
+  ],
+  "keyboard": [],
+  "example": "docs/shell.html#workbench-grid",
+  "provenance": [
+    "docs/shell.html#workbench-grid",
+    "fire/components/shell.css"
+  ],
+  "since": "0.19.0"
+}

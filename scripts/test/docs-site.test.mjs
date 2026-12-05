@@ -257,7 +257,7 @@ test('subnav as chips (a narrow settings page): the current chip keeps the focus
   for (const chip of chips) {
     assert.ok(chip.focused, 'the chip takes keyboard focus');
     assert.equal(chip.shadow, ring, `${chip.current ? 'the current' : 'a'} chip shows the ring`);
-    assert.ok(!/inset/.test(chip.shadow), 'the ring, not the chip\'s own line');
+    assert.match(chip.shadow, /0px 0px 0px 2px/, 'the 2px inset focus ring, not the chip\'s 1px hairline');
     assert.ok(chip.radius >= chip.height / 2, 'the ring follows the round chip');
   }
   await context.close();

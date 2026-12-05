@@ -1,0 +1,251 @@
+/* ==========================================================================
+   Graph — interactive node-edge dependency, blast-radius and overlap canvas (#36)
+
+   <div class="fd-graph" data-layout="dag|ego" data-label="Call graph">
+     <script type="application/json">{
+       "nodes": [
+         { "id": "n1", "label": "calculate_tax()", "meta": "billing/tax.py:48", "kind": "fn", "state": "changed", "set": "a" },
+         { "id": "n2", "label": "checkout_order()", "meta": "orders/service.py:112", "kind": "fn", "state": "overlap", "set": "both" }
+       ],
+       "edges": [
+         { "from": "n1", "to": "n2", "label": "calls", "weight": 0.98 }
+       ]
+     }</script>
+   </div>
+
+   data-layout   dag (default, left-to-right topological columns) | ego (compact 1-hop Callers -> Focus -> Callees)
+   data-size     sm (compact 240px stage for side panes / ego view) | lg (520px full explorer stage)
+   data-state    ready | loading | empty | capped
+   Parts:        fd-graph-bar, fd-graph-summary, fd-graph-bucket, fd-graph-stage, fd-graph-controls,
+                 fd-graph-viewport, fd-graph-edges, fd-graph-edge, fd-graph-edge-label,
+                 fd-graph-nodes, fd-graph-node, fd-graph-node-head, fd-graph-node-title, fd-graph-node-meta,
+                 fd-graph-node-tag, fd-graph-banner, fd-graph-foot, fd-graph-legend, fd-graph-empty
+   ========================================================================== */
+
+:root {
+  --fd-graph-min-h: 360px;
+  --fd-graph-min-h-sm: 240px;
+  --fd-graph-min-h-lg: 480px;
+  --fd-graph-dot: 1px;
+  --fd-graph-grid: 16px;
+  --fd-graph-node-w: 204px;
+  --fd-graph-node-stripe: 3px;
+  --fd-graph-edge-w: 1.5px;
+  --fd-graph-edge-w-active: 2.25px;
+  --fd-graph-edge-dash: 5 4;
+  --fd-graph-swatch: 8px;
+}
+
+.fd-graph {
+  --_g-h: var(--fd-graph-min-h);
+  position: relative; display: flex; flex-direction: column; min-inline-size: 0;
+  border: var(--fd-hairline) solid var(--fd-surface-edge);
+  border-radius: var(--fd-radius-xl);
+  background: var(--fd-surface);
+  box-shadow: var(--fd-shadow-object);
+  -webkit-backdrop-filter: var(--fd-surface-backdrop); backdrop-filter: var(--fd-surface-backdrop);
+  overflow: hidden; isolation: isolate;
+}
+.fd-graph[data-size="sm"], .fd-graph[data-layout="ego"] { --_g-h: var(--fd-graph-min-h-sm); }
+.fd-graph[data-size="lg"] { --_g-h: var(--fd-graph-min-h-lg); }
+
+/* Optional top overlap summary strip (Only A · Shared overlap · Only B) */
+.fd-graph-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--fd-space-2) var(--fd-space-4);
+  padding: var(--fd-space-2-5) var(--fd-space-3-5);
+  border-bottom: var(--fd-hairline) solid var(--fd-line-faint);
+  background: var(--fd-surface-head);
+  font-size: var(--fd-text-xs); line-height: var(--fd-lh-xs); color: var(--fd-text-2);
+}
+.fd-graph-bucket {
+  display: inline-flex; align-items: center; gap: var(--fd-space-1-5);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.fd-graph-bucket::before {
+  content: ""; flex: none; inline-size: var(--fd-graph-swatch); block-size: var(--fd-graph-swatch);
+  border-radius: var(--fd-radius-full); background: var(--fd-text-4);
+}
+.fd-graph-bucket[data-set="a"]::before { background: var(--fd-info-solid); }
+.fd-graph-bucket[data-set="both"]::before { background: var(--fd-warning-solid); }
+.fd-graph-bucket[data-set="b"]::before { background: var(--fd-violet-solid); }
+.fd-graph-bucket > strong { font-weight: var(--fd-weight-medium); color: var(--fd-text); font-family: var(--fd-font-mono); }
+
+/* Capped-graph banner */
+.fd-graph-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--fd-space-2);
+  padding: var(--fd-space-2) var(--fd-space-3-5);
+  border-bottom: var(--fd-hairline) solid var(--fd-warning-line);
+  background: var(--fd-warning-bg); color: var(--fd-warning-text);
+  font-size: var(--fd-text-xs); line-height: var(--fd-lh-xs);
+}
+.fd-graph-banner > .fd-icon { flex: none; inline-size: var(--fd-icon-sm); block-size: var(--fd-icon-sm); }
+.fd-graph-banner-text { flex: 1 1 auto; min-inline-size: 0; }
+
+/* Pan/zoom stage */
+.fd-graph-stage {
+  position: relative; flex: 1 1 auto; min-block-size: var(--_g-h);
+  background-color: var(--fd-bg);
+  background-image: radial-gradient(var(--fd-line) var(--fd-graph-dot), transparent var(--fd-graph-dot));
+  background-size: var(--fd-graph-grid) var(--fd-graph-grid);
+  overflow: hidden; touch-action: none; cursor: grab;
+  user-select: none;
+}
+.fd-graph-stage[data-panning] { cursor: grabbing; }
+.fd-graph-stage:focus-visible { box-shadow: var(--fd-ring-inset); }
+
+/* Floating zoom / fit toolbar */
+.fd-graph-controls {
+  position: absolute; inset-block-start: var(--fd-space-2-5); inset-inline-start: var(--fd-space-2-5); z-index: 3;
+  display: inline-flex; align-items: center; gap: var(--fd-space-0-5);
+  padding: var(--fd-space-0-5);
+  border-radius: var(--fd-radius-lg);
+  background: var(--fd-surface-raised);
+  box-shadow: inset 0 0 0 var(--fd-hairline) var(--fd-surface-edge), var(--fd-shadow-sm);
+  -webkit-backdrop-filter: var(--fd-float-backdrop); backdrop-filter: var(--fd-float-backdrop);
+}
+.fd-graph-ctrl {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-inline-size: var(--fd-control-sm); block-size: var(--fd-control-sm); padding-inline: var(--fd-space-2);
+  border-radius: var(--fd-radius-md);
+  color: var(--fd-text-2); font-size: var(--fd-text-xs); line-height: 1; font-weight: var(--fd-weight-label);
+  cursor: pointer; white-space: nowrap;
+  transition: background-color var(--fd-dur-2) var(--fd-ease-out), color var(--fd-dur-2) var(--fd-ease-out);
+}
+.fd-graph-ctrl > .fd-icon { inline-size: var(--fd-icon-sm); block-size: var(--fd-icon-sm); }
+.fd-graph-ctrl:hover { background: var(--fd-fill); color: var(--fd-text); }
+.fd-graph-ctrl:focus-visible { box-shadow: var(--fd-ring-inset); }
+
+/* Transformed world plane */
+.fd-graph-viewport {
+  position: absolute; inset-block-start: 0; inset-inline-start: 0;
+  transform-origin: 0 0;
+  transform: translate(var(--_g-tx, 0px), var(--_g-ty, 0px)) scale(var(--_g-scale, 1));
+  will-change: transform;
+}
+
+/* SVG edge layer */
+.fd-graph-edges {
+  position: absolute; inset-block-start: 0; inset-inline-start: 0;
+  color: var(--fd-text-4); overflow: visible; pointer-events: none;
+}
+.fd-graph-edge {
+  fill: none; stroke: var(--fd-text-4); stroke-width: var(--fd-graph-edge-w);
+  transition: stroke var(--fd-dur-2) var(--fd-ease-out), opacity var(--fd-dur-2) var(--fd-ease-out), stroke-width var(--fd-dur-2) var(--fd-ease-out);
+}
+.fd-graph-edge[data-dashed="true"] { stroke-dasharray: var(--fd-graph-edge-dash); }
+.fd-graph-edge[data-set="a"] { stroke: var(--fd-info-solid); }
+.fd-graph-edge[data-set="b"] { stroke: var(--fd-violet-solid); }
+.fd-graph-edge[data-set="both"] { stroke: var(--fd-warning-solid); stroke-width: var(--fd-graph-edge-w-active); }
+.fd-graph-edge[data-active="true"] { stroke: var(--fd-accent); stroke-width: var(--fd-graph-edge-w-active); opacity: 1; }
+.fd-graph-edge[data-muted="true"] { opacity: 0.2; }
+.fd-graph-edge-label {
+  fill: var(--fd-text-3); font-family: var(--fd-font-mono); font-size: var(--fd-text-2xs);
+  paint-order: stroke; stroke: var(--fd-bg); stroke-width: var(--fd-space-1); stroke-linejoin: round;
+  transition: opacity var(--fd-dur-2) var(--fd-ease-out), fill var(--fd-dur-2) var(--fd-ease-out);
+}
+.fd-graph-edge-label[data-active="true"] { fill: var(--fd-text); }
+.fd-graph-edge-label[data-muted="true"] { opacity: 0.25; }
+
+/* Interactive semantic node cards */
+.fd-graph-nodes { position: relative; }
+.fd-graph-node {
+  --_g-stripe: var(--fd-line-strong);
+  position: absolute; inset-block-start: var(--_g-y, 0px); inset-inline-start: var(--_g-x, 0px);
+  inline-size: var(--fd-graph-node-w);
+  display: flex; flex-direction: column; gap: var(--fd-space-1);
+  padding: var(--fd-space-2-5) var(--fd-space-3) var(--fd-space-2-5) var(--fd-space-3-5);
+  border-radius: var(--fd-radius-lg);
+  background: var(--fd-surface-raised); color: var(--fd-text);
+  box-shadow:
+    inset var(--fd-graph-node-stripe) 0 0 var(--_g-stripe),
+    inset 0 0 0 var(--fd-hairline) var(--fd-surface-edge),
+    var(--fd-shadow-xs);
+  text-align: start; cursor: pointer;
+  transition: box-shadow var(--fd-dur-2) var(--fd-ease-out), opacity var(--fd-dur-2) var(--fd-ease-out), background-color var(--fd-dur-2) var(--fd-ease-out);
+}
+.fd-graph-node:dir(rtl) {
+  box-shadow:
+    inset calc(var(--fd-graph-node-stripe) * -1) 0 0 var(--_g-stripe),
+    inset 0 0 0 var(--fd-hairline) var(--fd-surface-edge),
+    var(--fd-shadow-xs);
+}
+.fd-graph-node:hover {
+  box-shadow:
+    inset var(--fd-graph-node-stripe) 0 0 var(--_g-stripe),
+    inset 0 0 0 var(--fd-hairline) var(--fd-line-strong),
+    var(--fd-shadow-sm);
+}
+.fd-graph-node:focus-visible {
+  outline: none;
+  box-shadow:
+    inset var(--fd-graph-node-stripe) 0 0 var(--_g-stripe),
+    var(--fd-ring);
+}
+.fd-graph-node[aria-selected="true"], .fd-graph-node[data-state="focus"] {
+  --_g-stripe: var(--fd-accent);
+  box-shadow:
+    inset var(--fd-graph-node-stripe) 0 0 var(--_g-stripe),
+    inset 0 0 0 var(--fd-hairline) var(--fd-accent),
+    var(--fd-shadow-md);
+}
+.fd-graph-node[data-state="changed"] { --_g-stripe: var(--fd-danger-solid); }
+.fd-graph-node[data-state="affected"] { --_g-stripe: var(--fd-info-solid); }
+.fd-graph-node[data-state="overlap"] { --_g-stripe: var(--fd-warning-solid); }
+.fd-graph-node[data-set="a"]:not([data-state="overlap"]) { --_g-stripe: var(--fd-info-solid); }
+.fd-graph-node[data-set="b"]:not([data-state="overlap"]) { --_g-stripe: var(--fd-violet-solid); }
+.fd-graph-node[data-set="both"] { --_g-stripe: var(--fd-warning-solid); background: color-mix(in srgb, var(--fd-warning-bg) 55%, var(--fd-surface-raised)); }
+.fd-graph-node[data-state="muted"], .fd-graph-node[data-muted="true"] { opacity: 0.34; }
+
+.fd-graph-node-head { display: flex; align-items: center; justify-content: space-between; gap: var(--fd-space-1-5); min-inline-size: 0; }
+.fd-graph-node-kind {
+  font-family: var(--fd-eyebrow-font); font-size: var(--fd-text-3xs); line-height: 1;
+  letter-spacing: var(--fd-eyebrow-ls); text-transform: var(--fd-eyebrow-case); font-weight: var(--fd-eyebrow-weight);
+  color: var(--fd-text-3); white-space: nowrap;
+}
+.fd-graph-node-tag {
+  flex: none; padding: var(--fd-space-0-5) var(--fd-space-1-5); border-radius: var(--fd-radius-full);
+  font-family: var(--fd-font-mono); font-size: var(--fd-text-3xs); line-height: 1; font-weight: var(--fd-weight-medium);
+  background: var(--fd-fill); color: var(--fd-text-2);
+}
+.fd-graph-node[data-set="both"] .fd-graph-node-tag { background: var(--fd-warning-bg); color: var(--fd-warning-text); box-shadow: inset 0 0 0 var(--fd-hairline) var(--fd-warning-line); }
+.fd-graph-node[data-set="a"] .fd-graph-node-tag { background: var(--fd-info-bg); color: var(--fd-info-text); }
+.fd-graph-node[data-set="b"] .fd-graph-node-tag { background: var(--fd-violet-bg); color: var(--fd-violet-text); }
+.fd-graph-node[data-state="changed"] .fd-graph-node-tag { background: var(--fd-danger-bg); color: var(--fd-danger-text); }
+
+.fd-graph-node-title {
+  font-family: var(--fd-font-mono); font-size: var(--fd-text-xs); line-height: var(--fd-lh-xs); font-weight: var(--fd-weight-medium);
+  color: var(--fd-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fd-graph-node-meta {
+  font-family: var(--fd-font-mono); font-size: var(--fd-text-2xs); line-height: var(--fd-lh-2xs);
+  color: var(--fd-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Footer legend & keyboard hint */
+.fd-graph-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--fd-space-2) var(--fd-space-4);
+  padding: var(--fd-space-2) var(--fd-space-3-5);
+  border-top: var(--fd-hairline) solid var(--fd-line-faint);
+  background: var(--fd-surface-head);
+  font-size: var(--fd-text-xs); line-height: var(--fd-lh-xs); color: var(--fd-text-3);
+}
+.fd-graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fd-space-3); }
+.fd-graph-legend-item { display: inline-flex; align-items: center; gap: var(--fd-space-1-5); white-space: nowrap; }
+.fd-graph-legend-swatch {
+  inline-size: var(--fd-graph-swatch); block-size: var(--fd-graph-swatch);
+  border-radius: var(--fd-radius-full); background: var(--fd-text-4);
+}
+.fd-graph-legend-swatch[data-tone="accent"] { background: var(--fd-accent); }
+.fd-graph-legend-swatch[data-tone="danger"] { background: var(--fd-danger-solid); }
+.fd-graph-legend-swatch[data-tone="info"] { background: var(--fd-info-solid); }
+.fd-graph-legend-swatch[data-tone="warning"] { background: var(--fd-warning-solid); }
+.fd-graph-legend-swatch[data-tone="violet"] { background: var(--fd-violet-solid); }
+
+/* Empty / loading overlay inside stage */
+.fd-graph-empty {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-items: center; padding: var(--fd-space-6);
+  background: var(--fd-bg);
+}
+.fd-graph[data-state="loading"] .fd-graph-controls,
+.fd-graph[data-state="empty"] .fd-graph-controls { display: none; }

@@ -1,0 +1,113 @@
+{
+  "id": "microbar",
+  "job": "Compare one scalar value across table rows with a tiny categorical fill bar.",
+  "purpose": "A compact inline SVG bar (pill-rounded) styled with categorical tones for relative latency, volume share or recency inside table cells. Fill width lives in an SVG rect attribute so strict-CSP and reactive tables update cleanly without quota thresholds or inline styles.",
+  "useWhen": [
+    "A table column compares relative latency, request count, byte size or recency across rows.",
+    "The bar reflects relative share against the current table maximum rather than a hard quota limit."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A row shows consumption against a hard quota or billing cap with warning and danger thresholds.",
+      "instead": "meter"
+    },
+    {
+      "when": "A cell shows an active job's completion percentage.",
+      "instead": "progress"
+    },
+    {
+      "when": "A cell shows a multi-point trend over time.",
+      "instead": "sparkline"
+    }
+  ],
+  "aka": [
+    "cell bar",
+    "inline bar",
+    "relative bar",
+    "table bar",
+    "magnitude bar"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "record",
+    "series"
+  ],
+  "states": [
+    {
+      "name": "default",
+      "how": "SVG rect.fd-microbar-fill sized from 0 to 80 inside the 80x8 viewBox"
+    },
+    {
+      "name": "zero",
+      "how": "SVG rect.fd-microbar-fill with width=\"0\" showing only the sunken track"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-tone",
+      "value": "accent",
+      "useWhen": "Default comparative fill colour for neutral metrics such as recency or volume."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "success",
+      "useWhen": "Categorical fill for succeeded, write or fast-tier rows."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "warning",
+      "useWhen": "Categorical fill for held, retried or slow-tier rows."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "danger",
+      "useWhen": "Categorical fill for failed or deleted rows."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "info",
+      "useWhen": "Categorical fill for informational or reverted rows."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-microbar-cell",
+      "role": "Inline flex wrapper aligning the micro-bar with its tabular value."
+    },
+    {
+      "class": "fd-microbar",
+      "role": "Compact pill-rounded SVG container (viewBox 0 0 80 8)."
+    },
+    {
+      "class": "fd-microbar-track",
+      "role": "Background SVG track rect."
+    },
+    {
+      "class": "fd-microbar-fill",
+      "role": "Proportional SVG fill rect coloured by data-tone."
+    },
+    {
+      "class": "fd-microbar-val",
+      "role": "Right-aligned tabular-nums figure paired beside the bar."
+    }
+  ],
+  "relation": {
+    "distinctFrom": "meter",
+    "because": "Use microbar for declarative SVG relative-magnitude comparison inside table cells without quota cap thresholds; use meter for bounded quotas."
+  },
+  "related": [
+    "table",
+    "meter",
+    "sparkline",
+    "bars"
+  ],
+  "keyboard": [],
+  "example": "docs/data.html#microbar",
+  "provenance": [
+    "docs/data.html#microbar",
+    "fire/components/data.css"
+  ],
+  "since": "0.19.0"
+}

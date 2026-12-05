@@ -324,9 +324,14 @@ function prepCode(code) {
     tokens = tokenize(text, lang);
   }
   const lines = toLines(tokens);
+  const start = Math.max(1, parseInt(code.closest('[data-start]')?.dataset.start, 10) || 1);
+  if (start > 1) code.parentElement?.style.setProperty('--_k-start', String(start));
   const hl = parseRanges(code.closest('[data-highlight]')?.dataset.highlight);
-  code.innerHTML = lines.map((line, n) => `<span class="fd-codeblock-line"${hl.has(n + 1) ? ' data-hl' : ''}>${line.map(tokenHTML).join('')}</span>`).join('');
+  const hlTone = code.closest('[data-highlight-tone]')?.dataset.highlightTone || '';
+  const toneAttr = /^(accent|warning|danger|info)$/.test(hlTone) ? ` data-tone="${hlTone}"` : '';
+  code.innerHTML = lines.map((line, n) => `<span class="fd-codeblock-line"${hl.has(start + n) ? ` data-hl${toneAttr}` : ''}>${line.map(tokenHTML).join('')}</span>`).join('');
   code.dataset.count = String(lines.length);
+  code.dataset.maxLine = String(start + lines.length - 1);
   RAW.set(code, text);
 }
 
@@ -347,7 +352,18 @@ export function enhanceCodeblock(block) {
     if (code) prepCode(code);
     if (!pane.hasAttribute('tabindex')) pane.tabIndex = 0;
   });
-  const max = Math.max(1, ...panes.map((p) => +(p.querySelector('code')?.dataset.count || 1)));
+  const structured = $(':scope > .fd-codeblock-lines', block);
+  if (structured) {
+    if (!structured.hasAttribute('tabindex')) structured.tabIndex = 0;
+    const lang = structured.dataset.lang || block.dataset.lang;
+    if (lang) {
+      $$(':scope > .fd-codeblock-line > code', structured).forEach((el) => {
+        if (!el.children.length && el.textContent && once(el, 'fd-code-ln')) el.innerHTML = highlight(el.textContent, lang);
+      });
+    }
+  }
+  const lnNums = structured ? $$('.fd-codeblock-ln', structured).map((el) => parseInt(el.textContent, 10) || 1) : [];
+  const max = Math.max(1, ...panes.map((p) => +(p.querySelector('code')?.dataset.maxLine || p.querySelector('code')?.dataset.count || 1)), ...lnNums);
   block.style.setProperty('--_k-digits', String(Math.max(2, String(max).length)));
 
   const list = $('.fd-codeblock-tabs', block);
@@ -1075,7 +1091,12 @@ function bindGlobal() {
   on(document, 'click', '.fd-codeblock-copy', async (e, btn) => {
     const block = btn.closest('.fd-codeblock');
     const code = visiblePane(block)?.querySelector('code');
-    const text = btn.dataset.copy ?? (code ? RAW.get(code) ?? code.textContent : '');
+    const structured = !code ? $(':scope > .fd-codeblock-lines', block) : null;
+    const text = btn.dataset.copy ?? (code
+      ? RAW.get(code) ?? code.textContent
+      : structured
+        ? $$(':scope > .fd-codeblock-line > code', structured).map((el) => el.textContent).join('\n')
+        : '');
     if (await copyText(text)) copied(btn);
   });
   on(document, 'click', '.fd-codeblock-btn[data-action="wrap"]', (e, btn) => {

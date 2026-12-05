@@ -2,6 +2,47 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.19.0 — 5 Dec 2026
+
+**Code-intelligence & reactive developer console primitives (`#36`–`#39`, `#42`–`#47`), two new reference screens (`graph-explorer` `#40` and `code-browser` `#41`), and a green `docs-site` subnav focus assertion fix.** Zero breaking changes; all pure-CSS SVG components (`fd-proportion-bar`, `fd-tick-strip`, `fd-microbar`, `fd-score`, `fd-workbench-grid`) are registered as zero-JS in `contract/slim-map.json` and `fd-graph` lives in its own tree-shakeable `graph.css` + `graph.js` pair.
+
+### Added
+- **Interactive dependency graph (`#36`, `fd-graph`, `fire/components/graph.css`, `fire/js/graph.js`, `docs/charts.html#graph`):**
+  - Pan/zoom node-edge canvas (`+`, `−`, `Fit`, `Reset`, pointer drag, Ctrl/Cmd wheel, keyboard `+`/`-`/`0`), deterministic layered `dag` and compact 1-hop `ego` layouts (`data-layout="dag|ego"`, `data-size="sm|lg"`).
+  - Semantic node cards with left accent stripe (`data-state="focus|affected|changed|overlap|muted"`), typed solid/dashed SVG edges with labels/weights, hover & click path highlighting (dims unrelated paths), keyboard edge traversal (`Arrow` keys, `Enter`, `Escape`), dual-cone overlap comparison mode (`data-set="a|b|both"` with 3-bucket `Only A · Shared overlap · Only B` summary bar), and `loading` / `empty` / `capped` states.
+  - Exported `graph` namespace from `fire/fire.js` (`renderGraph`, `selectNode`, `fitGraph`, `zoomGraph`; fires `fd:select` `{ id, node }`).
+- **Line-range highlights & inline diagnostic annotations on `fd-codeblock` (`#37`, `fire/components/code.css`, `fire/js/code.js`, `docs/code.html#annotations`):**
+  - Added `.fd-codeblock-lines`, `.fd-codeblock-ln`, per-line `data-highlight` + `data-tone="accent|warning|danger|info"`, `.fd-codeblock-annotation` (`data-tone="danger|warning|info|accent"`, `.fd-codeblock-annotation-rule`, `.fd-codeblock-annotation-text`), and `data-start` offset numbering. Copy skips line numbers and annotations.
+- **Sidebar workspace & project switcher (`#38`, `fd-workspace-switcher`, `fire/components/shell.css`, `fire/js/shell.js`, `docs/shell.html#workspace-switcher`):**
+  - Compact sidebar trigger with tile, name, mono branch/snapshot subtitle, live status dot, and searchable `popover="auto"` listbox with pinned quick-add footer (`[data-workspace-add]`). Collapses cleanly to a tile with rail tooltip inside `[data-sidebar="collapsed"]`.
+  - Exported `shell.selectWorkspace(switcher, value)`; fires `fd:change` `{ value, item, name, sub, tone }` (isolating internal search input `fd:change`) and `fd:select` `{ action: "add", value: "add" }`.
+- **Inline score & confidence pill (`#39`, `fd-score`, `fire/components/content.css`, `docs/content.html#score`):**
+  - Tabular-nums monospace pill with proportional fill micro-bar (`data-fd-vars="--_c-score: 0.98"`), semantic tones (`high`, `medium`, `low`, plus all standard status tones), `data-size="sm"`, and optional `.fd-score-note`.
+- **Asymmetric two-column workbench grid (`#42`, `fd-workbench-grid`, `fire/components/shell.css`, `docs/shell.html#workbench-grid`):**
+  - In-band 1.62fr / 1fr grid pairing a scrolling primary stage (`.fd-workbench-grid-stage`, `.fd-workbench-grid-item[data-active="true"]`) with a sticky inspector rail (`.fd-workbench-grid-rail`, `.fd-workbench-grid-scroll`, optional `data-rail="start"`), stacking cleanly below 960px.
+- **Reactive strict-CSP SVG data micro-visualizations (`#43`–`#45`):**
+  - **`fd-proportion-bar`** (`#43`, `fire/components/charts.css`, `docs/charts.html#proportion-bar`): declarative SVG stacked horizontal proportion bar + wrapping tabular legend (`success`, `accent`, `warning`, `danger`, `info`, `violet`, `empty`).
+  - **`fd-tick-strip`** (`#44`, `fire/components/charts.css`, `docs/charts.html#tick-strip`): declarative SVG bucketed activity cadence strip (`data-level="idle|active|peak|danger"`).
+  - **`fd-microbar`** (`#45`, `fire/components/data.css`, `docs/data.html#microbar`): declarative inline SVG relative-share table-cell bar with tabular figure.
+- **Static ghost-row table empty preview (`#46`, `fire/components/data.css`, `docs/data.html#table-ghost`):**
+  - Non-animated `tr.fd-table-ghost-row` (`aria-hidden="true"`, `data-fade="1|2"`) and `.fd-table-ghost-bar[data-size="xs|sm|md|lg"]` preview column shape above `fd-table-empty` without loading/shimmer semantics, hiding automatically on stacked phone tables.
+- **Categorized multi-row option-pill picker (`#47`, `fd-option-picker`, `fire/components/nav.css`, `fire/js/nav.js`, `docs/navigation.html#option-picker`):**
+  - Multi-row grouped single-choice pill selector (`data-layout="inline"`, stacks below 640px) with cross-group arrow-key navigation, roving `tabindex`, `nav.selectOption(pill)`, and `fd:change` `{ value, item }`.
+- **Two new reference screens (`#40`, `#41`):**
+  - **`templates/graph-explorer.html`** (`#40`, archetype `dependency-graph-explorer`): Blast radius, Overlap, and Architecture modes, hop/direction/confidence controls, `Graph | List` switch, live node inspector with highlighted code excerpt & scored edges, and `?state=ready|compare|list|capped|empty|loading|error`.
+  - **`templates/code-browser.html`** (`#41`, archetype `code-search-inspector`): workspace switcher, search & facet toolbar, collapsible repository `fd-tree`, ranked hit list with `fd-score`, annotated `fd-codeblock`, 1-hop `fd-graph[data-layout="ego"]` with `Graph | Lists` toggle, and `?state=ready|empty|loading|error`.
+- **TypeScript declarations & tests (`fire/fire.d.ts`, `scripts/test/primitives-019.test.mjs`):** added `graph` namespace, `shell.selectWorkspace`, `nav.selectOption`, `'glass'` in `SurfacesSetting`, and full Playwright coverage for `#36`–`#47`.
+
+### Fixed
+- **Subnav chip focus assertion (`scripts/test/docs-site.test.mjs`):** updated the narrow-settings subnav test to assert the `2px` inset focus ring (`var(--fd-ring-inset)` introduced in `#29`) instead of the pre-`0.18.1` outset shadow.
+
+### Upgrading from 0.18.x (or earlier) to 0.19.0
+
+Drop-in minor release with **zero breaking changes**:
+1. **Update Fire:** bump `"fire-design"` in `package.json` to `"github:vidhatanand/firedesign#v0.19.0"` and run `npm install` (or replace your vendored `fire/` folder together).
+2. **Rebuild slim bundles:** run `npx fire slim` — apps that do not use `.fd-graph` automatically omit `graph.css` and `graph.js`, and the pure-CSS primitives (`fd-score`, `fd-proportion-bar`, `fd-tick-strip`, `fd-microbar`, `fd-workbench-grid`) pull zero extra JS.
+3. **Refresh your agent skill (if copied):** re-copy `skills/fire/` to pick up the 51 reference screens (`graph-explorer`, `code-browser`) and 204 components/patterns.
+
 ## 0.18.1 — 5 Dec 2026
 
 **Five bug fixes: unclipped subnav focus rings on narrow screens (#29), exact translucent alpha precision in `palettes.format()` (#33), test/starter/template hygiene (#34), no duplicate native `::picker-icon` caret on `.fd-select` in Chromium webviews (#35), and deterministic `prefers-reduced-transparency` emulation in `dials.test.mjs`.** Drop-in patch release with zero breaking changes.

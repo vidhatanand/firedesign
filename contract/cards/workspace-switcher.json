@@ -1,0 +1,146 @@
+{
+  "id": "workspace-switcher",
+  "job": "Switch between active projects, repositories or workspaces from the sidebar with live status and quick-add.",
+  "purpose": "A compact sidebar trigger showing a workspace tile, name, mono branch/snapshot metadata and live status dot, opening a searchable listbox popover with a pinned Add footer action. Collapses cleanly to a tile in the icon rail.",
+  "useWhen": [
+    "An app switches between multiple repositories, environments or projects and needs status freshness visible in the sidebar.",
+    "There are 3 to 30+ workspaces where quick typing filter and a pinned Add action save navigation."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A top-bar organisation menu with only 2–4 teams and no search or status metadata.",
+      "instead": "topbar"
+    },
+    {
+      "when": "A form field that selects one value from a list.",
+      "instead": "combobox"
+    }
+  ],
+  "aka": [
+    "project switcher",
+    "repo switcher",
+    "repository picker",
+    "workspace selector",
+    "sidebar switcher",
+    "environment switcher"
+  ],
+  "surfaces": [
+    "app",
+    "phone"
+  ],
+  "data": [
+    "list"
+  ],
+  "states": [
+    {
+      "name": "open",
+      "how": "aria-expanded=\"true\" on .fd-workspace-trigger while the popover is open"
+    },
+    {
+      "name": "selected",
+      "how": "aria-selected=\"true\" on the active .fd-workspace-item option"
+    },
+    {
+      "name": "empty",
+      "how": ".fd-workspace-empty shown when the search filter matches no options"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-tone",
+      "value": "success",
+      "useWhen": "On .fd-workspace-dot: fresh or synced workspace."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "warning",
+      "useWhen": "On .fd-workspace-dot: stale or indexing workspace."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "danger",
+      "useWhen": "On .fd-workspace-dot: workspace sync or index error."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-workspace-switcher",
+      "role": "Root container."
+    },
+    {
+      "class": "fd-workspace-trigger",
+      "role": "Sidebar trigger button holding tile, metadata and chevron."
+    },
+    {
+      "class": "fd-workspace-meta",
+      "role": "Two-line name and mono subtitle stack."
+    },
+    {
+      "class": "fd-workspace-name",
+      "role": "Active workspace name."
+    },
+    {
+      "class": "fd-workspace-sub",
+      "role": "Mono metadata row (status dot + branch/snapshot)."
+    },
+    {
+      "class": "fd-workspace-dot",
+      "role": "Live status dot tinted by data-tone."
+    },
+    {
+      "class": "fd-workspace-popover",
+      "role": "Popover panel holding search, listbox and footer."
+    },
+    {
+      "class": "fd-workspace-search",
+      "role": "Filter input wrapper."
+    },
+    {
+      "class": "fd-workspace-list",
+      "role": "Scrollable listbox of workspace options."
+    },
+    {
+      "class": "fd-workspace-item",
+      "role": "Selectable workspace option button (role=\"option\")."
+    },
+    {
+      "class": "fd-workspace-empty",
+      "role": "Shown when filtering matches no workspaces."
+    },
+    {
+      "class": "fd-workspace-foot",
+      "role": "Pinned footer holding the quick-add button ([data-workspace-add])."
+    }
+  ],
+  "related": [
+    "sidebar",
+    "topbar",
+    "popover",
+    "search",
+    "tile",
+    "status"
+  ],
+  "keyboard": [
+    {
+      "keys": "Enter, Space, ArrowDown",
+      "does": "Open the switcher popover and focus the workspace filter."
+    },
+    {
+      "keys": "ArrowUp, ArrowDown, Home, End",
+      "does": "Move focus through visible workspace options."
+    },
+    {
+      "keys": "Enter",
+      "does": "Select the focused (or first filtered) workspace and close the popover."
+    },
+    {
+      "keys": "Escape",
+      "does": "Close the popover and restore focus to the trigger."
+    }
+  ],
+  "example": "docs/shell.html#workspace-switcher",
+  "provenance": [
+    "docs/shell.html#workspace-switcher"
+  ],
+  "since": "0.19.0"
+}

@@ -1,0 +1,111 @@
+{
+  "id": "option-picker",
+  "job": "Choose one target from eight to twelve grouped options shown in compact pill rows.",
+  "purpose": "A multi-row categorized pill selector for the app surface. Each category renders an eyebrow label beside or above a wrapping row of compact toggle pills so people scan every supported client, runtime or integration at once and reveal its setup panel in place.",
+  "useWhen": [
+    "An in-app setup, export or integration screen lets a person pick one of 8 to 12 targets that naturally fall into 2 to 4 categories.",
+    "All targets should remain visible at once for quick scanning instead of hiding behind a select menu."
+  ],
+  "avoidWhen": [
+    {
+      "when": "There are two to five ungrouped options that fit on one line.",
+      "instead": "segmented"
+    },
+    {
+      "when": "There are more than fifteen options or people need to type to search.",
+      "instead": "combobox"
+    },
+    {
+      "when": "The picker lives on a documentation website rather than inside the app.",
+      "instead": "doc-setup"
+    },
+    {
+      "when": "Options filter a catalogue across a single horizontal strip.",
+      "instead": "chip-nav"
+    }
+  ],
+  "aka": [
+    "grouped pills",
+    "categorized tabs",
+    "client picker",
+    "integration selector",
+    "multi-row segmented"
+  ],
+  "surfaces": [
+    "app"
+  ],
+  "data": [
+    "list",
+    "form"
+  ],
+  "states": [
+    {
+      "name": "selected",
+      "how": "aria-checked=\"true\", aria-pressed=\"true\" or aria-selected=\"true\" on the active pill button"
+    },
+    {
+      "name": "disabled",
+      "how": "disabled or aria-disabled=\"true\" on an unavailable option pill"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-layout",
+      "value": "inline",
+      "useWhen": "Wide cards where the category label sits in a fixed leading column beside its row of pills."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-option-picker",
+      "role": "Root stack holding the categorized option groups."
+    },
+    {
+      "class": "fd-option-picker-group",
+      "role": "One category row pairing its label and wrapping pill list."
+    },
+    {
+      "class": "fd-option-picker-label",
+      "role": "Muted eyebrow heading naming the category."
+    },
+    {
+      "class": "fd-option-picker-pills",
+      "role": "Wrapping flex list of pill buttons for one category."
+    },
+    {
+      "class": "fd-option-picker-pill",
+      "role": "Interactive single-choice option pill button."
+    }
+  ],
+  "relation": {
+    "distinctFrom": "segmented",
+    "because": "Use option-picker for 8 to 12 grouped setup targets across multiple labelled rows; use segmented for 2 to 5 ungrouped choices on a single track."
+  },
+  "related": [
+    "segmented",
+    "chip-nav",
+    "combobox",
+    "doc-setup"
+  ],
+  "keyboard": [
+    {
+      "keys": "Arrow keys",
+      "does": "Move selection linearly across all enabled pills across groups with roving tabindex."
+    },
+    {
+      "keys": "Home, End",
+      "does": "Jump to the first or last enabled option pill."
+    },
+    {
+      "keys": "Enter, Space",
+      "does": "Select the focused pill and fire fd:change."
+    }
+  ],
+  "example": "docs/navigation.html#option-picker",
+  "provenance": [
+    "docs/navigation.html#option-picker",
+    "fire/components/nav.css",
+    "fire/js/nav.js"
+  ],
+  "since": "0.19.0"
+}

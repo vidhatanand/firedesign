@@ -33,8 +33,8 @@ export type TextSize = 'sm' | 'md' | 'lg';
 export type ContrastLevel = 'default' | 'high';
 /** Motion dial: --fd-motion 0 · 1 · 1.75. */
 export type MotionSetting = 'off' | 'default' | 'slow';
-/** data-surfaces: white objects on an off-white page (default) · tinted areas without edges · drawn boxes. */
-export type SurfacesSetting = 'objects' | 'flat' | 'outlined';
+/** data-surfaces: white objects on an off-white page (default) · tinted areas without edges · drawn boxes · frosted glass. */
+export type SurfacesSetting = 'objects' | 'flat' | 'outlined' | 'glass';
 /** data-elevation: no shadows · today's (default) · deeper. */
 export type ElevationSetting = 'none' | 'soft' | 'lifted';
 /** data-controls: the secondary controls' 4% wash (default) · an edge at 3:1 · a stronger wash. */
@@ -1022,6 +1022,8 @@ export declare namespace shell {
   export function syncRunning(root?: ParentNode): void;
   /** Set a .fd-service-status to a status, with an optional text of its own (default: the label status.<status>). Fires fd:change { value: status } when it changed. */
   export function setServiceStatus(el: HTMLElement | null | undefined, status: ServiceStatus, text?: string): void;
+  /** Select a workspace option inside `.fd-workspace-switcher` by `data-value`. */
+  export function selectWorkspace(switcher: Element | null | undefined, value: string, options?: { silent?: boolean }): boolean;
   /** The mark as an SVG string (fire/js/initial.js; no DOM). */
   export function initialMark(name?: string | null, options?: { label?: boolean | string }): string;
   /** The glyph as seven strings of five "0" / "1" cells. */
@@ -1033,6 +1035,8 @@ export declare namespace shell {
 /** Tabs, segmented controls, chip nav, subnav, folder tree, steps and on-page TOC. */
 export declare namespace nav {
   export function init(root?: ParentNode): void;
+  /** Select one pill inside `.fd-option-picker`, updating roving tabindex and firing fd:change. */
+  export function selectOption(pill: HTMLElement | null | undefined, options?: { focus?: boolean; silent?: boolean }): void;
   /** Re-measure a tabs, segmented or TOC element (after you change its content). */
   export function refresh(el: Element): void;
   /** Select a tab: updates ARIA, shows its panel, slides the indicator, fires fd:change on the tablist. */
@@ -1823,6 +1827,44 @@ export interface SkeletonAppOptions extends SkeletonOptions {
   sidebar?: 'expanded' | 'collapsed';
   /** The status's accessible name (default "Loading"). */
   label?: string;
+}
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  meta?: string;
+  kind?: string;
+  hop?: number;
+  state?: 'focus' | 'affected' | 'changed' | 'overlap' | 'muted';
+  set?: 'a' | 'b' | 'both';
+  tag?: string;
+  x?: number;
+  y?: number;
+}
+export interface GraphEdge {
+  from: string;
+  to: string;
+  label?: string;
+  weight?: number;
+  dashed?: boolean;
+  set?: 'a' | 'b' | 'both';
+}
+export interface GraphData {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  layout?: 'dag' | 'ego';
+  label?: string;
+  selected?: string | null;
+  capped?: string;
+}
+
+/** Interactive node-edge dependency, blast-radius and overlap canvas (#36). */
+export declare namespace graph {
+  export function init(root?: ParentNode): void;
+  export function renderGraph(el: HTMLElement | null | undefined, data: GraphData): void;
+  export function selectNode(el: HTMLElement | null | undefined, id: string | null, options?: { silent?: boolean }): boolean;
+  export function fitGraph(el: HTMLElement | null | undefined): void;
+  export function zoomGraph(el: HTMLElement | null | undefined, factor?: number, options?: { reset?: boolean }): void;
 }
 
 /** Generative character fields, glyphs, text loaders, skeletons, content swap, page bar. */

@@ -1538,3 +1538,42 @@ a.fd-stat-tile:focus-visible { box-shadow: var(--fd-ring-inset); border-radius: 
 .fd-pipeline[aria-busy="true"] .fd-pipeline-job-name { min-inline-size: var(--fd-pipeline-skeleton-min); margin-block: calc((var(--_d-pl-lh) - var(--fd-data-skeleton-h)) / 2); }
 .fd-pipeline[aria-busy="true"] .fd-pipeline-job-meta { inline-size: var(--fd-data-skeleton-2xs); margin-block: calc((var(--_d-pl-lh) - var(--fd-data-skeleton-h)) / 2); }
 .fd-pipeline[aria-busy="true"] .fd-pipeline-stage-label { justify-self: start; min-inline-size: var(--fd-data-skeleton-xs); margin-block: calc((var(--fd-lh-xs) - var(--fd-data-skeleton-h)) / 2) calc((var(--fd-lh-xs) - var(--fd-data-skeleton-h)) / 2 + var(--fd-pipeline-label-gap)); }
+
+/* ==========================================================================
+   Microbar — inline categorical relative-share bar for table cells (#45)
+   ========================================================================== */
+.fd-microbar-cell {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--fd-space-2); min-inline-size: 0;
+}
+.fd-microbar {
+  display: block; flex: none; inline-size: var(--fd-size-xs); block-size: var(--fd-space-2);
+  border-radius: var(--fd-radius-full); overflow: hidden;
+}
+.fd-microbar-track { fill: var(--fd-bg-sunken); }
+.fd-microbar-fill { fill: var(--fd-accent); }
+.fd-microbar-fill[data-tone="success"] { fill: var(--fd-success-solid); }
+.fd-microbar-fill[data-tone="accent"] { fill: var(--fd-accent); }
+.fd-microbar-fill[data-tone="warning"] { fill: var(--fd-warning-solid); }
+.fd-microbar-fill[data-tone="danger"] { fill: var(--fd-danger-solid); }
+.fd-microbar-fill[data-tone="info"] { fill: var(--fd-info-solid); }
+.fd-microbar-fill[data-tone="violet"] { fill: var(--fd-violet-solid); }
+.fd-microbar-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ==========================================================================
+   Table ghost rows — static non-animated column preview for empty tables (#46)
+   ========================================================================== */
+.fd-table-ghost-row { pointer-events: none; opacity: 0.55; }
+.fd-table-ghost-row[data-fade="1"] { opacity: 0.32; }
+.fd-table-ghost-row[data-fade="2"] { opacity: 0.16; }
+.fd-table-ghost-row:hover > td { background: transparent; }
+.fd-table-ghost-bar {
+  display: inline-block; inline-size: var(--fd-size-xs); block-size: var(--fd-space-2-5);
+  border-radius: var(--fd-radius-full); background: var(--fd-fill); vertical-align: middle;
+}
+.fd-table-ghost-bar[data-size="xs"] { inline-size: var(--fd-size-3xs); }
+.fd-table-ghost-bar[data-size="sm"] { inline-size: var(--fd-size-2xs); }
+.fd-table-ghost-bar[data-size="md"] { inline-size: var(--fd-size-xs); }
+.fd-table-ghost-bar[data-size="lg"] { inline-size: var(--fd-size-sm); }
+@container (max-width: 720px) {
+  .fd-table[data-stack] > tbody > tr.fd-table-ghost-row { display: none; }
+}

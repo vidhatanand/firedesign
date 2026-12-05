@@ -63,6 +63,46 @@ ember crawl https://docs.ember.dev --limit 50 --format markdown</code></pre>
     </ul>
   </section>
 
+  <!-- ===================================================== Line highlights & inline annotations (#37) -->
+  <section class="doc-section" id="annotations">
+    <div class="doc-section-head">
+      <h2 class="fd-h3">Line highlights and diagnostic annotations</h2>
+      <p>Emphasise matched or offending source lines inside an excerpt with <code class="fd-code">data-highlight</code> and <code class="fd-code">data-tone</code>, and anchor compiler, lint or security findings directly beneath the line with <code class="fd-code">.fd-codeblock-annotation</code>.</p>
+    </div>
+    <div class="doc-specimen" data-layout="stack" data-code>
+      <figure class="fd-codeblock" data-lines>
+        <div class="fd-codeblock-head">
+          <span class="fd-codeblock-file"><i data-icon="file-code"></i><span>src/billing/tax.py</span><span class="fd-badge" data-variant="mono">L48-54</span></span>
+          <div class="fd-codeblock-actions">
+            <button class="fd-codeblock-btn" type="button" data-action="wrap" aria-pressed="false" aria-label="Wrap lines"><i data-icon="wrap-text"></i></button>
+            <button class="fd-codeblock-copy" type="button" aria-label="Copy source"><i data-icon="copy"></i></button>
+          </div>
+        </div>
+        <div class="fd-codeblock-lines" data-lang="python" role="region" aria-label="Source excerpt with diagnostics">
+          <div class="fd-codeblock-line"><span class="fd-codeblock-ln">48</span><code>def calculate_tax(subtotal: Decimal, rate: Decimal) -&gt; Decimal:</code></div>
+          <div class="fd-codeblock-line" data-highlight data-tone="danger"><span class="fd-codeblock-ln">49</span><code>    raw = subtotal * rate</code></div>
+          <div class="fd-codeblock-annotation" data-tone="danger" role="note">
+            <i data-icon="circle-alert"></i>
+            <span class="fd-codeblock-annotation-rule">ROUND-01</span>
+            <span class="fd-codeblock-annotation-text">Missing explicit ROUND_HALF_UP quantize step before returning currency amount.</span>
+          </div>
+          <div class="fd-codeblock-line" data-highlight data-tone="warning"><span class="fd-codeblock-ln">50</span><code>    if rate &gt; Decimal("0.25"):</code></div>
+          <div class="fd-codeblock-annotation" data-tone="warning" role="note">
+            <i data-icon="triangle-alert"></i>
+            <span class="fd-codeblock-annotation-rule">TAX-04</span>
+            <span class="fd-codeblock-annotation-text">Hardcoded rate ceiling ignores regional VAT table overrides.</span>
+          </div>
+          <div class="fd-codeblock-line" data-highlight><span class="fd-codeblock-ln">51</span><code>        return raw</code></div>
+          <div class="fd-codeblock-line"><span class="fd-codeblock-ln">52</span><code>    return raw</code></div>
+        </div>
+      </figure>
+    </div>
+    <ul class="doc-notes">
+      <li>On a regular <code class="fd-code">&lt;pre class="fd-codeblock-body"&gt;</code>, add <code class="fd-code">data-start="48"</code> to start numbering at a bounded excerpt offset and <code class="fd-code">data-highlight="49,51-52"</code> (with optional <code class="fd-code">data-highlight-tone="warning|danger|info"</code>).</li>
+      <li>Copy on a structured <code class="fd-code">.fd-codeblock-lines</code> block copies only the source code lines, skipping line numbers and annotation callouts.</li>
+    </ul>
+  </section>
+
   <!-- ===================================================== Tabs -->
   <section class="doc-section" id="tabs">
     <div class="doc-section-head">

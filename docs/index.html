@@ -94,7 +94,7 @@
   <section class="doc-section" id="families">
     <div class="doc-section-head">
       <h2 class="fd-h3">What is in it</h2>
-      <p>Component families for apps, websites, phones and email, a texture engine, pre-built skeleton screens, page transitions and 49 full screens. Every part says which surface it belongs to: app, website, phone or email.</p>
+      <p>Component families for apps, websites, phones and email, a texture engine, pre-built skeleton screens, page transitions and 51 full screens. Every part says which surface it belongs to: app, website, phone or email.</p>
     </div>
     <div class="fd-grid" data-gap="3" id="ov-families"></div>
   </section>
@@ -110,7 +110,7 @@
       <tr><td>A phone screen</td><td><a class="fd-link" href="shell.html#tabbar">The tab bar</a> and <a class="fd-link" href="transitions.html">Page transitions</a></td><td><code class="fd-code">data-fd-surface="phone"</code></td></tr>
       <tr><td>An email</td><td><a class="fd-link" href="email.html">Email</a></td><td><code class="fd-code">data-fd-surface="email"</code></td></tr>
     </tbody></table></div>
-    <p class="fd-muted">To start a project, copy a starter and read <a class="fd-link" href="frameworks.html">Frameworks and checks</a>. To look for a part by its job, run <code class="fd-code">npx fire find "&lt;what you need&gt;"</code> or open the <a class="fd-link" href="catalogue.html">Catalogue</a>.</p>
+    <p class="fd-muted">To start a project, copy a starter (or adopt the zero-build <a class="fd-link" href="frameworks.html#app-shell">App Shell kit</a>) and read <a class="fd-link" href="frameworks.html">Frameworks and checks</a>. To look for a part by its job, run <code class="fd-code">npx fire find "&lt;what you need&gt;"</code> or open the <a class="fd-link" href="catalogue.html">Catalogue</a>.</p>
   </section>
 
   <section class="doc-section" id="from-volt">
@@ -152,7 +152,7 @@
     <ul class="doc-notes">
       <li>Serve the folder over HTTP (ES modules do not load from <code class="fd-code">file://</code>): <code class="fd-code">npm run dev</code>, then open <code class="fd-code">/docs/index.html</code>.</li>
       <li><code class="fd-code">DESIGN.md</code> is the contract for adding to the system; <code class="fd-code">npm run audit</code> checks icons, tokens, class names and links. <code class="fd-code">GUIDE.md</code> says how to build a product with it.</li>
-      <li>Install the package from the tagged release, and check your markup and your own CSS with <code class="fd-code">npx fire lint</code> and <code class="fd-code">npx fire lint-css</code>. See <a class="fd-link" href="frameworks.html">Frameworks and checks</a>.</li>
+      <li>Install the package from the tagged release, and check your markup and your own CSS with <code class="fd-code">npx fire lint --copy</code>, <code class="fd-code">npx fire lint-css</code> and <code class="fd-code">npx fire review</code>. Module-only or zero-JS CSP frames that drop <code class="fd-code">fire/boot.js</code> can add <code class="fd-code">data-fd-preload</code> (or <code class="fd-code">data-fd-preload="css"</code>) on <code class="fd-code">&lt;html&gt;</code>. See <a class="fd-link" href="frameworks.html">Frameworks and checks</a>.</li>
       <li>Fonts are Geist and Geist Mono (OFL); icons are a subset of Lucide (ISC). All are vendored.</li>
     </ul>
   </section>
@@ -162,14 +162,14 @@
   const families = [
     ['buttons', 'Buttons', 'mouse-pointer-click', 'Eight variants, five sizes, groups, text buttons, the floating action.'],
     ['forms', 'Forms', 'text-cursor-input', 'Inputs, switches, sliders, combobox, choice cards, secrets, drop zones, validation.'],
-    ['navigation', 'Navigation', 'compass', 'Tabs, sliding segmented controls, chip strips, settings side nav, steps.'],
-    ['shell', 'App shell', 'panel-left', 'Sidebar and rail, top bar, the framed page, heroes, toolbars, phone menu.'],
+    ['navigation', 'Navigation', 'compass', 'Tabs, sliding segmented controls, option picker, chip strips, settings side nav, steps.'],
+    ['shell', 'App shell', 'panel-left', 'Sidebar and rail, workspace switcher, workbench grid, top bar, the framed page, heroes, toolbars, phone menu.'],
     ['overlays', 'Overlays', 'layers', 'Menus, popovers, tooltips, dialogs, sheets, toasts and the command palette.'],
-    ['data', 'Tables & data', 'table', 'Sortable tables with every state, lists, key-values, stat strips, meters.'],
-    ['content', 'Cards & feedback', 'layout-grid', 'Cards, tiles, badges, status, callouts, empty states, settings rows, plans.'],
-    ['charts', 'Charts', 'chart-column', 'Line, area, bar, ranked bars, sparklines, rings and heat grids in SVG.'],
-    ['code', 'Code & logs', 'braces', 'Code blocks, snippets, JSON trees, log and terminal viewers, diffs, schemas.'],
-    ['agent', 'Agent & AI', 'wand-sparkles', 'Composers, threads, tool calls, reasoning, citations, run steps, playground.'],
+    ['data', 'Tables & data', 'table', 'Sortable tables with ghost-row previews and microbars, lists, key-values, stat strips, meters.'],
+    ['content', 'Cards & feedback', 'layout-grid', 'Cards, tiles, badges, status, score pills, callouts, empty states, settings rows, plans.'],
+    ['charts', 'Charts', 'chart-column', 'Line, area, bar, ranked bars, sparklines, rings, heat grids, proportion bars, tick strips and interactive dependency graphs.'],
+    ['code', 'Code & logs', 'braces', 'Code blocks with highlighted diagnostic annotations, snippets, JSON trees, log and terminal viewers, diffs, schemas.'],
+    ['agent', 'Agent & AI', 'wand-sparkles', 'Split AI workbench, evals and trace waterfall, composers, threads, tool calls, reasoning, citations, run steps, playground.'],
     ['chat', 'Chat', 'message-circle', 'One conversation for an AI assistant and human support, with twenty rich blocks inside messages.'],
     ['documentation', 'Documentation', 'book-open', 'A docs site in the same language: shell, prose, framed code, API reference, changelog.'],
     ['decisions', 'Decisions', 'list-checks', 'Briefs, drafts, reasons, held commits with Undo, queues, previews and page states.'],
@@ -177,7 +177,7 @@
     ['skeletons', 'Skeletons & loading', 'loader', 'Spinners, text loaders and pre-built skeleton screens that swap without a jump.'],
     ['email', 'Email', 'mail', 'Transactional and newsletter emails in the product\'s look, as HTML and text.'],
     ['site', 'Site foundation', 'globe', 'The container, breakpoints, fluid type, grounds, pictures and treatments of a public website.'],
-    ['site-sections', 'Sections', 'layout-list', 'Fifteen website sections: header, hero, pricing, FAQ, footer, an article and a filtered listing.'],
+    ['site-sections', 'Sections', 'layout-list', 'Seventeen website sections: announcements, header, hero, showcase, pricing, FAQ, footer, an article and a filtered listing.'],
     ['transitions', 'Page transitions', 'route', 'Opt in, and only the page changes: the sidebar, bars and header hold still.'],
     ['elements', 'Custom elements', 'blocks', 'Icon, chart, code and texture as Lit elements, for frameworks that own the DOM.'],
     ['catalogue', 'Catalogue', 'search', 'Every part, pattern and template, filtered by surface, kind and data, with a picture of each.'],
@@ -200,7 +200,7 @@
   document.getElementById('ov-width').addEventListener('fd:change', (e) => { frame.dataset.width = e.detail.value; });
   // The preview follows this page live: the theme and every tweak are attributes and custom properties on <html>,
   // so they are copied across as they change. (It also shares localStorage, so a reload keeps them.)
-  const LOOK = ['data-theme', 'data-palette', 'data-type', 'data-density', 'data-contrast', 'data-text-size', 'data-surfaces', 'data-elevation', 'data-controls', 'data-headings', 'data-imagery', 'style'];
+  const LOOK = ['data-theme', 'data-palette', 'data-accent', 'data-type', 'data-density', 'data-contrast', 'data-text-size', 'data-surfaces', 'data-elevation', 'data-controls', 'data-headings', 'data-heading-case', 'data-figures', 'data-imagery', 'data-signature-field', 'data-signature-mark', 'data-signature-cell', 'data-signature-ramp', 'data-signature-marks', 'data-signature-intensity', 'style'];
   const sync = () => {
     try {
       const from = document.documentElement;

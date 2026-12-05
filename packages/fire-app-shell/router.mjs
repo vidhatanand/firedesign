@@ -3,26 +3,51 @@
  * Zero-build browser ES module (strict CSP safe, zero external dependencies).
  *
  * Route shape:
- *   { path: '/runs/:id', page: () => import('./pages/run.mjs'), title: 'Run', nav: '/runs',
+ *   { path: '/runs/:id', page: loadRunPage, title: 'Run', nav: '/runs',
  *     scope?: 'scoped' | 'global', layout?: 'shell' | 'focus', permission?: string, redirect?: string, guard?: fn }
+ *   where `page` is an async module loader returning `{ default: 'screen-tag' }`.
  */
 
-/** Precompile route paths into regular expressions, most specific first. */
+/** Precompile route paths into regular expressions, most specific first (wildcards last). */
 export function compileRoutes(routes) {
   return routes.map((route) => {
     const keys = [];
-    const normalized = route.path === '/' ? '' : route.path.replace(/\/$/, '');
-    const body = normalized
-      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-      .replace(/:(\w+)/g, (_, key) => {
-        keys.push(key);
-        return '([^/]+)';
-      });
+    const raw = route.path;
+    const wildcard = raw.includes('*');
+    let regex;
+    if (raw === '*' || raw === '/*') {
+      keys.push('*');
+      regex = /^\/(.*)$/;
+    } else if (raw.endsWith('/*')) {
+      const prefix = raw.slice(0, -2).replace(/\/+$/, '');
+      const escapedPrefix = prefix
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/:(\w+)/g, (_, key) => {
+          keys.push(key);
+          return '([^/]+)';
+        });
+      keys.push('*');
+      regex = new RegExp(`^${escapedPrefix}(?:/(.*))?/?$`);
+    } else {
+      const normalized = raw === '/' ? '' : raw.replace(/\/$/, '');
+      const body = normalized
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/:(\w+)/g, (_, key) => {
+          keys.push(key);
+          return '([^/]+)';
+        })
+        .replace(/\*/g, () => {
+          keys.push('*');
+          return '(.*)';
+        });
+      regex = new RegExp(`^${body}/?$`);
+    }
     return {
       route,
       keys,
-      regex: new RegExp(`^${body}/?$`),
-      weight: keys.length * 1000 - route.path.length,
+      regex,
+      wildcard,
+      weight: (wildcard ? 100000 : 0) + keys.length * 1000 - raw.length,
     };
   }).sort((a, b) => a.weight - b.weight);
 }
@@ -35,7 +60,7 @@ export function matchRoute(compiled, pathname, scope = null) {
     const match = clean.match(entry.regex);
     if (!match) continue;
     try {
-      const params = Object.fromEntries(entry.keys.map((key, i) => [key, decodeURIComponent(match[i + 1])]));
+      const params = Object.fromEntries(entry.keys.map((key, i) => [key, decodeURIComponent(match[i + 1] ?? '')]));
       return { route: entry.route, params };
     } catch {
       return null;
@@ -109,6 +134,8 @@ export function createRouter({
   base = '/app',
   scopePrefix = '/w/',
   scoped = false,
+  onlyMatchedRoutes = false,
+  shouldIntercept = null,
   onNavigate,
   onError = (err) => console.error('[fire-app-shell/router]', err),
   viewTransition = null,
@@ -230,6 +257,20 @@ export function createRouter({
     } catch { /* ignore invalid href */ }
   };
 
+  const canIntercept = (anchor, url) => {
+    if (!isSameApp(url)) return false;
+    let resolved = null;
+    if (onlyMatchedRoutes) {
+      resolved = resolve(url.href);
+      if (!resolved.route || resolved.route.path.includes('*')) return false;
+    }
+    if (typeof shouldIntercept === 'function') {
+      resolved ??= resolve(url.href);
+      if (!shouldIntercept(anchor, url, resolved)) return false;
+    }
+    return true;
+  };
+
   const onClick = (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
@@ -238,7 +279,7 @@ export function createRouter({
     const href = anchor.getAttribute('href');
     if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
     const url = new URL(anchor.href, location.href);
-    if (!isSameApp(url)) return;
+    if (!canIntercept(anchor, url)) return;
     event.preventDefault();
     void navigate(url.href);
   };
@@ -246,7 +287,11 @@ export function createRouter({
   const onHover = (event) => {
     const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (!anchor || anchor.hasAttribute('download') || anchor.getAttribute('target') || anchor.closest('[data-native]')) return;
-    prefetch(anchor.href);
+    try {
+      const url = new URL(anchor.href, location.href);
+      if (!canIntercept(anchor, url)) return;
+      prefetch(url.href);
+    } catch { /* ignore invalid href */ }
   };
 
   const onPopState = () => {

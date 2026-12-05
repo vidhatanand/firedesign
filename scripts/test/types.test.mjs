@@ -194,3 +194,56 @@ test('a package-path import of a JS-only module type-checks (fire-design/fire/em
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('fire-design/app-shell barrel, deep subpaths, and testing declarations match runtime and type-check under bundler + nodenext', () => {
+  for (const name of ['router', 'screen', 'chrome', 'api', 'testing']) {
+    const runtime = runtimeExports(`packages/fire-app-shell/${name}.mjs`);
+    const declared = declarations(`packages/fire-app-shell/${name}.d.ts`).top;
+    assert.deepEqual(diff(runtime, declared), [], `packages/fire-app-shell/${name}.mjs exports missing from .d.ts`);
+    assert.deepEqual(diff(declared, runtime), [], `packages/fire-app-shell/${name}.d.ts declares non-existent runtime exports`);
+  }
+
+  const dir = fs.mkdtempSync(path.join(ROOT, 'scripts/test/.types-app-shell-'));
+  try {
+    const file = path.join(dir, 'app-shell-usage.ts');
+    fs.writeFileSync(file, [
+      `import { LitElement, html, nothing } from 'lit';`,
+      `import { compileRoutes, later, createChromeHelpers, createApiClient, createFireLight, createScreenBase } from 'fire-design/app-shell';`,
+      `import { matchRoute, createRouter, type RouteEntry } from 'fire-design/app-shell/router';`,
+      `import { every, mountScreen, type ScreenContext } from 'fire-design/app-shell/screen';`,
+      `import { syncSidebarNav, createViewHelpers } from 'fire-design/app-shell/chrome';`,
+      `import { ApiError, readCookie, type ApiClient } from 'fire-design/app-shell/api';`,
+      `import { checkScreenContracts, runFireLint } from 'fire-design/app-shell/testing';`,
+      `const routes: RouteEntry[] = [{ path: '/runs/:id', title: 'Run' }, { path: '/admin/*', title: 'Admin 404' }];`,
+      `const hit = matchRoute(compileRoutes(routes), '/runs/1');`,
+      `const router = createRouter({ routes, onlyMatchedRoutes: true, shouldIntercept: (_a, url) => !url.pathname.startsWith('/logout') });`,
+      `const Base = createFireLight({ LitElement });`,
+      `class CustomEl extends Base { static properties = { label: { type: String } }; label = ''; render() { return html\`<span>\${this.label}</span>\`; } }`,
+      `const { Screen } = createScreenBase({ LitElement, html, nothing, labels: { retry: 'Retry' } });`,
+      `class DemoScreen extends Screen { async load() {} renderPage() { return html\`<p>\${this.params.id}</p>\`; } }`,
+      `const stopLater: () => void = later(null, () => {}, 10);`,
+      `const stopEvery: () => void = every(null, () => {}, 10);`,
+      `const client: ApiClient = createApiClient({ parseError: (_s, b) => (b ? { code: 'E', message: 'm' } : null), onAuthError: (e) => e.status === 403 });`,
+      `void client.post('/api/x', {}, { keepalive: true });`,
+      `const err = new ApiError({ status: 404, redirecting: true });`,
+      `const isRedir: boolean = err.redirecting;`,
+      `const cookie: string = readCookie('csrf');`,
+      `const chrome = createChromeHelpers({}, { labels: { errorFallback: 'Err' } });`,
+      `chrome.toast({ title: 'Saved', tone: 'success' });`,
+      `const view = createViewHelpers({ html, nothing, iconMode: 'svg', labels: { retry: 'Again' } });`,
+      `const lint = runFireLint({ targets: ['templates/graph-explorer.html'], surface: 'phone' });`,
+      `// @ts-expect-error docs is not a valid lint-markup surface`,
+      `runFireLint({ targets: [], surface: 'docs' });`,
+      `const contracts = checkScreenContracts({ rootDir: '.', ignoreFiles: ['a.ts'], allow: { 'no-unsafe-html': ['b.ts'] } });`,
+      `const ctx: ScreenContext = { api: client };`,
+      `void hit; void router; void CustomEl; void DemoScreen; void stopLater; void stopEvery; void chrome; void view; void syncSidebarNav; void mountScreen; void err; void isRedir; void cookie; void lint; void contracts; void ctx;`,
+      ``,
+    ].join('\n'));
+    const bundler = tsc(['--module', 'esnext', '--moduleResolution', 'bundler', file]);
+    assert.equal(bundler.status, 0, `bundler:\n${bundler.stdout}${bundler.stderr}`);
+    const nodenext = tsc(['--module', 'nodenext', '--moduleResolution', 'nodenext', file]);
+    assert.equal(nodenext.status, 0, `nodenext:\n${nodenext.stdout}${nodenext.stderr}`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -82,18 +82,27 @@ export function extractScopeId(pathname = '', params = {}, query = {}, {
 /**
  * Bind standard Fire chrome primitives (toast, sheet, dialog, busy mutation guard) to a Fire runtime instance.
  */
-export function createChromeHelpers(fire = {}) {
+export function createChromeHelpers(fire = {}, { labels = {} } = {}) {
   const overlays = fire.overlays || {};
+  const defaultErrorFallback = labels.errorFallback || 'Something went wrong';
 
-  const toast = (message, opts = {}) => {
-    if (typeof overlays.toast === 'function') return overlays.toast(message, opts);
-    return null;
+  const toast = (input, opts = {}) => {
+    if (typeof overlays.toast !== 'function') return null;
+    const payload = input && typeof input === 'object'
+      ? { ...input, ...opts }
+      : { title: String(input ?? ''), ...opts };
+    return overlays.toast(payload);
   };
-  toast.success = (message, opts = {}) => {
-    if (typeof overlays.toast?.success === 'function') return overlays.toast.success(message, opts);
-    return toast(message, { tone: 'success', ...opts });
+  toast.success = (input, opts = {}) => {
+    if (typeof overlays.toast?.success === 'function') return overlays.toast.success(input, opts);
+    return toast(input, { tone: 'success', ...opts });
   };
-  toast.error = (error, fallback = 'Something went wrong', opts = {}) => {
+  toast.error = (error, fallback = defaultErrorFallback, opts = {}) => {
+    const isPlainOpts = error && typeof error === 'object' && !(error instanceof Error) && 'title' in error && !('message' in error);
+    if (isPlainOpts) {
+      const extra = typeof fallback === 'object' && fallback !== null ? fallback : opts;
+      return toast(error, { tone: 'danger', ...extra });
+    }
     const message = (typeof error === 'string' ? error : error?.message) || fallback;
     if (typeof overlays.toast?.error === 'function') return overlays.toast.error(message, opts);
     return toast(message, { tone: 'danger', ...opts });
@@ -132,19 +141,35 @@ export function createChromeHelpers(fire = {}) {
  * Create strict-CSP Fire view helpers (`icon`, `pageHead`, `skeleton`, `emptyState`, `errorState`)
  * parameterized by the app's Lit `{ html, nothing }`.
  */
-export function createViewHelpers({ html, nothing = '' } = {}) {
+export function createViewHelpers({
+  html,
+  nothing = '',
+  iconMode = 'element',
+  iconHrefPrefix = '#i-',
+  labels = {},
+} = {}) {
   if (typeof html !== 'function') throw new TypeError('[fire-app-shell/chrome] createViewHelpers requires { html }');
 
-  const icon = (name, { size, nudge = false, cls } = {}) => html`<fd-icon icon=${name} size=${size ?? nothing} class=${cls ?? nothing} ?data-nudge=${nudge}></fd-icon>`;
+  const copy = {
+    errorTitle: labels.errorTitle || 'Could not load this view',
+    errorDesc: labels.errorDesc || 'An unexpected error occurred.',
+    retry: labels.retry || 'Try again',
+  };
 
-  const pageHead = ({ title, desc, eyebrow, actions } = {}) => html`
-    <div class="fd-page-head">
-      <div>
+  const icon = (name, { size, nudge = false, cls } = {}) => (
+    iconMode === 'svg'
+      ? html`<svg class=${cls ? `fd-icon ${cls}` : 'fd-icon'} data-icon=${name} data-size=${size ?? nothing} ?data-nudge=${nudge} aria-hidden="true"><use href=${`${iconHrefPrefix}${name}`}></use></svg>`
+      : html`<fd-icon icon=${name} size=${size ?? nothing} class=${cls ?? nothing} ?data-nudge=${nudge}></fd-icon>`
+  );
+
+  const pageHead = ({ title, desc, eyebrow, actions, size } = {}) => html`
+    <div class="fd-page-head" data-size=${size ?? nothing}>
+      <div class="fd-page-head-text">
         ${eyebrow ? html`<p class="fd-eyebrow">${eyebrow}</p>` : nothing}
-        <h1 class="fd-h1">${title}</h1>
-        ${desc ? html`<p class="fd-sub">${desc}</p>` : nothing}
+        <h1 class="fd-page-head-title">${title}</h1>
+        ${desc ? html`<p class="fd-page-head-desc">${desc}</p>` : nothing}
       </div>
-      ${actions ? html`<div class="fd-row" data-gap="2">${actions}</div>` : nothing}
+      ${actions ? html`<div class="fd-page-head-actions">${actions}</div>` : nothing}
     </div>
   `;
 
@@ -188,12 +213,12 @@ export function createViewHelpers({ html, nothing = '' } = {}) {
     </div>
   `;
 
-  const errorState = (error, { title = 'Could not load this view', retry, size } = {}) => html`
+  const errorState = (error, { title = copy.errorTitle, retry, retryLabel = copy.retry, size } = {}) => html`
     <div class="fd-empty" data-size=${size ?? nothing} role="alert">
       <div class="fd-empty-icon">${icon('alert-circle')}</div>
       <p class="fd-empty-title">${title}</p>
-      <p class="fd-empty-desc">${error?.message || 'An unexpected error occurred.'}${error?.requestId ? ` (${error.requestId})` : ''}</p>
-      ${retry ? html`<div class="fd-empty-actions"><button class="fd-btn" type="button" @click=${retry}>Try again</button></div>` : nothing}
+      <p class="fd-empty-desc">${error?.message || copy.errorDesc}${error?.requestId ? ` (${error.requestId})` : ''}</p>
+      ${retry ? html`<div class="fd-empty-actions"><button class="fd-btn" type="button" @click=${retry}>${retryLabel}</button></div>` : nothing}
     </div>
   `;
 

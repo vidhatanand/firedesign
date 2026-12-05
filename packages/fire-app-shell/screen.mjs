@@ -1,7 +1,7 @@
 /**
  * Fire App Shell — light-DOM Lit 3.3.3 Screen & Section base contract + scoped lifecycle helpers.
  * Zero-build browser ES module. Lit and Fire `init` are injected so zero-build apps (vendored Lit)
- * and bundler apps (`import * as lit from 'lit'`) share the exact same Screen custom-element contract.
+ * and bundler apps (package Lit) share the exact same Screen custom-element contract.
  *
  * Host-embeddable contract: any standalone tool console Screen can be mounted directly inside a host
  * shell outlet by creating the element, setting `el.ctx = { ... }`, and appending it to the outlet.
@@ -26,14 +26,40 @@ export function listen(ctx, target, type, fn, options) {
 
 export function later(ctx, fn, ms) {
   if (ctx?.signal?.aborted) return () => {};
-  const id = setTimeout(() => { if (!ctx?.signal?.aborted) fn(); }, ms);
-  return cleanup(ctx, () => clearTimeout(id));
+  let active = true;
+  let detach = () => {};
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    clearTimeout(id);
+    detach();
+  };
+  const id = setTimeout(() => {
+    if (!active) return;
+    active = false;
+    detach();
+    if (!ctx?.signal?.aborted) fn();
+  }, ms);
+  detach = cleanup(ctx, stop);
+  return stop;
 }
 
 export function every(ctx, fn, ms) {
   if (ctx?.signal?.aborted) return () => {};
-  const id = setInterval(() => { if (!ctx?.signal?.aborted) fn(); }, ms);
-  return cleanup(ctx, () => clearInterval(id));
+  let active = true;
+  let detach = () => {};
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    clearInterval(id);
+    detach();
+  };
+  const id = setInterval(() => {
+    if (!active || ctx?.signal?.aborted) { stop(); return; }
+    fn();
+  }, ms);
+  detach = cleanup(ctx, stop);
+  return stop;
 }
 
 /* ---------- Light-DOM Lit base class ---------- */
@@ -130,10 +156,17 @@ export function createScreenBase({
   renderHead = null,
   renderSkeleton = null,
   renderError = null,
+  labels = {},
 } = {}) {
   const FireLight = createFireLight({ LitElement, init });
 
-  const defaultHead = ({ title }) => html`<div class="fd-page-head"><h1 class="fd-h1">${title}</h1></div>`;
+  const copy = {
+    errorTitle: labels.errorTitle || 'Something went wrong',
+    errorDesc: labels.errorDesc || 'The request failed. Try again.',
+    retry: labels.retry || 'Try again',
+  };
+
+  const defaultHead = ({ title }) => html`<div class="fd-page-head"><div class="fd-page-head-text"><h1 class="fd-page-head-title">${title}</h1></div></div>`;
   const defaultSkeleton = (kind) => {
     if (kind === 'none') return nothing;
     return html`<section class="fd-band" aria-hidden="true"><div class="fd-skeleton-text" data-lines="4"></div></section>`;
@@ -141,9 +174,9 @@ export function createScreenBase({
   const defaultError = (error, { retry, title } = {}) => html`
     <section class="fd-band">
       <div class="fd-empty" role="alert">
-        <p class="fd-empty-title">${title || 'Something went wrong'}</p>
-        <p class="fd-empty-desc">${error?.message || 'The request failed. Try again.'}</p>
-        ${retry ? html`<button class="fd-btn" type="button" @click=${retry}>Try again</button>` : nothing}
+        <p class="fd-empty-title">${title || copy.errorTitle}</p>
+        <p class="fd-empty-desc">${error?.message || copy.errorDesc}</p>
+        ${retry ? html`<button class="fd-btn" type="button" @click=${retry}>${copy.retry}</button>` : nothing}
       </div>
     </section>
   `;

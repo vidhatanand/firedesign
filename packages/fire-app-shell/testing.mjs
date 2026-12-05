@@ -49,9 +49,18 @@ export function checkApiOperationParity({
   return { ok: unknown.length === 0, filesChecked: files.length, referenced: [...referenced].sort(), unknown };
 }
 
+function matchesFilePattern(relPath, pattern) {
+  const norm = relPath.split(path.sep).join('/');
+  if (pattern instanceof RegExp) return pattern.test(norm);
+  const p = String(pattern).replace(/^\.\//, '');
+  if (p.endsWith('/')) return norm.startsWith(p);
+  return norm === p || norm.endsWith(`/${p}`);
+}
+
 /**
- * Assert that every literal REST API path (e.g. `'/api/...'`) referenced in `rootDir` matches at least one
- * live route template (`/api/projects/:id`, `/api/projects/{id}`, or `RegExp`) in `validPaths`.
+ * Assert that every literal REST API path (e.g. `'/api/...'` or template literal `` `/api/items/${id}` ``)
+ * referenced in `rootDir` matches at least one live route template (`/api/projects/:id`, `/api/projects/{id}`,
+ * or `RegExp`) in `validPaths`.
  */
 export function checkRestPathParity({
   rootDir,
@@ -68,17 +77,22 @@ export function checkRestPathParity({
     return new RegExp(`^${body}/?$`);
   });
   const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const literalRe = new RegExp(`['"\`](${escapedPrefix}[^'"\`?#$]+)`, 'g');
+  const quotedRe = new RegExp(`(['"])(${escapedPrefix}[^'"?#]+)`, 'g');
+  const templateRe = new RegExp('`(' + escapedPrefix + '(?:[^`?#\\\\$]|\\$\\{[^}]+\\}|\\$(?!\\{))+)', 'g');
   const files = walkFiles(rootDir, extensions);
   const unknown = [];
   const referenced = new Set();
   for (const file of files) {
     const src = fs.readFileSync(file, 'utf8');
-    for (const match of src.matchAll(literalRe)) {
-      const p = match[1].replace(/\/+$/, '') || '/';
+    const hits = [];
+    for (const m of src.matchAll(quotedRe)) hits.push({ index: m.index, raw: m[2] });
+    for (const m of src.matchAll(templateRe)) hits.push({ index: m.index, raw: m[1].replace(/\$\{[^}]+\}/g, ':param') });
+    hits.sort((a, b) => a.index - b.index);
+    for (const hit of hits) {
+      const p = hit.raw.replace(/\/+$/, '') || '/';
       referenced.add(p);
       if (!matchers.some((re) => re.test(p))) {
-        const line = src.slice(0, match.index).split('\n').length;
+        const line = src.slice(0, hit.index).split('\n').length;
         unknown.push({ file: path.relative(rootDir, file), line, path: p });
       }
     }
@@ -101,19 +115,28 @@ export function checkScreenContracts({
   rootDir,
   extensions = ['.mjs', '.js', '.ts'],
   rules = DEFAULT_SCREEN_RULES,
+  ignoreFiles = [],
+  allow = {},
 } = {}) {
   const files = walkFiles(rootDir, extensions);
   const violations = [];
+  let checked = 0;
   for (const file of files) {
+    const rel = path.relative(rootDir, file);
+    if (ignoreFiles.some((pat) => matchesFilePattern(rel, pat))) continue;
+    checked++;
     const src = fs.readFileSync(file, 'utf8');
     for (const rule of rules) {
+      const ruleAllow = allow[rule.id];
+      if (ruleAllow === true) continue;
+      if (Array.isArray(ruleAllow) && ruleAllow.some((pat) => matchesFilePattern(rel, pat))) continue;
       for (const match of src.matchAll(rule.re)) {
         const line = src.slice(0, match.index).split('\n').length;
-        violations.push({ file: path.relative(rootDir, file), line, rule: rule.id, message: rule.message });
+        violations.push({ file: rel, line, rule: rule.id, message: rule.message });
       }
     }
   }
-  return { ok: violations.length === 0, filesChecked: files.length, violations };
+  return { ok: violations.length === 0, filesChecked: checked, violations };
 }
 
 /**

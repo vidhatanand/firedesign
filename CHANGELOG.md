@@ -2,6 +2,31 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.19.2 — 5 Dec 2026
+
+**Critical `fd-graph` SVG edge visibility fix (`#49`) and `packages/fire-app-shell` adoption polish (`#48` items 1, 2a/2b, 3, 4a/4c/4d, 5 + Touchstone rollout feedback).** Drop-in patch release with zero breaking changes.
+
+### Fixed
+- **`fd-graph` SVG edges hidden by `base.css` `svg { max-width: 100% }` (`#49`, `fire/components/graph.css`):** added `max-width: none` on `.fd-graph-edges` so `<svg class="fd-graph-edges">` inside zero-width `.fd-graph-viewport` renders at its full graph dimensions with all bezier paths, arrowheads, and edge labels visible. Regenerated template/specimen pictures and fingerprints (`contract/pictures/`, `contract/fingerprints.json`) and added a Chromium bounding-box regression assertion in `scripts/test/primitives-019.test.mjs`.
+- **`createChromeHelpers().toast` dropping `tone` & options (`#48`, `packages/fire-app-shell/chrome.mjs`):** fixed `toast()`, `toast.success()`, and `toast.error()` to pass a single merged `{ title, description, tone, ... }` object to Fire's `overlays.toast(input)` (supporting both `(message, opts)` and `{ title, description, tone }` signatures) instead of two positional arguments that silently dropped `tone`.
+- **`createViewHelpers().pageHead` Fire markup alignment (`#48`, `packages/fire-app-shell/chrome.mjs`, `screen.mjs`):** aligned `pageHead` and `defaultHead` to Fire's canonical `.fd-page-head-text` / `.fd-page-head-title` / `.fd-page-head-desc` / `.fd-page-head-actions` parts (with optional `size`).
+- **Immediate timer cancellation in `later()` and `every()` (`packages/fire-app-shell/screen.mjs`):** calling the disposer returned by `later(ctx, fn, ms)` or `every(ctx, fn, ms)` now immediately calls `clearTimeout`/`clearInterval` and detaches the `ctx.signal` abort listener (instead of only detaching the abort listener), and `later()` detaches its abort listener once the timeout fires. Works cleanly with or without an `AbortSignal`, and is idempotent.
+- **Wildcard catch-all routes in `compileRoutes()` (`#48`, `packages/fire-app-shell/router.mjs`):** fixed `*` and `/prefix/*` routes (previously left unescaped as a regex quantifier) to match remaining path segments (`params['*']`) at lower priority than concrete and parameterized routes without matching sibling prefixes (`/admin/*` does not match `/administrator`).
+- **Static import-scanner safety (`packages/fire-app-shell/router.mjs`, `packages/fire-app-shell/screen.mjs`):** reworded JSDoc examples that contained `import('./pages/run.mjs')` and `from 'lit'` so regex-based static asset / ESM import tracers never mistake comments for runtime imports.
+
+### Added
+- **Typed subpath exports & generic `LitElement` preservation (`#48`, `package.json`, `packages/fire-app-shell/*.d.ts`):** added sibling `.d.ts` declarations (`router.d.ts`, `screen.d.ts`, `chrome.d.ts`, `api.d.ts`) wired into `package.json` `exports`, made `createFireLight<T>` and `createScreenBase<T>` preserve the `LitElement` constructor type generically (eliminating `as unknown as typeof LitElement` casts), and aligned `runFireLint`'s `surface` union in `testing.d.ts` to `'app' | 'website' | 'phone' | 'email'`.
+- **Hybrid SSR/SPA link boundaries (`#48`, `packages/fire-app-shell/router.mjs`):** added opt-in `onlyMatchedRoutes` (skips unmatched and wildcard routes) and `shouldIntercept(anchor, url, resolved)` options to `createRouter` so server-rendered auth/document routes under `base: '/'` fall through to native browser navigation.
+- **API client `keepalive`, OAuth error envelopes, `parseError`, and `onAuthError` (`#48`, `packages/fire-app-shell/api.mjs`):** forwarded `keepalive` to `fetch`, added built-in `{ error, error_description }` OAuth/OIDC error parsing plus an optional `parseError(status, body, res)` hook, and added `onAuthError(error, ctx)` + `ApiError.redirecting` so 403 step-up MFA/reauth challenges can redirect and suppress redundant error toasts.
+- **i18n `labels` & inline SVG `iconMode` (`#48`, `packages/fire-app-shell/chrome.mjs`, `screen.mjs`):** added optional `labels` overrides for default error/retry copy across `createScreenBase`, `createChromeHelpers`, and `createViewHelpers`, plus `iconMode: 'svg'` (with `iconHrefPrefix`, default `'#i-'`) for slim Lit apps that render `<svg class="fd-icon"><use href="#i-..."></use></svg>` without importing `fire-design/elements`.
+- **Declarative CI hygiene & template-literal REST parity (`#48`, `packages/fire-app-shell/testing.mjs`):** added `ignoreFiles` and per-rule `allow` options to `checkScreenContracts`, and normalized template-literal interpolations (`` `/v1/i18n/${locale}.json` `` → `/v1/i18n/:param.json`) in `checkRestPathParity`.
+
+### Upgrading from 0.19.1 (or earlier) to 0.19.2
+
+Drop-in patch release with **zero breaking changes**:
+1. Update `"fire-design"` to `"github:vidhatanand/firedesign#v0.19.2"` (and refresh vendored `fire/` + `packages/fire-app-shell/` files if vendoring them directly).
+2. Rebuild slim bundles (`npx fire slim`) if using `fd-graph` to pick up the `.fd-graph-edges { max-width: none; }` fix (`#49`).
+
 ## 0.19.1 — 5 Dec 2026
 
 **Platform & ecosystem release: standalone `themeToCss()` + contract cascade table (`#30`), stable starter export mount contract & uniform theme record path (`#31`), CSP-safe preload flash mitigation (`#32`), and the official zero-build App Shell companion kit (`packages/fire-app-shell`).** Zero breaking changes; standalone `fire/` remains self-contained (`standalone.test.mjs` green).

@@ -28,6 +28,8 @@ export declare function checkScreenContracts(opts: {
   rootDir: string;
   extensions?: string[];
   rules?: Array<{ id: string; re: RegExp; message: string }>;
+  ignoreFiles?: Array<string | RegExp>;
+  allow?: Record<string, boolean | Array<string | RegExp>>;
 }): {
   ok: boolean;
   filesChecked: number;
@@ -37,7 +39,7 @@ export declare function checkScreenContracts(opts: {
 export declare function runFireLint(opts: {
   targets?: string[];
   cssTargets?: string[];
-  surface?: 'app' | 'website' | 'docs' | 'email';
+  surface?: 'app' | 'website' | 'phone' | 'email';
   cwd?: string;
 }): {
   ok: boolean;

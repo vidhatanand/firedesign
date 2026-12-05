@@ -12,13 +12,14 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const TRANSIENT_STATUSES = new Set([502, 503, 504]);
 
 export class ApiError extends Error {
-  constructor({ status = 0, code = 'HTTP_ERROR', message, details = null, requestId = null, cause } = {}) {
+  constructor({ status = 0, code = 'HTTP_ERROR', message, details = null, requestId = null, redirecting = false, cause } = {}) {
     super(message || `Request failed (${status})`, cause ? { cause } : undefined);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
     this.requestId = requestId;
+    this.redirecting = Boolean(redirecting);
   }
 
   /** Normalized field validation errors: `{ fieldName: 'Required.' }`. */
@@ -68,10 +69,15 @@ function wait(ms, signal) {
 
 function parseErrorEnvelope(status, body, fallbackRequestId = null) {
   const env = body?.error && typeof body.error === 'object' ? body.error : body || {};
-  const message = typeof body?.error === 'string'
+  const isOAuth = typeof body?.error === 'string' && typeof body?.error_description === 'string';
+  const message = isOAuth
+    ? body.error_description
+    : typeof body?.error === 'string'
+      ? body.error
+      : env.message || body?.message || `Request failed (${status})`;
+  const code = isOAuth
     ? body.error
-    : env.message || body?.message || `Request failed (${status})`;
-  const code = env.code || body?.code || (status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' : status === 404 ? 'NOT_FOUND' : 'HTTP_ERROR');
+    : env.code || body?.code || (status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' : status === 404 ? 'NOT_FOUND' : 'HTTP_ERROR');
   const details = env.details ?? body?.details ?? env.fields ?? body?.fields ?? null;
   const requestId = env.requestId || env.request_id || body?.requestId || body?.request_id || fallbackRequestId;
   return new ApiError({ status, code, message, details, requestId });
@@ -88,7 +94,9 @@ export function createApiClient({
   headers: defaultHeaders = {},
   defaultParams = {},
   fetch: fetchImpl = globalThis.fetch,
+  parseError = null,
   onUnauthorized = null,
+  onAuthError = null,
   retryDelays = [400, 1600],
   newIdempotencyKey = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`),
 } = {}) {
@@ -97,6 +105,7 @@ export function createApiClient({
   let explicitCsrf = csrfToken;
   let boundParams = { ...defaultParams };
   let unauthorizedHook = onUnauthorized;
+  let authErrorHook = onAuthError;
 
   const ensureManifest = async () => {
     if (manifest) return manifest;
@@ -127,6 +136,7 @@ export function createApiClient({
     version = null,
     idempotencyKey = null,
     retry = false,
+    keepalive = false,
     allowUnauthenticated = false,
   } = {}) {
     const upper = method.toUpperCase();
@@ -155,7 +165,9 @@ export function createApiClient({
       if (attempt > 0) await wait(retryDelays[attempt - 1], signal);
       let res;
       try {
-        res = await fetchImpl(url, { method: upper, headers: reqHeaders, body: payload, credentials, signal });
+        const fetchInit = { method: upper, headers: reqHeaders, body: payload, credentials, signal };
+        if (keepalive) fetchInit.keepalive = true;
+        res = await fetchImpl(url, fetchInit);
       } catch (err) {
         if (err?.name === 'AbortError' || signal?.aborted) throw err;
         lastError = new ApiError({ status: 0, code: 'NETWORK', message: 'Network error. Check your connection and try again.', cause: err });
@@ -173,10 +185,31 @@ export function createApiClient({
 
       if (res.ok) return parsed ?? {};
 
-      lastError = parseErrorEnvelope(res.status, parsed, requestId);
+      if (typeof parseError === 'function') {
+        const custom = parseError(res.status, parsed, res);
+        lastError = custom instanceof ApiError
+          ? custom
+          : custom && typeof custom === 'object'
+            ? new ApiError({ status: res.status, requestId, ...custom })
+            : parseErrorEnvelope(res.status, parsed, requestId);
+      } else {
+        lastError = parseErrorEnvelope(res.status, parsed, requestId);
+      }
       if (TRANSIENT_STATUSES.has(res.status) && attempt + 1 < attempts) continue;
-      if (res.status === 401 && !allowUnauthenticated && typeof unauthorizedHook === 'function') {
-        unauthorizedHook(lastError, { method: upper, path: rawPath, url });
+      if (!allowUnauthenticated) {
+        const hookCtx = { method: upper, path: rawPath, url, response: res };
+        let handled = false;
+        if (res.status === 401 && typeof unauthorizedHook === 'function') {
+          const r = unauthorizedHook(lastError, hookCtx);
+          if (r === true || lastError.redirecting) {
+            lastError.redirecting = true;
+            handled = true;
+          }
+        }
+        if (!handled && typeof authErrorHook === 'function') {
+          const r = authErrorHook(lastError, hookCtx);
+          if (r === true || lastError.redirecting) lastError.redirecting = true;
+        }
       }
       throw lastError;
     }
@@ -256,6 +289,7 @@ export function createApiClient({
     setCsrf(token) { explicitCsrf = token; },
     setDefaultParams(params) { boundParams = { ...boundParams, ...params }; },
     onUnauthorized(fn) { unauthorizedHook = fn; },
+    onAuthError(fn) { authErrorHook = fn; },
     /** Return a child client bound to specific default path params and/or an AbortSignal. */
     scoped(params = {}, signal = null) {
       const merged = (opts = {}) => ({ ...opts, signal: opts.signal ?? signal });

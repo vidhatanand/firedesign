@@ -261,14 +261,52 @@ test('#32: data-fd-preload holds transitions at 0s without boot.js and releases 
    packages/fire-app-shell: zero-build companion kit
    ========================================================================== */
 
-test('fire-app-shell: browser modules contain zero Node built-in imports or external bare specifiers', () => {
+test('fire-app-shell: browser modules contain zero Node built-in imports, external bare specifiers, or comment dynamic-import traps', () => {
   for (const file of ['index.mjs', 'router.mjs', 'screen.mjs', 'chrome.mjs', 'api.mjs']) {
-    const src = read(`packages/fire-app-shell/${file}`)
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/^\s*\/\/.*$/gm, '');
-    assert.doesNotMatch(src, /from\s+['"]node:/, `${file}: no node: imports`);
-    assert.doesNotMatch(src, /from\s+['"][^./]/, `${file}: no bare external specifiers`);
+    const raw = read(`packages/fire-app-shell/${file}`);
+    assert.doesNotMatch(raw, /\bimport\s*\(/, `${file}: no raw import(...) even in comments`);
+    assert.doesNotMatch(raw, /from\s+['"]node:/, `${file}: no node: imports`);
+    assert.doesNotMatch(raw, /from\s+['"][^./]/, `${file}: no bare external specifiers even in comments`);
   }
+});
+
+test('fire-app-shell/screen: later() and every() disposers cancel timers immediately and on signal abort', async () => {
+  const ac = new AbortController();
+  let laterFired = 0;
+  let everyFired = 0;
+
+  // Manual cancellation cancels before ctx.signal aborts.
+  const stopLater = later({ signal: ac.signal }, () => { laterFired++; }, 25);
+  const stopEvery = every({ signal: ac.signal }, () => { everyFired++; }, 15);
+  stopLater();
+  stopLater(); // idempotent
+  stopEvery();
+  stopEvery(); // idempotent
+
+  // Manual cancellation also works when ctx has no AbortSignal.
+  let noSigFired = 0;
+  const stopNoSig = later({}, () => { noSigFired++; }, 25);
+  stopNoSig();
+
+  // Abort-based cancellation still works when disposer is not called manually.
+  let abortedLaterFired = 0;
+  let abortedEveryFired = 0;
+  later({ signal: ac.signal }, () => { abortedLaterFired++; }, 30);
+  every({ signal: ac.signal }, () => { abortedEveryFired++; }, 15);
+  ac.abort();
+
+  // A normal non-cancelled timer fires once and cleans up.
+  const ac2 = new AbortController();
+  let okFired = 0;
+  later({ signal: ac2.signal }, () => { okFired++; }, 15);
+
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(laterFired, 0, 'later() disposer cancels timeout immediately');
+  assert.equal(everyFired, 0, 'every() disposer cancels interval immediately');
+  assert.equal(noSigFired, 0, 'later() disposer works without AbortSignal');
+  assert.equal(abortedLaterFired, 0, 'later() cancels on AbortSignal abort');
+  assert.equal(abortedEveryFired, 0, 'every() cancels on AbortSignal abort');
+  assert.equal(okFired, 1, 'non-cancelled later() fires once');
 });
 
 test('fire-app-shell/router: compileRoutes, matchRoute, splitScopedPath, query helpers, and buildAppUrl', () => {
@@ -293,6 +331,24 @@ test('fire-app-shell/router: compileRoutes, matchRoute, splitScopedPath, query h
   assert.deepEqual(readQuery('?tab=checks&q=auth'), { tab: 'checks', q: 'auth' });
   assert.equal(patchQuery('?tab=checks&q=auth', { q: '', page: 2 }), '?tab=checks&page=2');
   assert.equal(buildAppUrl('/runs/42', { base: '/app', prefix: '/w/', scopeId: 'w1', query: { tab: 'logs' } }), '/app/w/w1/runs/42?tab=logs');
+
+  // #48: wildcard catch-all routes (*, /admin/*) match remaining segments and never outrank concrete/param routes.
+  const wild = compileRoutes([
+    { path: '*', title: 'Not found' },
+    { path: '/admin/*', title: 'Admin not found' },
+    { path: '/admin', title: 'Admin home' },
+    { path: '/admin/users/:id', title: 'Admin user' },
+  ]);
+  assert.equal(matchRoute(wild, '/admin')?.route.title, 'Admin home');
+  assert.equal(matchRoute(wild, '/admin/users/42')?.route.title, 'Admin user');
+  assert.deepEqual(matchRoute(wild, '/admin/unknown/deep/path'), {
+    route: wild.find((c) => c.route.path === '/admin/*').route,
+    params: { '*': 'unknown/deep/path' },
+  });
+  assert.deepEqual(matchRoute(wild, '/administrator'), {
+    route: wild.find((c) => c.route.path === '*').route,
+    params: { '*': 'administrator' },
+  });
 });
 
 test('fire-app-shell/api: CSRF injection, typed ApiError fields, 401 hook, versioned If-Match, pagination, scoped client', async () => {
@@ -357,6 +413,45 @@ test('fire-app-shell/api: CSRF injection, typed ApiError fields, 401 hook, versi
   assert.equal(unauthCalled, 1);
 
   await assert.rejects(() => scoped.call('item.validate', { name: '' }), (err) => err instanceof ApiError && err.fields.name === 'Required.');
+
+  // #48: keepalive forwarding, OAuth { error, error_description }, custom parseError, and onAuthError + redirecting flag.
+  const authEvents = [];
+  const oauthApi = createApiClient({
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      if (url.includes('/undo-commit')) {
+        return { ok: true, status: 200, headers: new Headers(), text: async () => JSON.stringify({ committed: true }) };
+      }
+      if (url.includes('/oauth-stepup')) {
+        return {
+          ok: false, status: 403, headers: new Headers(),
+          text: async () => JSON.stringify({ error: 'mfa_required', error_description: 'Verify your second factor to continue.' }),
+        };
+      }
+      if (url.includes('/custom-err')) {
+        return { ok: false, status: 418, headers: new Headers(), text: async () => JSON.stringify({ kind: 'TEAPOT', detail: 'Short and stout' }) };
+      }
+      return { ok: true, status: 200, headers: new Headers(), text: async () => '{}' };
+    },
+    parseError: (status, body) => (body?.kind === 'TEAPOT' ? { code: body.kind, message: body.detail } : null),
+    onAuthError: (err) => {
+      authEvents.push(err.code);
+      if (err.status === 403 && err.code === 'mfa_required') return true;
+      return false;
+    },
+  });
+  await oauthApi.post('/api/undo-commit', { id: '1' }, { keepalive: true });
+  assert.equal(calls.at(-1).init.keepalive, true, 'keepalive option forwarded to fetch');
+  await assert.rejects(
+    () => oauthApi.get('/api/oauth-stepup'),
+    (err) => err instanceof ApiError && err.status === 403 && err.code === 'mfa_required'
+      && err.message === 'Verify your second factor to continue.' && err.redirecting === true,
+  );
+  assert.deepEqual(authEvents, ['mfa_required']);
+  await assert.rejects(
+    () => oauthApi.get('/api/custom-err'),
+    (err) => err instanceof ApiError && err.status === 418 && err.code === 'TEAPOT' && err.message === 'Short and stout' && err.redirecting === false,
+  );
 });
 
 test('fire-app-shell/chrome & screen: extractScopeId, busy guard, and browser Screen/Section/mountScreen lifecycle', async () => {
@@ -364,7 +459,34 @@ test('fire-app-shell/chrome & screen: extractScopeId, busy guard, and browser Sc
   assert.equal(extractScopeId('/settings/secrets', {}, { projectId: 'p2' }), 'p2');
   assert.equal(extractScopeId('/runs/r1', { id: 'r1' }, {}), '');
 
-  const chrome = createChromeHelpers({});
+  const toasts = [];
+  const chrome = createChromeHelpers({ overlays: { toast: (input) => { toasts.push(input); return input; } } }, { labels: { errorFallback: 'Fallback copy' } });
+  chrome.toast.success('Saved');
+  chrome.toast({ title: 'Archived', description: 'Moved to trash', tone: 'info' });
+  chrome.toast.error(new Error(''), undefined, { duration: 5000 });
+  assert.deepEqual(toasts, [
+    { title: 'Saved', tone: 'success' },
+    { title: 'Archived', description: 'Moved to trash', tone: 'info' },
+    { title: 'Fallback copy', tone: 'danger', duration: 5000 },
+  ], '#48: toast passes a single merged object to Fire overlays.toast so tone/description are never dropped');
+
+  // #48: createViewHelpers SVG icon mode, Fire fd-page-head parts, and i18n labels.
+  const rawHtml = (strings, ...vals) => strings.reduce((acc, s, i) => acc + s + (i < vals.length ? String(vals[i] ?? '') : ''), '');
+  const svgView = createViewHelpers({
+    html: rawHtml, nothing: '', iconMode: 'svg',
+    labels: { errorTitle: 'Laden fehlgeschlagen', retry: 'Erneut versuchen' },
+  });
+  const svgIcon = svgView.icon('search', { size: 14, cls: 'extra' });
+  assert.match(svgIcon, /<svg class=fd-icon extra data-icon=search data-size=14/);
+  assert.match(svgIcon, /<use href=#i-search><\/use><\/svg>/);
+  const headHtml = svgView.pageHead({ title: 'Settings', desc: 'Manage workspace', actions: '<button>Save</button>' });
+  assert.match(headHtml, /fd-page-head-text/);
+  assert.match(headHtml, /fd-page-head-title/);
+  assert.match(headHtml, /fd-page-head-desc/);
+  assert.match(headHtml, /fd-page-head-actions/);
+  const errHtml = svgView.errorState({}, { retry: () => {} });
+  assert.match(errHtml, /Laden fehlgeschlagen/);
+  assert.match(errHtml, /Erneut versuchen/);
   const fakeBtn = { disabled: false, attrs: new Map(), getAttribute(k) { return this.attrs.get(k); }, setAttribute(k, v) { this.attrs.set(k, v); }, removeAttribute(k) { this.attrs.delete(k); } };
   let runs = 0;
   let release;
@@ -445,11 +567,15 @@ test('fire-app-shell/testing: route-parity, REST-path parity, screen hygiene, an
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fire-app-shell-test-'));
   try {
     fs.writeFileSync(path.join(tmpDir, 'good.mjs'), `
-      export async function load(api) {
+      export async function load(api, locale) {
         const a = await api.call('run.list', {});
         const b = await fetch('/api/projects/p1');
-        return [a, b];
+        const c = await fetch(\`/api/i18n/\${locale}.json\`);
+        return [a, b, c];
       }
+    `);
+    fs.writeFileSync(path.join(tmpDir, 'skeleton-helper.mjs'), `
+      export function render(unsafeHTML, html) { return unsafeHTML(html); }
     `);
     fs.writeFileSync(path.join(tmpDir, 'bad.mjs'), `
       export function bad(api, el) {
@@ -466,16 +592,23 @@ test('fire-app-shell/testing: route-parity, REST-path parity, screen hygiene, an
     assert.equal(ops.ok, false);
     assert.deepEqual(ops.unknown.map((u) => u.operation), ['price.list']);
 
-    const rest = checkRestPathParity({ rootDir: tmpDir, validPaths: ['/api/projects/:id'] });
+    const rest = checkRestPathParity({ rootDir: tmpDir, validPaths: ['/api/projects/:id', '/api/i18n/:locale.json'] });
     assert.equal(rest.ok, false);
     assert.deepEqual(rest.unknown.map((u) => u.path), ['/api/retired/endpoint']);
+    assert.ok(rest.referenced.includes('/api/i18n/:param.json'), '#48: template literal interpolations normalize to :param');
 
-    const hygiene = checkScreenContracts({ rootDir: tmpDir });
+    const hygiene = checkScreenContracts({ rootDir: tmpDir, ignoreFiles: ['skeleton-helper.mjs'] });
     assert.equal(hygiene.ok, false);
     const rules = new Set(hygiene.violations.map((v) => v.rule));
     for (const id of ['no-raw-doc-listener', 'no-raw-timer', 'no-swallowed-empty-catch', 'no-unsafe-html', 'no-inline-style-attr']) {
       assert.ok(rules.has(id), `detected violation ${id}`);
     }
+    const allowSafe = checkScreenContracts({
+      rootDir: tmpDir,
+      ignoreFiles: ['bad.mjs'],
+      allow: { 'no-unsafe-html': ['skeleton-helper.mjs'] },
+    });
+    assert.equal(allowSafe.ok, true, '#48: ignoreFiles and per-rule allow keep CI hygiene declarative');
 
     // Programmatic Fire lint check on a real Fire template.
     const lint = runFireLint({ targets: [path.join(ROOT, 'templates/graph-explorer.html')], surface: 'app' });

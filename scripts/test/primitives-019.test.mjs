@@ -58,10 +58,15 @@ async function open(file, width = 1440) {
   return { page, errors };
 }
 
-test('#36, #43, #44: docs/charts.html renders fd-graph (dag, overlap, ego), fd-proportion-bar, and fd-tick-strip', async () => {
+test('#36, #43, #44, #49: docs/charts.html renders fd-graph (dag, overlap, ego) with visible SVG edges, fd-proportion-bar, and fd-tick-strip', async () => {
   const { page, errors } = await open('docs/charts.html', 1440);
   const res = await page.evaluate(() => {
     const graphs = [...document.querySelectorAll('#graph .fd-graph')];
+    const edgeBoxes = graphs.map((g) => {
+      const svg = g.querySelector('.fd-graph-edges');
+      const rect = svg.getBoundingClientRect();
+      return { w: Math.round(rect.width), h: Math.round(rect.height), maxWidth: getComputedStyle(svg).maxWidth };
+    });
     const events = [];
     graphs[0].addEventListener('fd:select', (e) => events.push(e.detail));
     graphs[0].querySelector('.fd-graph-node[data-node="tax"]').click();
@@ -70,10 +75,14 @@ test('#36, #43, #44: docs/charts.html renders fd-graph (dag, overlap, ego), fd-p
     const egoNodes = graphs[2].querySelectorAll('.fd-graph-node').length;
     const propSegs = document.querySelectorAll('#proportion-bar .fd-proportion-bar-seg').length;
     const ticks = document.querySelectorAll('#tick-strip .fd-tick-strip-bar').length;
-    return { graphCount: graphs.length, selectedId: events[0]?.id, muted, buckets, egoNodes, propSegs, ticks };
+    return { graphCount: graphs.length, edgeBoxes, selectedId: events[0]?.id, muted, buckets, egoNodes, propSegs, ticks };
   });
   assert.deepEqual(errors, []);
   assert.equal(res.graphCount, 3);
+  for (const box of res.edgeBoxes) {
+    assert.equal(box.maxWidth, 'none', '#49: .fd-graph-edges overrides base.css svg max-width: 100%');
+    assert.ok(box.w > 100 && box.h > 50, `#49: .fd-graph-edges has non-zero rendered box (got ${box.w}x${box.h})`);
+  }
   assert.equal(res.selectedId, 'tax');
   assert.ok(res.muted > 0, 'unrelated nodes dim on selection');
   assert.equal(res.buckets.length, 3);

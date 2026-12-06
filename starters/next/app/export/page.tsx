@@ -9,10 +9,14 @@ export default function ExportPage() {
   return (
     <main className="fd-page" id="main" tabIndex={-1}>
       <div className="fd-frame">
-        <div className="fd-page-head">
-          <h1 className="fd-h1">Export slot</h1>
-          <p className="fd-sub">Replace app/export/page.tsx to render a generated screen at /export.</p>
-        </div>
+        <section className="fd-band">
+          <div className="fd-page-head">
+            <div className="fd-page-head-text">
+              <h1 className="fd-page-head-title">Export slot</h1>
+              <p className="fd-page-head-desc">Replace app/export/page.tsx to render a generated screen at /export.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );

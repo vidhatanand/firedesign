@@ -1,0 +1,115 @@
+{
+  "id": "meter-card",
+  "job": "Display a quota or usage metric card with cap readout, progress bar and threshold state.",
+  "purpose": "A self-contained usage card combining metric label, threshold percentage badge, large tabular used/limit figures, an embedded progress track tinted by threshold state (ok, warning, over), and a billing or reset helper note.",
+  "useWhen": [
+    "Showing workspace quotas, seat counts, indexed items or API request caps on a billing or usage screen.",
+    "Surfacing soft warning (80%+) and over-limit (100%+) states beside clear numeric caps."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A bare inline capacity bar inside a sidebar or table row with no card wrapper.",
+      "instead": "meter"
+    },
+    {
+      "when": "A single KPI headline figure with no cap or quota.",
+      "instead": "stats"
+    }
+  ],
+  "aka": [
+    "quota card",
+    "usage card",
+    "usage meter",
+    "limit card",
+    "entitlement meter"
+  ],
+  "surfaces": [
+    "app",
+    "phone"
+  ],
+  "data": [
+    "record"
+  ],
+  "states": [
+    {
+      "name": "ok",
+      "how": "data-state=\"ok\" uses the accent fill for usage within quota"
+    },
+    {
+      "name": "warning",
+      "how": "data-state=\"warning\" tints the border and bar with warm signal from 80%"
+    },
+    {
+      "name": "over",
+      "how": "data-state=\"over\" tints the card and bar with danger at 100%+"
+    },
+    {
+      "name": "unlimited",
+      "how": "data-state=\"unlimited\" hides the progress track while keeping the count"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-state",
+      "value": "ok",
+      "useWhen": "Usage is comfortably below threshold (accent fill)."
+    },
+    {
+      "attribute": "data-state",
+      "value": "warning",
+      "useWhen": "Approaching soft cap (80%+; warm signal border and bar fill)."
+    },
+    {
+      "attribute": "data-state",
+      "value": "over",
+      "useWhen": "At or above hard cap (100%+; danger tint, border and bar fill)."
+    },
+    {
+      "attribute": "data-state",
+      "value": "unlimited",
+      "useWhen": "Uncapped entitlement; hides the progress bar while keeping the live count."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-meter-card",
+      "role": "The quota card container."
+    },
+    {
+      "class": "fd-meter-card-head",
+      "role": "Top row pairing the metric label with its threshold badge."
+    },
+    {
+      "class": "fd-meter-card-label",
+      "role": "Human-readable name of the metered resource."
+    },
+    {
+      "class": "fd-meter-card-value",
+      "role": "Baseline-aligned tabular figure row holding used and limit text."
+    },
+    {
+      "class": "fd-meter-card-used",
+      "role": "Primary numeric usage figure."
+    },
+    {
+      "class": "fd-meter-card-limit",
+      "role": "Monospace cap and unit suffix (e.g. / 10,000 items)."
+    },
+    {
+      "class": "fd-meter-card-note",
+      "role": "Bottom-aligned helper note (reset cadence, always-readable guarantee)."
+    }
+  ],
+  "related": [
+    "meter",
+    "progress",
+    "plan",
+    "stats"
+  ],
+  "keyboard": [],
+  "example": "docs/content.html#meter-card",
+  "provenance": [
+    "docs/content.html#meter-card"
+  ],
+  "since": "0.20.0"
+}

@@ -62,10 +62,13 @@
   --fd-announce-measure: 34rem;   /* widest line of the announcement body */
   --fd-announce-ring-gap: 2px;    /* focus ring on the accent: gap, then ring */
   --fd-announce-ring-w: 4px;
+  /* daylight nebula atmosphere */
+  --fd-nebula-h: 860px;
+  --fd-nebula-h-sm: 620px;
 }
 
 /* ---------- Layering: decorative layers sit above the host's background, below its content ---------- */
-:where(:has(> .fd-ascii:not([data-inline]), > .fd-dotgrid:not([data-inline]), > .fd-noise)) { isolation: isolate; }
+:where(:has(> .fd-ascii:not([data-inline]), > .fd-dotgrid:not([data-inline]), > .fd-noise, > .fd-nebula:not([data-inline]))) { isolation: isolate; }
 
 /* ---------- Character field ---------- */
 .fd-ascii {
@@ -98,6 +101,36 @@
 .fd-ascii[data-tone="accent"] { --_tx-ink: var(--fd-accent-text); --_tx-opacity: 0.4; }
 .fd-ascii[data-tone="contrast"] { --_tx-ink: var(--fd-accent-contrast); --_tx-opacity: 0.38; }
 .fd-ascii[data-tone="strong"] { --_tx-ink: light-dark(color-mix(in srgb, var(--fd-ink-wash) 64%, transparent), color-mix(in srgb, var(--fd-wash) 52%, transparent)); }
+/* Smooth nebula atmosphere replaces dot/character art at full colour fidelity (scaled by --fd-texture). */
+.fd-ascii[data-fd-render="nebula"] { --_tx-opacity: 1; }
+.fd-glyph[data-fd-render="nebula"] { --_tx-opacity: 0.92; border-radius: var(--fd-radius-full); }
+
+/* ---------- Daylight nebula atmosphere: full-bleed soft Gaussian mist, zero visible box edges ---------- */
+.fd-nebula {
+  --_tx-opacity: 1;
+  position: absolute; inset-block-start: 0; inset-inline: 0; z-index: -1;
+  height: var(--fd-nebula-h);
+  display: block; overflow: hidden;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+  opacity: calc(var(--_tx-opacity) * min(1, var(--fd-texture)));
+  contain: strict;
+  -webkit-mask-image: var(--_tx-mask, none);
+  mask-image: var(--_tx-mask, none);
+}
+.fd-nebula[data-inline] {
+  position: relative; inset: auto; z-index: auto;
+  width: 100%; height: var(--fd-ascii-inline-h);
+  contain: layout paint;
+}
+.fd-nebula[data-tone="cool"] {
+  --fd-nebula-1: var(--fd-nebula-cool-1);
+  --fd-nebula-2: var(--fd-nebula-cool-2);
+  --fd-nebula-3: var(--fd-nebula-cool-3);
+  --fd-nebula-4: var(--fd-nebula-cool-4);
+}
+@media (max-width: 639.98px) {
+  .fd-nebula:not([data-inline]) { height: var(--fd-nebula-h-sm); }
+}
 
 /* Fades. "left" means the field fades out toward the left edge. */
 :is(.fd-ascii, .fd-dotgrid)[data-fade="left"] { --_tx-mask: linear-gradient(to right, transparent, #000 var(--_tx-fade, 62%)); }

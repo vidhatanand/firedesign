@@ -1,6 +1,6 @@
 # Fire: every class
 
-Generated from `contract/catalog.json` by `node scripts/build-classes.mjs` (Fire 0.19.3). Do not edit: change the CSS or the
+Generated from `contract/catalog.json` by `node scripts/build-classes.mjs` (Fire 0.20.0). Do not edit: change the CSS or the
 catalogue and run the build. `VOCABULARY.md` beside this file explains the parts in prose; this file is the complete list.
 
 For each component: its root class, its part classes, the attributes it reads with their values (on the root, then per
@@ -42,8 +42,8 @@ one-line markup of the required structure.
 ### Banner (`banner`, component)
 
 - Root: `fd-banner`, shown at `docs/content.html#banner`
-- Parts: `fd-banner-action`, `fd-banner-dismiss`, `fd-banner-text`
-- On the root: `data-align="start"`, `data-icon="*"`, `data-tone="accent|danger|info|neutral|success|violet|warning"`, `data-variant="announcement"`
+- Parts: `fd-banner-action`, `fd-banner-actions`, `fd-banner-dismiss`, `fd-banner-text`
+- On the root: `data-align="start"`, `data-icon="*"`, `data-layout="card"`, `data-tone="accent|danger|info|neutral|success|violet|warning"`, `data-variant="announcement"`
 
 ### Callout (`callout`, component)
 
@@ -57,6 +57,21 @@ one-line markup of the required structure.
 - Root: `fd-card`, shown at `docs/content.html#card`
 - Parts: `fd-card-action`, `fd-card-arrow` (child of `fd-card`), `fd-card-body`, `fd-card-cell`, `fd-card-cell-label`, `fd-card-cell-sub`, `fd-card-cell-value`, `fd-card-cells`, `fd-card-count`, `fd-card-desc`, `fd-card-foot`, `fd-card-grid`, `fd-card-head` (child of `fd-card`), `fd-card-heading`, `fd-card-meta`, `fd-card-name`, `fd-card-note`, `fd-card-price`, `fd-card-text`
 - On the root: `data-flush`, `data-interactive`, `data-size="lg|sm"`, `data-variant="accent|quiet|sunken"`
+
+### Chain (`chain`, component)
+
+- Root: `fd-chain`, shown at `docs/content.html#chain`
+- Parts: `fd-chain-body`, `fd-chain-desc`, `fd-chain-edge`, `fd-chain-edge-label`, `fd-chain-head`, `fd-chain-id`, `fd-chain-item`, `fd-chain-node`, `fd-chain-title`
+- On the root: `data-orientation="horizontal"`
+- On `fd-chain-node`: `data-current="true" (or bare)`, `data-icon`, `data-tone="accent|danger|info|success|violet|warning" (or bare)`
+
+### Compare (`compare`, component)
+
+- Root: `fd-compare`, shown at `docs/content.html#compare`
+- Parts: `fd-compare-badges`, `fd-compare-body`, `fd-compare-card`, `fd-compare-foot`, `fd-compare-head`, `fd-compare-title`
+- On the root: `data-cols="2|3"`
+- On `fd-compare-body`: `data-pre`
+- On `fd-compare-card`: `data-highlight="accent|danger|success|warning"`, `data-variant="quiet"`
 
 ### Decision brief (`decision`, component)
 
@@ -116,6 +131,18 @@ one-line markup of the required structure.
 - Parts: `fd-impact-count`, `fd-impact-list`, `fd-impact-more`, `fd-impact-text`
 - On the root: `data-tone="accent|danger|info|neutral|success|violet|warning"`
 
+### Meta Bar (`meta-bar`, component)
+
+- Root: `fd-meta-bar`, shown at `docs/content.html#meta-bar`
+- Parts: `fd-meta-bar-item`, `fd-meta-bar-key`
+- On the root: `data-variant="quiet"`
+
+### Meter Card (`meter-card`, component)
+
+- Root: `fd-meter-card`, shown at `docs/content.html#meter-card`
+- Parts: `fd-meter-card-head`, `fd-meter-card-label`, `fd-meter-card-limit`, `fd-meter-card-note`, `fd-meter-card-used`, `fd-meter-card-value`
+- On the root: `data-state="ok|over|unlimited|warning"`
+
 ### Page states (`states`, pattern)
 
 - Root: `fd-states`, shown at `docs/content.html#page-states`
@@ -125,8 +152,8 @@ one-line markup of the required structure.
 ### Plan (`plan`, component)
 
 - Root: `fd-plan`, shown at `docs/content.html#plan`
-- Parts: `fd-plan-actions`, `fd-plan-allowance`, `fd-plan-amount`, `fd-plan-cta`, `fd-plan-grid`, `fd-plan-head`, `fd-plan-info`, `fd-plan-name`, `fd-plan-per`, `fd-plan-pitch`, `fd-plan-price`
-- On the root: `data-current`, `data-recommended`, `data-variant="row"`
+- Parts: `fd-plan-actions`, `fd-plan-allowance`, `fd-plan-amount`, `fd-plan-control`, `fd-plan-cta`, `fd-plan-grid`, `fd-plan-head`, `fd-plan-info`, `fd-plan-name`, `fd-plan-per`, `fd-plan-pitch`, `fd-plan-price`
+- On the root: `data-active="true"`, `data-current`, `data-featured="true" (or bare)`, `data-recommended`, `data-variant="row"`
 
 ### Player (`player`, component)
 
@@ -1084,7 +1111,7 @@ one-line markup of the required structure.
 
 - Root: `fd-snippet`, shown at `docs/code.html#snippet`
 - Parts: `fd-snippet-copy`, `fd-snippet-dim`, `fd-snippet-em`, `fd-snippet-prompt`, `fd-snippet-step`, `fd-snippet-step-hint`, `fd-snippet-step-title`, `fd-snippet-steps`, `fd-snippet-text`
-- On the root: `data-copy-next="*"`, `data-size="sm"`, `data-variant="accent"`
+- On the root: `data-copy-next="*"`, `data-prompt`, `data-size="sm"`, `data-variant="accent"`
 - On `fd-snippet-step`: `data-state="done"`
 - State, set by Fire: `data-state="copied"`
 - Events: `fd:copy`
@@ -1105,7 +1132,7 @@ one-line markup of the required structure.
 ### Grid (`grid`, layout)
 
 - Root: `fd-grid`, shown at `docs/foundations.html#layout`
-- On the root: `data-cols="1|2|3|4|5|6"`, `data-gap="0|0-5|1|1-5|10|12|16|2|2-5|20|24|3|3-5|4|5|6|8"`, `data-gap-x="0|0-5|1|1-5|10|12|16|2|2-5|20|24|3|3-5|4|5|6|8"`, `data-min="2xl|2xs|3xl|3xs|4xl|4xs|5xl|6xl|full|lg|md|sm|xl|xs"`, `data-stack-only`
+- On the root: `data-cols="1|2|3|4|5|6"`, `data-gap="0|0-5|1|1-5|10|12|16|2|2-5|20|24|3|3-5|4|5|6|8"`, `data-gap-x="0|0-5|1|1-5|10|12|16|2|2-5|20|24|3|3-5|4|5|6|8"`, `data-min="2xl|2xs|3xl|3xs|4xl|4xs|5xl|6xl|full|lg|md|sm|xl|xs"`, `data-split="control|wide"`, `data-stack-only`
 
 ### Grow (`grow`, layout)
 
@@ -1386,11 +1413,12 @@ one-line markup of the required structure.
 ### Texture (`texture`, component)
 
 - Root: `fd-ascii`, shown at `docs/signature.html#fields`
-- Parts: `fd-ascii-canvas`, `fd-corners`, `fd-dotgrid`, `fd-glyph`, `fd-noise`
-- On the root: `data-animate="false|true"`, `data-fade="bottom|left|radial|right|top|x|y"`, `data-fd-ascii="auto|bars|contour|flame|grid|halftone|orbit|rain|spark|stipple|terrain|waves"`, `data-inline`, `data-ramp="default|dense|glyph|rain|soft"`, `data-side="left|right"`, `data-signature-mark="chars|dashes|dots|plus|squares"`, `data-signature-marks="corners|dots"`, `data-signature-ramp="default|dense|glyph|rain|soft"`, `data-style="chars|dashes|dots|plus|squares"`, `data-tone="accent|contrast|neutral|strong"`, `data-variant="flat|perspective"`
+- Parts: `fd-ascii-canvas`, `fd-corners`, `fd-dotgrid`, `fd-glyph`, `fd-nebula`, `fd-noise`
+- On the root: `data-animate="false|true"`, `data-fade="bottom|left|radial|right|top|x|y"`, `data-fd-ascii="auto|bars|contour|flame|grid|halftone|orbit|rain|spark|stipple|terrain|waves"`, `data-fd-render="nebula"`, `data-inline`, `data-ramp="default|dense|glyph|rain|soft"`, `data-side="left|right"`, `data-signature-mark="chars|dashes|dots|plus|squares"`, `data-signature-marks="corners|dots"`, `data-signature-ramp="default|dense|glyph|rain|soft"`, `data-style="chars|dashes|dots|plus|squares"`, `data-tone="accent|contrast|neutral|strong"`, `data-variant="flat|perspective"`
 - On `fd-corners`: `data-gap`, `data-size="lg|md|sm|xl"`, `data-tone="accent"`
 - On `fd-dotgrid`: `data-fade="bottom|left|radial|right|top|x|y"`, `data-inline`, `data-size="lg|sm"`, `data-tone="accent"`
-- On `fd-glyph`: `data-size="40|48|56|64"`, `data-tone="neutral"`
+- On `fd-glyph`: `data-fd-render="nebula"`, `data-size="40|48|56|64"`, `data-tone="neutral"`
+- On `fd-nebula`: `data-inline`, `data-tone="cool"`
 - Element: `<fd-texture>`
 
 ## Website
@@ -1560,4 +1588,4 @@ Parts with no class of their own: functions a page calls.
 - `theme-record`: Theme record, shown at `docs/tweaks.html#records`
 - `transitions`: Page transitions, shown at `docs/transitions.html#demo`
 
-204 components, patterns, layouts and sections; 1838 classes.
+208 components, patterns, layouts and sections; 1868 classes.

@@ -111,6 +111,12 @@ test('each structural value moves the tokens components read, in both themes', a
     assert.equal(glassReduced.cardBg, base.cardBg, 'glass + reduced-transparency: opaque card surface');
     assert.equal(glassReducedBackdrop, 'none', 'glass + reduced-transparency: no backdrop blur');
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
+    await setDials(p, { surfaces: 'ledger' });
+    const ledger = await probe(p);
+    assert.equal(ledger.cardEdge, 'rgba(0, 0, 0, 0)', 'ledger: borderless cards with minimal chrome');
+    assert.equal(ledger.pageBg, base.cardBg, 'ledger, light: pure daylight paper page');
+    assert.equal(ledger.cardBg, base.pageBg, 'ledger, light: quiet cool stone wells');
+    assert.ok(transparentEdge(ledger.secondaryShadow), 'ledger: borderless secondary controls');
 
     // elevation
     await setDials(p, { elevation: 'none' });

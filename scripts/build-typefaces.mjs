@@ -109,6 +109,7 @@ const block = (t) => {
   lines.push(`  --fd-font-display: ${fontStack(s.display, 'sans')};`, `  --fd-font-sans: ${fontStack(s.sans, 'sans')};`, `  --fd-font-mono: ${fontStack(s.mono, 'mono')};`);
   for (const [l] of LEVELS) lines.push(`  --fd-ls-${l}: ${s.displayTracking + 0}em;`);
   lines.push(`  --fd-weight-display: ${s.displayWeight};`);
+  if (s.figures === 'tabular') lines.push('  font-variant-numeric: tabular-nums;');
   if (t.sizes) {
     lines.push(`  /* ${t.sizesNote} */`);
     for (const [l] of LEVELS) lines.push(`  --fd-text-${l}: ${t.sizes[l][0]}; --fd-lh-${l}: ${t.sizes[l][1]};`);

@@ -11,7 +11,9 @@ export const EXTRA_ROOTS = {
   'fd-approval-bar': 'Agent',
   'fd-artifact': 'Agent',
   'fd-calendar': 'Overlays',           // month grid drawn by the date range
+  'fd-chain': 'Content',               // 0.20: connected provenance and lineage chain of nodes with edge labels
   'fd-checklist': 'Overlays',          // the filter list's checklist
+  'fd-compare': 'Content',             // 0.20: equal-height side-by-side comparison cards for A/B outputs and diffs
   'fd-context-meter': 'Agent',
   'fd-codes': 'Forms',                 // one-time recovery codes in a sunken card
   'fd-color': 'Forms',                 // colour control: native picker, hex box, contrast feedback
@@ -31,8 +33,11 @@ export const EXTRA_ROOTS = {
   'fd-list-detail': 'Data',           // a list beside the record it opens (one pane at a time on a phone)
   'fd-listbox': 'Forms',
   'fd-matrix': 'Forms',                // a table of switches
+  'fd-meta-bar': 'Content',            // 0.20: compact dot-separated provenance and health metadata strip
+  'fd-meter-card': 'Content',          // 0.20: quota and usage meter card with threshold states
   'fd-microbar': 'Data',               // 0.19: inline categorical relative-share micro-bar for table cells
   'fd-model-menu': 'Agent',
+  'fd-nebula': 'Texture & loading',    // 0.20: full-bleed soft Gaussian daylight nebula atmosphere canvas
   'fd-noise': 'Texture & loading',
   'fd-notification': 'Overlays',
   'fd-option': 'Forms',                // an option row (fd-options is its list)
@@ -250,7 +255,7 @@ export const GROUPS = [
   // Content, Overlays, Texture & loading, Data, Charts, Buttons, Tweaks
   { id: 'feature-list', name: 'Feature list', family: 'Content', root: 'fd-feature-list', members: ['fd-feature-row'] },
   { id: 'date-picker', name: 'Date picker', family: 'Overlays', root: 'fd-daterange', members: ['fd-calendar', 'fd-pick'] },
-  { id: 'texture', name: 'Texture', family: 'Texture & loading', root: 'fd-ascii', members: ['fd-corners', 'fd-dotgrid', 'fd-noise', 'fd-glyph'] },
+  { id: 'texture', name: 'Texture', family: 'Texture & loading', root: 'fd-ascii', members: ['fd-corners', 'fd-dotgrid', 'fd-noise', 'fd-glyph', 'fd-nebula'] },
   { id: 'loader', name: 'Loader', family: 'Texture & loading', root: 'fd-spinner', members: ['fd-braille', 'fd-dots', 'fd-pending'] },
   { id: 'skeleton', name: 'Skeleton', family: 'Texture & loading', root: 'fd-skeleton', members: ['fd-shimmer'] },
   { id: 'table', name: 'Table', family: 'Data', root: 'fd-table', members: ['fd-table-foot'] },

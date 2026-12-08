@@ -1,5 +1,5 @@
 {
-  "fire": "0.19.3",
+  "fire": "0.20.0",
   "components": [
     {
       "id": "accordion",
@@ -1290,6 +1290,7 @@
       "classes": [
         "fd-banner",
         "fd-banner-action",
+        "fd-banner-actions",
         "fd-banner-dismiss",
         "fd-banner-text"
       ],
@@ -1299,6 +1300,9 @@
         ],
         "data-icon": [
           "*"
+        ],
+        "data-layout": [
+          "card"
         ],
         "data-tone": [
           "accent",
@@ -2465,6 +2469,183 @@
           "fire/components/content.css"
         ],
         "since": "0.1.0"
+      }
+    },
+    {
+      "id": "chain",
+      "name": "Chain",
+      "family": "Content",
+      "kind": "component",
+      "root": "fd-chain",
+      "classes": [
+        "fd-chain",
+        "fd-chain-body",
+        "fd-chain-desc",
+        "fd-chain-edge",
+        "fd-chain-edge-label",
+        "fd-chain-head",
+        "fd-chain-id",
+        "fd-chain-item",
+        "fd-chain-node",
+        "fd-chain-title"
+      ],
+      "attributes": {
+        "data-orientation": [
+          "horizontal"
+        ]
+      },
+      "partAttributes": {
+        "fd-chain-node": {
+          "data-current": [
+            "",
+            "true"
+          ],
+          "data-icon": [
+            ""
+          ],
+          "data-tone": [
+            "",
+            "accent",
+            "danger",
+            "info",
+            "success",
+            "violet",
+            "warning"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/content.html#chain",
+      "card": {
+        "id": "chain",
+        "job": "Show a connected provenance or revision lineage of records with explicit edge labels.",
+        "purpose": "A vertical or horizontal chain of structured nodes joined by hairline connector edges carrying relationship labels (replaces, derived_from, conflicts_with). Highlights the active node with data-current and flags drifted or conflicting entries with semantic data-tone tokens.",
+        "useWhen": [
+          "Auditing how a decision, policy, schema or memory record evolved across superseding revisions.",
+          "Displaying a short 2 to 6 node provenance trail inside an inspector panel or detail page."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A chronological stream of unrelated events or activity entries.",
+            "instead": "timeline"
+          },
+          {
+            "when": "A branching many-to-many dependency or blast-radius graph with interactive panning.",
+            "instead": "graph"
+          },
+          {
+            "when": "A guided setup or checkout workflow with progress states.",
+            "instead": "steps"
+          }
+        ],
+        "aka": [
+          "lineage chain",
+          "provenance chain",
+          "supersedes trail",
+          "revision chain",
+          "blame chain"
+        ],
+        "surfaces": [
+          "app",
+          "website",
+          "phone"
+        ],
+        "data": [
+          "list",
+          "record"
+        ],
+        "states": [
+          {
+            "name": "current",
+            "how": "data-current=\"true\" on fd-chain-node highlights the active head revision with accent rail and wash"
+          },
+          {
+            "name": "warning",
+            "how": "data-tone=\"warning\" on fd-chain-node marks a drifted source anchor"
+          },
+          {
+            "name": "danger",
+            "how": "data-tone=\"danger\" on fd-chain-node marks a conflicting or broken revision"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-orientation",
+            "value": "horizontal",
+            "useWhen": "Compact 2 to 4 node lineage strips laid out horizontally."
+          },
+          {
+            "attribute": "data-current",
+            "value": "true",
+            "useWhen": "Marks the active or head revision node with accent tint and rail."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "warning",
+            "useWhen": "Flags a drifted source anchor or stale node."
+          },
+          {
+            "attribute": "data-tone",
+            "value": "danger",
+            "useWhen": "Flags an active conflict or broken reference node."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-chain",
+            "role": "The ordered list holding the lineage items."
+          },
+          {
+            "class": "fd-chain-item",
+            "role": "One list item holding a node and its outgoing edge."
+          },
+          {
+            "class": "fd-chain-node",
+            "role": "The node card with optional leading icon, body and trailing status badge."
+          },
+          {
+            "class": "fd-chain-body",
+            "role": "Container for the node heading row and description."
+          },
+          {
+            "class": "fd-chain-head",
+            "role": "Inline row pairing the node title with its short monospace identifier."
+          },
+          {
+            "class": "fd-chain-title",
+            "role": "The node title."
+          },
+          {
+            "class": "fd-chain-id",
+            "role": "Short tabular monospace revision or record ID."
+          },
+          {
+            "class": "fd-chain-desc",
+            "role": "Muted secondary detail line."
+          },
+          {
+            "class": "fd-chain-edge",
+            "role": "Connector line between consecutive items (hidden automatically on the last item)."
+          },
+          {
+            "class": "fd-chain-edge-label",
+            "role": "Monospace relationship label beside the connector line."
+          }
+        ],
+        "related": [
+          "timeline",
+          "graph",
+          "meta-bar",
+          "decision"
+        ],
+        "keyboard": [],
+        "example": "docs/content.html#chain",
+        "provenance": [
+          "docs/content.html#chain"
+        ],
+        "since": "0.20.0"
       }
     },
     {
@@ -5996,6 +6177,155 @@
           "fire/js/content.js"
         ],
         "since": "0.7.0"
+      }
+    },
+    {
+      "id": "compare",
+      "name": "Compare",
+      "family": "Content",
+      "kind": "component",
+      "root": "fd-compare",
+      "classes": [
+        "fd-compare",
+        "fd-compare-badges",
+        "fd-compare-body",
+        "fd-compare-card",
+        "fd-compare-foot",
+        "fd-compare-head",
+        "fd-compare-title"
+      ],
+      "attributes": {
+        "data-cols": [
+          "2",
+          "3"
+        ]
+      },
+      "partAttributes": {
+        "fd-compare-body": {
+          "data-pre": [
+            ""
+          ]
+        },
+        "fd-compare-card": {
+          "data-highlight": [
+            "accent",
+            "danger",
+            "success",
+            "warning"
+          ],
+          "data-variant": [
+            "quiet"
+          ]
+        }
+      },
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/content.html#compare",
+      "card": {
+        "id": "compare",
+        "job": "Compare two or three outputs, variants or conflict sides in equal-height cards side by side.",
+        "purpose": "A responsive multi-column comparison grid of equal-height cards with header badges, prose or pre-wrapped output bodies, and aligned monospace metric footers. Highlights a winning or augmented side with data-highlight and quiets the baseline with data-variant=\"quiet\".",
+        "useWhen": [
+          "Evaluating an augmented AI response side by side against a baseline run.",
+          "Reviewing two conflicting records or proposed diffs before resolving."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A line-by-line unified source code patch.",
+            "instead": "codeblock"
+          },
+          {
+            "when": "A multi-row feature comparison matrix on a marketing pricing page.",
+            "instead": "site-compare"
+          }
+        ],
+        "aka": [
+          "comparison cards",
+          "side-by-side compare",
+          "ab compare",
+          "output diff",
+          "conflict cards"
+        ],
+        "surfaces": [
+          "app",
+          "website",
+          "phone"
+        ],
+        "data": [
+          "record",
+          "list"
+        ],
+        "states": [],
+        "variants": [
+          {
+            "attribute": "data-cols",
+            "value": "3",
+            "useWhen": "Three side-by-side comparison cards on desktop."
+          },
+          {
+            "attribute": "data-highlight",
+            "value": "accent",
+            "useWhen": "Emphasises the primary, augmented or selected card with a top accent rule."
+          },
+          {
+            "attribute": "data-highlight",
+            "value": "success",
+            "useWhen": "Marks a verified or passing candidate."
+          },
+          {
+            "attribute": "data-variant",
+            "value": "quiet",
+            "useWhen": "De-emphasises a baseline or control card."
+          },
+          {
+            "attribute": "data-pre",
+            "value": "",
+            "useWhen": "Preserves line breaks inside fd-compare-body for raw model or text outputs."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-compare",
+            "role": "The equal-height responsive grid (2 columns by default, stacking below 768 px)."
+          },
+          {
+            "class": "fd-compare-card",
+            "role": "One comparison card."
+          },
+          {
+            "class": "fd-compare-head",
+            "role": "Header bar holding the card title and status or latency badges."
+          },
+          {
+            "class": "fd-compare-title",
+            "role": "Title of the compared variant."
+          },
+          {
+            "class": "fd-compare-badges",
+            "role": "Inline cluster of latency, source count or status badges."
+          },
+          {
+            "class": "fd-compare-body",
+            "role": "Main prose, pre-wrapped output or embedded code area."
+          },
+          {
+            "class": "fd-compare-foot",
+            "role": "Bottom-aligned tabular monospace metadata bar (tokens, bytes, latency)."
+          }
+        ],
+        "related": [
+          "card",
+          "site-compare",
+          "delta",
+          "decision"
+        ],
+        "keyboard": [],
+        "example": "docs/content.html#compare",
+        "provenance": [
+          "docs/content.html#compare"
+        ],
+        "since": "0.20.0"
       }
     },
     {
@@ -11916,6 +12246,10 @@
           "xl",
           "xs"
         ],
+        "data-split": [
+          "control",
+          "wide"
+        ],
         "data-stack-only": [
           ""
         ]
@@ -15904,6 +16238,96 @@
       }
     },
     {
+      "id": "meta-bar",
+      "name": "Meta Bar",
+      "family": "Content",
+      "kind": "component",
+      "root": "fd-meta-bar",
+      "classes": [
+        "fd-meta-bar",
+        "fd-meta-bar-item",
+        "fd-meta-bar-key"
+      ],
+      "attributes": {
+        "data-variant": [
+          "quiet"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/content.html#meta-bar",
+      "card": {
+        "id": "meta-bar",
+        "job": "Show a compact, dot-separated strip of provenance, blame or health metadata.",
+        "purpose": "A wrapping single-line row of key/value metadata items with automatic CSS dot separators, monospace keys, tabular figures and optional inline status badges.",
+        "useWhen": [
+          "Displaying provenance or blame context above a detail view (layer, author, date, source PR, anchor status).",
+          "Summarizing workspace health facts in one quiet line without building a multi-column grid."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A multi-row key-value table of 6 or more fields.",
+            "instead": "kv"
+          },
+          {
+            "when": "Interactive filter controls or removable query tokens.",
+            "instead": "filter"
+          }
+        ],
+        "aka": [
+          "metadata strip",
+          "provenance bar",
+          "blame strip",
+          "summary bar",
+          "fact strip"
+        ],
+        "surfaces": [
+          "app",
+          "website",
+          "phone"
+        ],
+        "data": [
+          "record"
+        ],
+        "states": [],
+        "variants": [
+          {
+            "attribute": "data-variant",
+            "value": "quiet",
+            "useWhen": "Sits on a subtle tinted well to separate the strip from surrounding prose."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-meta-bar",
+            "role": "The wrapping metadata strip."
+          },
+          {
+            "class": "fd-meta-bar-item",
+            "role": "One fact item; consecutive items automatically receive a quiet dot separator."
+          },
+          {
+            "class": "fd-meta-bar-key",
+            "role": "Monospace muted key label before a value."
+          }
+        ],
+        "related": [
+          "kv",
+          "chain",
+          "badge",
+          "status"
+        ],
+        "keyboard": [],
+        "example": "docs/content.html#meta-bar",
+        "provenance": [
+          "docs/content.html#meta-bar"
+        ],
+        "since": "0.20.0"
+      }
+    },
+    {
       "id": "meter",
       "name": "Meter",
       "family": "Data",
@@ -16123,6 +16547,150 @@
           "fire/js/data.js"
         ],
         "since": "0.1.0"
+      }
+    },
+    {
+      "id": "meter-card",
+      "name": "Meter Card",
+      "family": "Content",
+      "kind": "component",
+      "root": "fd-meter-card",
+      "classes": [
+        "fd-meter-card",
+        "fd-meter-card-head",
+        "fd-meter-card-label",
+        "fd-meter-card-limit",
+        "fd-meter-card-note",
+        "fd-meter-card-used",
+        "fd-meter-card-value"
+      ],
+      "attributes": {
+        "data-state": [
+          "ok",
+          "over",
+          "unlimited",
+          "warning"
+        ]
+      },
+      "partAttributes": {},
+      "stateAttributes": {},
+      "element": null,
+      "events": [],
+      "docs": "docs/content.html#meter-card",
+      "card": {
+        "id": "meter-card",
+        "job": "Display a quota or usage metric card with cap readout, progress bar and threshold state.",
+        "purpose": "A self-contained usage card combining metric label, threshold percentage badge, large tabular used/limit figures, an embedded progress track tinted by threshold state (ok, warning, over), and a billing or reset helper note.",
+        "useWhen": [
+          "Showing workspace quotas, seat counts, indexed items or API request caps on a billing or usage screen.",
+          "Surfacing soft warning (80%+) and over-limit (100%+) states beside clear numeric caps."
+        ],
+        "avoidWhen": [
+          {
+            "when": "A bare inline capacity bar inside a sidebar or table row with no card wrapper.",
+            "instead": "meter"
+          },
+          {
+            "when": "A single KPI headline figure with no cap or quota.",
+            "instead": "stats"
+          }
+        ],
+        "aka": [
+          "quota card",
+          "usage card",
+          "usage meter",
+          "limit card",
+          "entitlement meter"
+        ],
+        "surfaces": [
+          "app",
+          "phone"
+        ],
+        "data": [
+          "record"
+        ],
+        "states": [
+          {
+            "name": "ok",
+            "how": "data-state=\"ok\" uses the accent fill for usage within quota"
+          },
+          {
+            "name": "warning",
+            "how": "data-state=\"warning\" tints the border and bar with warm signal from 80%"
+          },
+          {
+            "name": "over",
+            "how": "data-state=\"over\" tints the card and bar with danger at 100%+"
+          },
+          {
+            "name": "unlimited",
+            "how": "data-state=\"unlimited\" hides the progress track while keeping the count"
+          }
+        ],
+        "variants": [
+          {
+            "attribute": "data-state",
+            "value": "ok",
+            "useWhen": "Usage is comfortably below threshold (accent fill)."
+          },
+          {
+            "attribute": "data-state",
+            "value": "warning",
+            "useWhen": "Approaching soft cap (80%+; warm signal border and bar fill)."
+          },
+          {
+            "attribute": "data-state",
+            "value": "over",
+            "useWhen": "At or above hard cap (100%+; danger tint, border and bar fill)."
+          },
+          {
+            "attribute": "data-state",
+            "value": "unlimited",
+            "useWhen": "Uncapped entitlement; hides the progress bar while keeping the live count."
+          }
+        ],
+        "parts": [
+          {
+            "class": "fd-meter-card",
+            "role": "The quota card container."
+          },
+          {
+            "class": "fd-meter-card-head",
+            "role": "Top row pairing the metric label with its threshold badge."
+          },
+          {
+            "class": "fd-meter-card-label",
+            "role": "Human-readable name of the metered resource."
+          },
+          {
+            "class": "fd-meter-card-value",
+            "role": "Baseline-aligned tabular figure row holding used and limit text."
+          },
+          {
+            "class": "fd-meter-card-used",
+            "role": "Primary numeric usage figure."
+          },
+          {
+            "class": "fd-meter-card-limit",
+            "role": "Monospace cap and unit suffix (e.g. / 10,000 items)."
+          },
+          {
+            "class": "fd-meter-card-note",
+            "role": "Bottom-aligned helper note (reset cadence, always-readable guarantee)."
+          }
+        ],
+        "related": [
+          "meter",
+          "progress",
+          "plan",
+          "stats"
+        ],
+        "keyboard": [],
+        "example": "docs/content.html#meter-card",
+        "provenance": [
+          "docs/content.html#meter-card"
+        ],
+        "since": "0.20.0"
       }
     },
     {
@@ -18305,6 +18873,7 @@
         "fd-plan-actions",
         "fd-plan-allowance",
         "fd-plan-amount",
+        "fd-plan-control",
         "fd-plan-cta",
         "fd-plan-grid",
         "fd-plan-head",
@@ -18315,8 +18884,15 @@
         "fd-plan-price"
       ],
       "attributes": {
+        "data-active": [
+          "true"
+        ],
         "data-current": [
           ""
+        ],
+        "data-featured": [
+          "",
+          "true"
         ],
         "data-recommended": [
           ""
@@ -27106,6 +27682,9 @@
         "data-copy-next": [
           "*"
         ],
+        "data-prompt": [
+          ""
+        ],
         "data-size": [
           "sm"
         ],
@@ -30532,6 +31111,7 @@
         "fd-corners",
         "fd-dotgrid",
         "fd-glyph",
+        "fd-nebula",
         "fd-noise"
       ],
       "attributes": {
@@ -30561,6 +31141,9 @@
           "stipple",
           "terrain",
           "waves"
+        ],
+        "data-fd-render": [
+          "nebula"
         ],
         "data-inline": [
           ""
@@ -30649,6 +31232,9 @@
           ]
         },
         "fd-glyph": {
+          "data-fd-render": [
+            "nebula"
+          ],
           "data-size": [
             "40",
             "48",
@@ -30657,6 +31243,14 @@
           ],
           "data-tone": [
             "neutral"
+          ]
+        },
+        "fd-nebula": {
+          "data-inline": [
+            ""
+          ],
+          "data-tone": [
+            "cool"
           ]
         }
       },
@@ -34671,6 +35265,7 @@
     "fd-band": "page",
     "fd-banner": "banner",
     "fd-banner-action": "banner",
+    "fd-banner-actions": "banner",
     "fd-banner-dismiss": "banner",
     "fd-banner-text": "banner",
     "fd-bars": "bars",
@@ -34731,6 +35326,16 @@
     "fd-card-note": "card",
     "fd-card-price": "card",
     "fd-card-text": "card",
+    "fd-chain": "chain",
+    "fd-chain-body": "chain",
+    "fd-chain-desc": "chain",
+    "fd-chain-edge": "chain",
+    "fd-chain-edge-label": "chain",
+    "fd-chain-head": "chain",
+    "fd-chain-id": "chain",
+    "fd-chain-item": "chain",
+    "fd-chain-node": "chain",
+    "fd-chain-title": "chain",
     "fd-chart": "chart",
     "fd-chart-area": "chart",
     "fd-chart-band": "chart",
@@ -35010,6 +35615,13 @@
     "fd-commit-budget": "commit",
     "fd-commit-effect": "commit",
     "fd-commit-lock": "commit",
+    "fd-compare": "compare",
+    "fd-compare-badges": "compare",
+    "fd-compare-body": "compare",
+    "fd-compare-card": "compare",
+    "fd-compare-foot": "compare",
+    "fd-compare-head": "compare",
+    "fd-compare-title": "compare",
     "fd-composer": "composer",
     "fd-composer-attachment": "composer",
     "fd-composer-attachment-meta": "composer",
@@ -35594,7 +36206,17 @@
     "fd-message-meta": "message",
     "fd-message-status": "message",
     "fd-message-thinking": "message",
+    "fd-meta-bar": "meta-bar",
+    "fd-meta-bar-item": "meta-bar",
+    "fd-meta-bar-key": "meta-bar",
     "fd-meter": "meter",
+    "fd-meter-card": "meter-card",
+    "fd-meter-card-head": "meter-card",
+    "fd-meter-card-label": "meter-card",
+    "fd-meter-card-limit": "meter-card",
+    "fd-meter-card-note": "meter-card",
+    "fd-meter-card-used": "meter-card",
+    "fd-meter-card-value": "meter-card",
     "fd-meter-figure": "meter",
     "fd-meter-fill": "meter",
     "fd-meter-foot": "meter",
@@ -35637,6 +36259,7 @@
     "fd-nav-label": "sidebar",
     "fd-nav-sub": "sidebar",
     "fd-nav-text": "sidebar",
+    "fd-nebula": "texture",
     "fd-noise": "texture",
     "fd-notification": "notification",
     "fd-notification-body": "notification",
@@ -35713,6 +36336,7 @@
     "fd-plan-actions": "plan",
     "fd-plan-allowance": "plan",
     "fd-plan-amount": "plan",
+    "fd-plan-control": "plan",
     "fd-plan-cta": "plan",
     "fd-plan-grid": "plan",
     "fd-plan-head": "plan",
@@ -37886,6 +38510,9 @@
     "--fd-ink",
     "--fd-ink-inverse",
     "--fd-ink-wash",
+    "--fd-ledger-line",
+    "--fd-ledger-page",
+    "--fd-ledger-well",
     "--fd-lh-2xs",
     "--fd-lh-3xl",
     "--fd-lh-code",
@@ -37924,6 +38551,14 @@
     "--fd-ls-title",
     "--fd-measure",
     "--fd-motion",
+    "--fd-nebula-1",
+    "--fd-nebula-2",
+    "--fd-nebula-3",
+    "--fd-nebula-4",
+    "--fd-nebula-cool-1",
+    "--fd-nebula-cool-2",
+    "--fd-nebula-cool-3",
+    "--fd-nebula-cool-4",
     "--fd-panel-w",
     "--fd-press-scale",
     "--fd-radius-2xl",
@@ -37956,6 +38591,10 @@
     "--fd-shadow-xl",
     "--fd-shadow-xs",
     "--fd-sidebar-w",
+    "--fd-signal-warm",
+    "--fd-signal-warm-bg",
+    "--fd-signal-warm-line",
+    "--fd-signal-warm-text",
     "--fd-size-2xl",
     "--fd-size-2xs",
     "--fd-size-3xl",

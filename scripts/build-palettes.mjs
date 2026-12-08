@@ -370,7 +370,7 @@ function layerOf(value, m, tokens, table) {
 }
 const onto = (layer, ground) => (layer === null ? ground : layer.hex ?? rules.over(layer.base, layer.alpha, ground));
 
-const SURFACES = ['objects', 'flat', 'outlined', 'glass'];
+const SURFACES = ['objects', 'flat', 'outlined', 'glass', 'ledger'];
 const CONTROLS = ['soft', 'outlined', 'filled'];
 /** Every palette × contrast level × surfaces × controls, or the cases given: [{ p: { name }, level, base, surfaces, controls }]. */
 function structureCases() {

@@ -501,7 +501,7 @@ function typefaces() {
 
 /* Signature choices as chips (a radio group like the swatches and faces): data-tweak is the dial, data-value the choice. */
 const SIGNATURE_LABELS = {
-  'signature.field': { auto: 'Auto', terrain: 'Terrain', waves: 'Waves', orbit: 'Orbit', rain: 'Rain', grid: 'Grid', flame: 'Flame', halftone: 'Halftone', spark: 'Spark', contour: 'Contour', stipple: 'Stipple', bars: 'Bars' },
+  'signature.field': { auto: 'Auto', terrain: 'Terrain', waves: 'Waves', orbit: 'Orbit', rain: 'Rain', grid: 'Grid', flame: 'Flame', halftone: 'Halftone', spark: 'Spark', contour: 'Contour', stipple: 'Stipple', bars: 'Bars', nebula: 'Nebula' },
   'signature.mark': { auto: 'Auto', chars: 'Characters', dots: 'Dots', squares: 'Squares', plus: 'Plus signs', dashes: 'Dashes' },
 };
 function chips(key, label) {
@@ -545,7 +545,7 @@ function markup() {
       `<label class="fd-switch" data-size="sm" data-label="start"><input type="checkbox" role="switch" data-tweak="contrast"${state.contrast === 'high' ? ' checked' : ''}><span class="fd-switch-track"></span><span class="fd-switch-text"><span class="fd-tweaks-label">High contrast</span></span></label>`,
     ].join(''))}
     ${section('structure', 'Structure', [
-      inlineRow('surfaces', 'Surfaces', segmented('surfaces', [['objects', 'Objects'], ['flat', 'Flat'], ['outlined', 'Outlined'], ['glass', 'Glass']])),
+      inlineRow('surfaces', 'Surfaces', segmented('surfaces', [['objects', 'Objects'], ['flat', 'Flat'], ['outlined', 'Outlined'], ['glass', 'Glass'], ['ledger', 'Ledger']])),
       inlineRow('elevation', 'Elevation', segmented('elevation', [['none', 'None'], ['soft', 'Soft'], ['lifted', 'Lifted']])),
       inlineRow('controls', 'Controls', segmented('controls', [['soft', 'Soft'], ['outlined', 'Outlined'], ['filled', 'Filled']])),
       inlineRow('headings', 'Headings', segmented('headings', [['sentence', 'Sentence'], ['upper', 'Upper'], ['mono', 'Mono']])),

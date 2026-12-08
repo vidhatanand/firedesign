@@ -31,6 +31,7 @@ const GOOD = [
   { signature: { field: 'contour', mark: 'squares', cell: 10, ramp: 'soft', marks: 'corners', intensity: 1.25 } },
   { signature: { cell: 'auto', field: 'bars' } },
   { signature: { marks: 'none', intensity: 0.4 } },
+  { signature: { field: 'nebula', marks: 'none', intensity: 1 } },
 ];
 const BAD = [
   { signature: { field: 'lava' } },

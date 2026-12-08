@@ -164,6 +164,7 @@ export function registerField(name, sample, options = {}) {
     name,
     sample,
     prepare: options.prepare || null,
+    render: options.render || null,
     animate: Boolean(options.animate),
     ramp: options.ramp || 'default',
     charRamp: options.charRamp || 'default',
@@ -520,6 +521,147 @@ registerField('bars', (x, y, env, c) => {
   },
 });
 
+/* ---------- nebula: soft 4-lobe Gaussian daylight mist (smooth canvas renderer, zero box edges) ---------- */
+const NEBULA_LOBES = [
+  { ox: -12, oy: -18, r: 300, sx: 0.38, sy: 0.31, pSpeed: 0.54, pAmp: 0.13, phase: 0.0, fallback: '236, 196, 142', alpha: 0.52 },
+  { ox: 145, oy: 42,  r: 285, sx: 0.33, sy: 0.41, pSpeed: 0.48, pAmp: 0.14, phase: 1.9, fallback: '166, 214, 208', alpha: 0.52 },
+  { ox: -95, oy: 74,  r: 255, sx: 0.44, sy: 0.35, pSpeed: 0.62, pAmp: 0.12, phase: 3.7, fallback: '220, 210, 194', alpha: 0.44 },
+  { ox: 88,  oy: -72, r: 245, sx: 0.39, sy: 0.43, pSpeed: 0.56, pAmp: 0.13, phase: 5.1, fallback: '188, 222, 218', alpha: 0.46 },
+];
+let nebulaProbeCtx = null;
+function splitLightDark(raw) {
+  const m = raw.match(/^light-dark\((.*)\)$/);
+  if (!m) return null;
+  let depth = 0;
+  for (let i = 0; i < m[1].length; i++) {
+    const ch = m[1][i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === ',' && depth === 0) return [m[1].slice(0, i).trim(), m[1].slice(i + 1).trim()];
+  }
+  return null;
+}
+function isDarkScheme(el) {
+  const scoped = el.closest?.('[data-theme]');
+  if (scoped?.dataset.theme === 'dark') return true;
+  if (scoped?.dataset.theme === 'light') return false;
+  return Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+}
+function probeRgba(raw, dark, fallbackRgb, fallbackAlpha) {
+  const val = raw ? raw.trim() : '';
+  if (!val) return { rgb: fallbackRgb, alpha: fallbackAlpha };
+  const pair = splitLightDark(val);
+  const chosen = pair ? pair[dark ? 1 : 0] : val;
+  // Fast path for literal rgb(r g b / a) or rgba(r, g, b, a)
+  const mm = chosen.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[/,]\s*([\d.]+%?))?\s*\)$/);
+  if (mm) {
+    const a = mm[4] === undefined ? 1 : mm[4].endsWith('%') ? parseFloat(mm[4]) / 100 : parseFloat(mm[4]);
+    return { rgb: `${Math.round(Number(mm[1]))}, ${Math.round(Number(mm[2]))}, ${Math.round(Number(mm[3]))}`, alpha: clamp(a, 0, 1) };
+  }
+  try {
+    if (!nebulaProbeCtx) {
+      const c = document.createElement('canvas');
+      c.width = 1; c.height = 1;
+      nebulaProbeCtx = c.getContext('2d', { willReadFrequently: true });
+    }
+    nebulaProbeCtx.clearRect(0, 0, 1, 1);
+    nebulaProbeCtx.fillStyle = chosen;
+    nebulaProbeCtx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = nebulaProbeCtx.getImageData(0, 0, 1, 1).data;
+    if (a > 0) return { rgb: `${r}, ${g}, ${b}`, alpha: a / 255 };
+  } catch { /* fallback below */ }
+  return { rgb: fallbackRgb, alpha: fallbackAlpha };
+}
+function readNebulaPalette(el) {
+  const cs = getComputedStyle(el);
+  const dark = isDarkScheme(el);
+  return NEBULA_LOBES.map((l, i) => probeRgba(cs.getPropertyValue(`--fd-nebula-${i + 1}`), dark, l.fallback, l.alpha));
+}
+function renderNebula(ctx, inst) {
+  const { w, h, dpr, el } = inst;
+  const palette = inst.nebulaPalette || (inst.nebulaPalette = readNebulaPalette(el));
+  const t = inst.t;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  let anchorX; let anchorY; let scale;
+  if (inst.isGlyph) {
+    anchorX = w * 0.5;
+    anchorY = h * 0.5;
+    scale = Math.min(w, h) / 420;
+  } else if (inst.isNebula && !el.hasAttribute('data-inline')) {
+    const isMobile = w <= 820;
+    const anchorSel = el.dataset.anchor || '.hero-copy, .fd-site-hero .fd-site-head, .fd-page-head';
+    const anchorEl = document.querySelector(anchorSel);
+    if (anchorEl) {
+      const cRect = el.getBoundingClientRect();
+      const hRect = anchorEl.getBoundingClientRect();
+      const relLeft = hRect.left - cRect.left;
+      const relTop = hRect.top - cRect.top;
+      if (isMobile) {
+        anchorX = w * 0.58;
+        anchorY = relTop + 128;
+        scale = clamp(w / 500, 0.62, 0.84);
+      } else {
+        anchorX = relLeft + hRect.width * 0.8;
+        anchorY = relTop + 124;
+        scale = clamp(w / 1380, 0.92, 1.16);
+      }
+    } else {
+      anchorX = isMobile ? w * 0.58 : w * 0.65;
+      anchorY = isMobile ? 190 : 210;
+      scale = isMobile ? 0.72 : 1;
+    }
+  } else {
+    const [ox, oy] = inst.env.origin || [inst.env.side === 'left' ? 0.34 : 0.66, 0.46];
+    anchorX = w * ox;
+    anchorY = h * oy;
+    scale = clamp(Math.min(w / 720, h / 320), 0.35, 1.15);
+  }
+
+  const globalBreath = 1 + Math.sin(t * 0.34) * 0.05;
+  const travel = 44 * scale;
+  const mult = clamp(inst.intensity, 0.25, 1.4);
+
+  for (let i = 0; i < NEBULA_LOBES.length; i++) {
+    const l = NEBULA_LOBES[i];
+    const col = palette[i];
+    const alpha = clamp(col.alpha * mult, 0, 0.9);
+    if (alpha <= 0.002) continue;
+    const dx = Math.sin(t * l.sx + l.phase) * travel;
+    const dy = Math.cos(t * l.sy + l.phase) * (travel * 0.82);
+    const pulse = (1 + Math.sin(t * l.pSpeed + l.phase) * l.pAmp) * globalBreath;
+    const x = anchorX + l.ox * scale + dx;
+    const y = anchorY + l.oy * scale + dy;
+    const r = Math.max(1, l.r * scale * pulse);
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0.0, `rgba(${col.rgb}, ${alpha})`);
+    grad.addColorStop(0.28, `rgba(${col.rgb}, ${alpha * 0.7})`);
+    grad.addColorStop(0.56, `rgba(${col.rgb}, ${alpha * 0.3})`);
+    grad.addColorStop(0.8, `rgba(${col.rgb}, ${alpha * 0.08})`);
+    grad.addColorStop(1.0, `rgba(${col.rgb}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+registerField('nebula', (x, y, env) => {
+  // Deterministic soft-lobe luminance for renderText('nebula') and headless checks.
+  const t = env.t;
+  const ox = env.side === 'left' ? 0.35 : 0.65;
+  const oy = 0.48;
+  let l = 0;
+  for (let i = 0; i < NEBULA_LOBES.length; i++) {
+    const b = NEBULA_LOBES[i];
+    const cx = ox + b.ox / 720 + Math.sin(t * b.sx + b.phase + env.seed * 0.001) * 0.04;
+    const cy = oy + b.oy / 420 + Math.cos(t * b.sy + b.phase) * 0.04;
+    const dx = (x - cx) * env.A;
+    const dy = y - cy;
+    const r = b.r / 620;
+    l += Math.exp(-(dx * dx + dy * dy) / (r * r)) * 0.42;
+  }
+  return clamp(l, 0, 1);
+}, { animate: true, ramp: 'soft', render: renderNebula });
+
 /* ======================================================================
    Frame computation (shared by the canvas renderer and renderText)
    ====================================================================== */
@@ -777,6 +919,7 @@ class AsciiField {
   constructor(el) {
     this.el = el;
     this.isGlyph = el.classList.contains('fd-glyph');
+    this.isNebula = el.classList.contains('fd-nebula');
     el.querySelectorAll(':scope > canvas.fd-ascii-canvas').forEach((node) => node.remove());
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'fd-ascii-canvas';
@@ -800,13 +943,16 @@ class AsciiField {
   configure() {
     const d = this.el.dataset;
     const page = pageSignature();
-    const fallback = this.isGlyph ? 'spark' : 'terrain';
+    const fallback = this.isNebula ? 'nebula' : this.isGlyph ? 'spark' : 'terrain';
     // Precedence per option: data-signature="own" keeps the instance's options; else a set page dial; else the
-    // instance's own option; else Fire's default.
-    const own = d.signature === 'own';
+    // instance's own option; else Fire's default. .fd-nebula always renders nebula unless pinned otherwise.
+    const own = d.signature === 'own' || this.isNebula;
     const pick = (mine, theirs) => (own ? mine : theirs ?? mine);
     const named = d.fdAscii && d.fdAscii !== 'auto' ? d.fdAscii : null;
     this.field = fields.get(pick(named, page.field)) || fields.get(named || fallback);
+    if (this.field.render) d.fdRender = this.field.name;
+    else delete d.fdRender;
+    this.nebulaPalette = null;
     const ownStyle = MARKS.includes(d.style) ? d.style : null;
     this.style = pick(ownStyle, page.mark) || this.field.style;
     const ownRamp = d.ramp || null;
@@ -906,10 +1052,18 @@ class AsciiField {
   refresh(reconfigure = false) {
     if (reconfigure) this.configure();
     this.atlas = null;
+    this.nebulaPalette = null;
     this.draw();
   }
 
-  animating() { return this.animate && !reducedMotion(); }
+  animating() {
+    if (!this.animate || reducedMotion()) return false;
+    if (this.field.render) {
+      const m = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fd-motion'));
+      if (Number.isFinite(m) && m <= 0) return false;
+    }
+    return true;
+  }
 
   easing() {
     if (!this.interactive) return false;
@@ -923,7 +1077,7 @@ class AsciiField {
 
   step(now) {
     const easing = this.easing();
-    const interval = easing ? 1000 / 30 : 1000 / FPS;
+    const interval = easing || this.field.render ? 1000 / 30 : 1000 / FPS;
     if (this.last && now - this.last < interval - 2) return;
     const dt = this.last ? Math.min(now - this.last, 200) : 0;
     this.last = now;
@@ -940,6 +1094,10 @@ class AsciiField {
 
   draw() {
     if (this.destroyed || !this.w || !this.h) return;
+    if (this.field.render) {
+      this.field.render(this.ctx, this);
+      return;
+    }
     if (!this.atlas) {
       const spec = this.readStyle();
       this.atlas = getAtlas(spec);
@@ -1242,12 +1400,12 @@ function install() {
   root.addEventListener('fd:accent', restyle);
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', restyle);
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { refreshAll(); wakeAll(); });
-  // The page's signature: any change to one of its attributes re-reads every instance, once per frame.
+  // The page's signature and palette/theme dials: any change re-reads every instance, once per frame.
   let signatureFrame = 0;
   new MutationObserver(() => {
     if (signatureFrame) return;
     signatureFrame = requestAnimationFrame(() => { signatureFrame = 0; refreshAll(true); });
-  }).observe(root, { attributes: true, attributeFilter: Object.values(SIGNATURE_ATTRIBUTES) });
+  }).observe(root, { attributes: true, attributeFilter: [...Object.values(SIGNATURE_ATTRIBUTES), 'data-palette', 'data-surfaces', 'data-theme'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAll(); });
   document.fonts?.ready.then(() => { atlasCache.clear(); refreshAll(); });
 
@@ -1277,7 +1435,7 @@ function collect(root, selector) {
 
 function scan(root) {
   collect(root, SKELETON_SELECTOR).forEach(buildSkeleton);
-  collect(root, '[data-fd-ascii], .fd-ascii, .fd-glyph').forEach(mountField);
+  collect(root, '[data-fd-ascii], .fd-ascii, .fd-glyph, .fd-nebula').forEach(mountField);
   collect(root, '.fd-braille').forEach(mountBraille);
   collect(root, '.fd-dots, .fd-bars-loader').forEach(fillLoader);
   collect(root, '[data-fd-loading]').forEach((el) => el.setAttribute('aria-busy', String(el.dataset.fdLoading === 'true')));

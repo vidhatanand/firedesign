@@ -2,6 +2,36 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.20.0 — 8 Dec 2026
+
+**First-class `ledger` look (`verdigris` palette, `ledger` typeface, minimal-chrome `ledger` surfaces, and Daylight Nebula atmosphere replacing dot/character art), plus reusable provenance, comparison, quota-meter, and metadata-strip components.** Minor release with zero breaking changes for existing `0.19.x` consumers.
+
+### Added
+- **First-class `ledger` look & visual layer (`contract/looks/named/ledger.json`, `?look=ledger`):**
+  - **Palette (`data-palette="verdigris"`):** Mineral Verdigris (`#0f766e` light at `5.47:1` on white / `#2cb5a7` dark at `7.12:1` dark label), `#111414` charcoal ink, `#fefffe` daylight paper, and `#f2f5f2` cool stone wells. Passes all WCAG contrast, CVD, status, chart, and tone sweeps (`0` violations).
+  - **Type set (`data-type="ledger"`):** Self-hosted variable `Source Serif 4` (`600`, `-0.025em`) + `DM Sans` + `JetBrains Mono` with `font-variant-numeric: tabular-nums` and verified OFL-1.1 woff2s in `fire/fonts/` (zero external CDN).
+  - **Surface dial (`data-surfaces="ledger"`):** Daylight paper (`--fd-bg`), borderless quiet stone wells (`--fd-surface-edge: transparent`, `--fd-control-edge: transparent`), flush minimal chrome (`--fd-chrome-bg`), softened structural hairlines, zero card drop shadows, and zero-JS static nebula glow via `--fd-canvas-image` (automatically suppressed when `.fd-nebula` is mounted).
+  - **Daylight Nebula atmosphere (`data-signature-field="nebula"` & `.fd-nebula`):** Smooth 4-lobe 5-stop Gaussian canvas (`fire/js/texture.js`, `fire/components/texture.css`) that replaces dot-matrix/ASCII art across `.fd-ascii` and `.fd-glyph` when `data-signature-field="nebula"` is active, or mounts full-bleed via `<div class="fd-nebula" aria-hidden="true"></div>` (`data-tone="warm|cool"`, `data-anchor`, `data-inline`). Strict CSP, zero inline styles, pauses off-screen and in background tabs, and renders a static frame under `prefers-reduced-motion: reduce` or `--fd-motion: 0`.
+  - **Atmosphere & warm secondary signal tokens (`fire/tokens.css`):** `--fd-nebula-1`..`4`, `--fd-nebula-cool-1`..`4`, and `--fd-signal-warm`, `--fd-signal-warm-text` (`5.86:1` light / `11.85:1` dark), `--fd-signal-warm-bg`, `--fd-signal-warm-line` kept distinct from `--fd-warning-*`.
+- **Reusable domain-neutral app components (`fire/components/content.css`, `contract/cards/`):**
+  - **`.fd-chain`:** Vertical or horizontal (`data-orientation="horizontal"`) provenance/lineage chain with connector edges, relationship labels (`.fd-chain-edge-label`), active head (`data-current="true"`), and status tones (`data-tone="warning|danger|success|accent"`).
+  - **`.fd-compare`:** Equal-height 2- or 3-column (`data-cols="3"`) side-by-side comparison cards collapsing below `768px`, with `data-highlight="accent|success|warning|danger"`, `data-variant="quiet"`, `.fd-compare-body[data-pre]`, and aligned monospace `.fd-compare-foot`.
+  - **`.fd-meter-card`:** Quota and usage meter card with `data-state="ok|warning|over|unlimited"` threshold states tinting embedded `.fd-progress` / `.fd-meter` tracks and hiding bars on `unlimited`.
+  - **`.fd-meta-bar`:** Wrapping single-line provenance/health metadata strip (`.fd-meta-bar[data-variant="quiet"]`, `.fd-meta-bar-item`, `.fd-meta-bar-key`) with automatic CSS dot separators.
+- **Ergonomic enhancements to existing components:**
+  - **`.fd-plan`:** Added `[data-featured]` (warm signal border/halo), `[data-active="true"]` (alias for `[data-current]` with accent border), and `.fd-plan-control` for optional seat/quantity inputs above `.fd-plan-cta`.
+  - **`.fd-banner`:** Added `[data-layout="card"]` for inline rounded action banners inside bands and `.fd-banner-actions` for inline button clusters.
+  - **`.fd-option-picker-pill` (`fire/components/nav.css`):** Resting border now reads `var(--fd-surface-edge)` for borderless pills under `data-surfaces="ledger"`, with clean trailing `.fd-badge` spacing.
+  - **`.fd-steps[data-orientation="vertical"]` (`fire/components/nav.css`):** Improved `.fd-step-body` stack spacing for embedded `.fd-snippet` and status badges.
+  - **`.fd-snippet[data-prompt]` (`fire/components/code.css`):** Declarative shell prompt prefix via `data-prompt="$"`.
+  - **`.fd-grid[data-split]` (`fire/base.css`):** Asymmetric `data-split="wide"` (`1.15fr 0.95fr`, collapsing below `900px`) and `data-split="control"` (`1fr auto`) layout helpers.
+
+### Upgrading from 0.19.3 to 0.20.0
+
+Drop-in minor release with **zero breaking changes**:
+- Refresh `fire/`, `contract/`, and `packages/fire-app-shell/` (or bump `fire-design` to `0.20.0`).
+- Opt into the new `ledger` look via `?look=ledger`, `<html data-palette="verdigris" data-type="ledger" data-surfaces="ledger" data-elevation="none" data-controls="soft" data-headings="mono" data-signature-field="nebula" data-signature-marks="none">`, or `themeToCss(getLook('ledger').record, { standalone: true })`.
+
 ## 0.19.3 — 5 Dec 2026
 
 **Completes `#48` in `packages/fire-app-shell` (opt-in post-navigation router hooks & delayed slow-loading skeletons), plus ecosystem polish from Pigeon, Lattice, Assay, and zero-warning template class audit cleanup.** Drop-in patch release with zero breaking changes; all new behaviors are strictly opt-in so existing `v0.19.1`–`v0.19.2` consumers render and navigate identically.

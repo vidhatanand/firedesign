@@ -1,0 +1,129 @@
+{
+  "id": "chain",
+  "job": "Show a connected provenance or revision lineage of records with explicit edge labels.",
+  "purpose": "A vertical or horizontal chain of structured nodes joined by hairline connector edges carrying relationship labels (replaces, derived_from, conflicts_with). Highlights the active node with data-current and flags drifted or conflicting entries with semantic data-tone tokens.",
+  "useWhen": [
+    "Auditing how a decision, policy, schema or memory record evolved across superseding revisions.",
+    "Displaying a short 2 to 6 node provenance trail inside an inspector panel or detail page."
+  ],
+  "avoidWhen": [
+    {
+      "when": "A chronological stream of unrelated events or activity entries.",
+      "instead": "timeline"
+    },
+    {
+      "when": "A branching many-to-many dependency or blast-radius graph with interactive panning.",
+      "instead": "graph"
+    },
+    {
+      "when": "A guided setup or checkout workflow with progress states.",
+      "instead": "steps"
+    }
+  ],
+  "aka": [
+    "lineage chain",
+    "provenance chain",
+    "supersedes trail",
+    "revision chain",
+    "blame chain"
+  ],
+  "surfaces": [
+    "app",
+    "website",
+    "phone"
+  ],
+  "data": [
+    "list",
+    "record"
+  ],
+  "states": [
+    {
+      "name": "current",
+      "how": "data-current=\"true\" on fd-chain-node highlights the active head revision with accent rail and wash"
+    },
+    {
+      "name": "warning",
+      "how": "data-tone=\"warning\" on fd-chain-node marks a drifted source anchor"
+    },
+    {
+      "name": "danger",
+      "how": "data-tone=\"danger\" on fd-chain-node marks a conflicting or broken revision"
+    }
+  ],
+  "variants": [
+    {
+      "attribute": "data-orientation",
+      "value": "horizontal",
+      "useWhen": "Compact 2 to 4 node lineage strips laid out horizontally."
+    },
+    {
+      "attribute": "data-current",
+      "value": "true",
+      "useWhen": "Marks the active or head revision node with accent tint and rail."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "warning",
+      "useWhen": "Flags a drifted source anchor or stale node."
+    },
+    {
+      "attribute": "data-tone",
+      "value": "danger",
+      "useWhen": "Flags an active conflict or broken reference node."
+    }
+  ],
+  "parts": [
+    {
+      "class": "fd-chain",
+      "role": "The ordered list holding the lineage items."
+    },
+    {
+      "class": "fd-chain-item",
+      "role": "One list item holding a node and its outgoing edge."
+    },
+    {
+      "class": "fd-chain-node",
+      "role": "The node card with optional leading icon, body and trailing status badge."
+    },
+    {
+      "class": "fd-chain-body",
+      "role": "Container for the node heading row and description."
+    },
+    {
+      "class": "fd-chain-head",
+      "role": "Inline row pairing the node title with its short monospace identifier."
+    },
+    {
+      "class": "fd-chain-title",
+      "role": "The node title."
+    },
+    {
+      "class": "fd-chain-id",
+      "role": "Short tabular monospace revision or record ID."
+    },
+    {
+      "class": "fd-chain-desc",
+      "role": "Muted secondary detail line."
+    },
+    {
+      "class": "fd-chain-edge",
+      "role": "Connector line between consecutive items (hidden automatically on the last item)."
+    },
+    {
+      "class": "fd-chain-edge-label",
+      "role": "Monospace relationship label beside the connector line."
+    }
+  ],
+  "related": [
+    "timeline",
+    "graph",
+    "meta-bar",
+    "decision"
+  ],
+  "keyboard": [],
+  "example": "docs/content.html#chain",
+  "provenance": [
+    "docs/content.html#chain"
+  ],
+  "since": "0.20.0"
+}

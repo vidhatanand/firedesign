@@ -68,9 +68,9 @@ test('catalogue: about fifty open-licensed families, each complete', () => {
   for (const v of voices) assert.ok(catalogue.families.some((f) => f.voices.includes(v)), `voice ${v} is used`);
 });
 
-test('catalogue: Fire ships exactly the nineteen families its sets use, and their files match the checksums', () => {
+test('catalogue: Fire ships exactly the twenty families its sets use, and their files match the checksums', () => {
   const shipped = catalogue.families.filter((f) => f.shipped);
-  assert.equal(shipped.length, 19);
+  assert.equal(shipped.length, 20);
   const used = new Set(TYPEFACES.flatMap((t) => [t.spec.display, t.spec.sans, t.spec.mono]));
   assert.deepEqual([...used].sort(), shipped.map((f) => f.name).sort());
   for (const f of shipped) {
@@ -83,8 +83,8 @@ test('catalogue: Fire ships exactly the nineteen families its sets use, and thei
   for (const file of fs.readdirSync(path.join(ROOT, 'fire/fonts')).filter((n) => n.endsWith('.woff2') && !/latin-ext/.test(n))) assert.ok(files.has(file), `${file} is not in the catalogue as shipped`);
 });
 
-test('the twelve named sets are valid specs; only Grotesk and Book are excused the interface x-height rule', () => {
-  assert.equal(TYPEFACES.length, 12);
+test('the thirteen named sets are valid specs; only Grotesk and Book are excused the interface x-height rule', () => {
+  assert.equal(TYPEFACES.length, 13);
   const excused = [];
   for (const t of TYPEFACES) {
     const strict = checkTypeSpec(t.spec, { path: `/${t.name}` });

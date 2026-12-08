@@ -33,8 +33,8 @@ export type TextSize = 'sm' | 'md' | 'lg';
 export type ContrastLevel = 'default' | 'high';
 /** Motion dial: --fd-motion 0 · 1 · 1.75. */
 export type MotionSetting = 'off' | 'default' | 'slow';
-/** data-surfaces: white objects on an off-white page (default) · tinted areas without edges · drawn boxes · frosted glass. */
-export type SurfacesSetting = 'objects' | 'flat' | 'outlined' | 'glass';
+/** data-surfaces: white objects on an off-white page (default) · tinted areas without edges · drawn boxes · frosted glass · minimal daylight ledger. */
+export type SurfacesSetting = 'objects' | 'flat' | 'outlined' | 'glass' | 'ledger';
 /** data-elevation: no shadows · today's (default) · deeper. */
 export type ElevationSetting = 'none' | 'soft' | 'lifted';
 /** data-controls: the secondary controls' 4% wash (default) · an edge at 3:1 · a stronger wash. */
@@ -413,7 +413,7 @@ export interface FontFamily {
 
 /** The signature field names (SIGNATURE_CHOICES.field). */
 export type SignatureField =
-  | 'auto' | 'terrain' | 'waves' | 'orbit' | 'rain' | 'grid' | 'flame' | 'halftone' | 'spark' | 'contour' | 'stipple' | 'bars';
+  | 'auto' | 'terrain' | 'waves' | 'orbit' | 'rain' | 'grid' | 'flame' | 'halftone' | 'spark' | 'contour' | 'stipple' | 'bars' | 'nebula';
 /** The signature mark names (MARKS, with 'auto'). */
 export type SignatureMark = 'auto' | 'chars' | 'dots' | 'squares' | 'plus' | 'dashes';
 /** The marks where frame bands meet the rails. */

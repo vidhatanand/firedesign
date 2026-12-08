@@ -754,6 +754,10 @@ const SPECS = [
   { name: 'midnight', label: 'Midnight', note: 'Periwinkle on navy. Made for dark mode.',
     hue: 265, tint: [0.008, 0.03], ink: { c: 0.02 }, accent: ['#4f6ef7', '#7c9cff'], on: ['white', 'dark'],
     L: { bg: [null, 0.16], bgSunken: [null, 0.13], surface: [null, 0.2], raised: [null, 0.235], lineFaint: [null, 0.265], line: [null, 0.305], lineStrong: [null, 0.38] } },
+  { name: 'verdigris', label: 'Verdigris', note: 'Mineral verdigris on cool stone. Archival, exact.',
+    hue: 145, tint: [0.0038, 0.0085], ink: { c: 0.005, h: 195 },
+    L: { ink: [0.188, null], surface: [0.9999, null], raised: [0.9999, null] },
+    accent: ['#0f766e', '#2cb5a7'], on: ['white', 'dark'] },
 ];
 
 /* Chroma of each neutral step relative to the page tint, [light, dark]. Lines carry a little more; the whitest

@@ -94,7 +94,7 @@ starter against your working copy instead, without changing `package.json` or th
 ## Start a new project from it
 
 1. Copy this folder out of the Fire repository. Its `package.json` already depends on the release,
-   `"fire-design": "github:vidhatanand/firedesign#v0.20.0"`, locked in `package-lock.json`.
+   `"fire-design": "github:vidhatanand/firedesign#v0.21.0"`, locked in `package-lock.json`.
 2. `npm ci`, then `npm run dev`. Delete the `check` script: it compares against templates in Fire's repository.
 3. Choose your look: edit `theme.json` (a Fire theme record: palette, type, dials) — or pass `--theme <path-or-look>` /
    `FIRE_THEME=<path-or-look>` to `npm run prepare:fire` — and run `npm run dev` or `npm run build`. `scripts/prepare.mjs`

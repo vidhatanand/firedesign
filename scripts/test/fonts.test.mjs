@@ -83,8 +83,8 @@ test('catalogue: Fire ships exactly the twenty families its sets use, and their 
   for (const file of fs.readdirSync(path.join(ROOT, 'fire/fonts')).filter((n) => n.endsWith('.woff2') && !/latin-ext/.test(n))) assert.ok(files.has(file), `${file} is not in the catalogue as shipped`);
 });
 
-test('the thirteen named sets are valid specs; only Grotesk and Book are excused the interface x-height rule', () => {
-  assert.equal(TYPEFACES.length, 13);
+test('the fourteen named sets are valid specs; only Grotesk and Book are excused the interface x-height rule', () => {
+  assert.equal(TYPEFACES.length, 14);
   const excused = [];
   for (const t of TYPEFACES) {
     const strict = checkTypeSpec(t.spec, { path: `/${t.name}` });

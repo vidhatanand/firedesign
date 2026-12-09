@@ -20,7 +20,7 @@
   <header class="doc-hero">
     <p class="fd-eyebrow">Foundations</p>
     <h1 class="fd-display">Theming and tweaks</h1>
-    <p class="doc-lede">Fire's whole look runs on variables: sixteen palettes recolour every neutral and the accent, tone bends whichever palette you pick, thirteen type sets change the voice of the headings and the interface, a handful of scales set density, corners, lines, text size and motion, four structural dials decide what surfaces, shadows, controls and small labels look like, one dial treats a site's pictures, and a signature sets the textures and marks. The Tweaks panel turns all of it into live controls.</p>
+    <p class="doc-lede">Fire's whole look runs on variables: seventeen palettes recolour every neutral and the accent, tone bends whichever palette you pick, fourteen type sets change the voice of the headings and the interface, a handful of scales set density, corners, lines, text size and motion, four structural dials decide what surfaces, shadows, controls and small labels look like, one dial treats a site's pictures, and a signature sets the textures and marks. The Tweaks panel turns all of it into live controls.</p>
   </header>
 
   <section class="doc-section" id="panel">
@@ -440,7 +440,7 @@
         </div>
       </div>
     </div>
-    <h3 class="doc-sub">The thirteen sets</h3>
+    <h3 class="doc-sub">The fourteen sets</h3>
     <div class="doc-table-wrap">
       <table class="doc-table">
         <thead><tr><th>Set</th><th>Headings</th><th>Interface</th><th>Mono</th></tr></thead>
@@ -463,7 +463,7 @@
     <ul class="doc-notes">
       <li>Geist is the default and needs no attribute. The Tweaks panel removes <code class="fd-code">data-type</code> when you pick it, and saves the choice with the rest.</li>
       <li>Every face is open source under the SIL Open Font License 1.1. The licences are in <code class="fd-code">fire/fonts/licenses/</code>.</li>
-      <li>A font file downloads only when a set that uses it is on the page, so a product that ships one set pays for one set. The Tweaks panel shows all thirteen in its picker, so opening it loads their heading faces.</li>
+      <li>A font file downloads only when a set that uses it is on the page, so a product that ships one set pays for one set. The Tweaks panel shows all fourteen in its picker, so opening it loads their heading faces.</li>
       <li>A few sets also change the heading sizes: Loud steps them down because a wide face reads larger, and Matrix steps them up because dots need room to read as letters.</li>
       <li><code class="fd-code">fire/typefaces.css</code> is generated: each set is a spec in <code class="fd-code">fire/js/typefaces.js</code>, and <code class="fd-code">node scripts/build-typefaces.mjs</code> writes its faces and its block. To add a set, add its spec there and run the build; to make a look of your own, write a type set spec in a theme record (next section).</li>
     </ul>
@@ -472,7 +472,7 @@
   <section class="doc-section" id="type-sets">
     <div class="doc-section-head">
       <h2 class="fd-h3">Type sets</h2>
-      <p>The thirteen sets are specs, and a look of your own is another. A theme record's <code class="fd-code">type</code> may be a set's name or a spec: up to three families from the catalogue below, plus how headings are weighted, tracked and cased and how figures are set. <code class="fd-code">validateTheme()</code> checks the pairing; <code class="fd-code">expandTheme()</code> writes the font tokens and the fallback faces, so swapping a font does not move the layout.</p>
+      <p>The fourteen sets are specs, and a look of your own is another. A theme record's <code class="fd-code">type</code> may be a set's name or a spec: up to three families from the catalogue below, plus how headings are weighted, tracked and cased and how figures are set. <code class="fd-code">validateTheme()</code> checks the pairing; <code class="fd-code">expandTheme()</code> writes the font tokens and the fallback faces, so swapping a font does not move the layout.</p>
     </div>
     <figure class="fd-codeblock">
       <button class="fd-codeblock-copy" aria-label="Copy code"><i data-icon="copy"></i></button>
@@ -941,7 +941,7 @@ node scripts/fonts.mjs add "Plus Jakarta Sans" --out public/fonts
     </div>
 
     <h3 class="doc-sub">A palette from an accent</h3>
-    <p class="fd-muted">Give one colour and how the neutrals should lean: <code class="fd-code">pure</code> grey, <code class="fd-code">cool</code>, <code class="fd-code">warm</code>, <code class="fd-code">tinted</code> toward the accent (the default) or a hue in degrees. Fire builds the palette on Ember's lightness structure with the same engine as the sixteen presets, so it passes the same checks: text at 4.5:1 on every background, the label at 4.5:1 on the accent and its hover, accent text at 4.5:1 on the page and surfaces. Add <code class="fd-code">"on": "white"</code> or <code class="fd-code">"dark"</code> to ask for a label. When a colour cannot pass, it moves the least it must, and the record's notes say how far and why.</p>
+    <p class="fd-muted">Give one colour and how the neutrals should lean: <code class="fd-code">pure</code> grey, <code class="fd-code">cool</code>, <code class="fd-code">warm</code>, <code class="fd-code">tinted</code> toward the accent (the default) or a hue in degrees. Fire builds the palette on Ember's lightness structure with the same engine as the seventeen presets, so it passes the same checks: text at 4.5:1 on every background, the label at 4.5:1 on the accent and its hover, accent text at 4.5:1 on the page and surfaces. Add <code class="fd-code">"on": "white"</code> or <code class="fd-code">"dark"</code> to ask for a label. When a colour cannot pass, it moves the least it must, and the record's notes say how far and why.</p>
     <div class="doc-pair">
       <div class="doc-cell">
         <div class="doc-specimen" data-layout="stack">
@@ -1050,7 +1050,7 @@ const { tokens, attributes } = expandTheme(record);</code></pre>
       <li>Copy theme, beside Copy CSS in the Tweaks panel's footer, copies the panel's look as a record. In code, <code class="fd-code">toTheme()</code> from <code class="fd-code">fire/js/tweaks.js</code> returns the same, and <code class="fd-code">set(fromThemeRecord(record))</code> applies a record that uses a named palette and type set.</li>
       <li>A record has no light or dark: the theme is the viewer's choice, so Copy theme leaves it out and Copy CSS's <code class="fd-code">data-theme</code> has no counterpart. Otherwise <code class="fd-code">themeToCss</code> writes exactly the variables Copy CSS writes; pass <code class="fd-code">{ standalone: true }</code> when a static pipeline cannot set <code class="fd-code">data-*</code> attributes on <code class="fd-code">&lt;html&gt;</code> (including <code class="fd-code">@media (prefers-reduced-transparency: reduce)</code> fallbacks for <code class="fd-code">glass</code> and <code class="fd-code">--_fd-signature-*</code> fallbacks read by <code class="fd-code">fire/js/texture.js</code>).</li>
       <li>A spec's families are written to <code class="fd-code">--fd-font-display</code>, <code class="fd-code">--fd-font-sans</code> and <code class="fd-code">--fd-font-mono</code>, each with its metric-matched fallback face first and the system stack behind, and the fallback <code class="fd-code">@font-face</code> rules come with the stylesheet. The notes name the families your page must load, since Fire ships only its type sets' fonts.</li>
-      <li><code class="fd-code">contract/looks/</code> holds a record for each of the sixteen palettes, <code class="fd-code">contract/looks/named/</code> the eleven named looks (<a class="fd-link" href="looks.html">Looks</a>), and <code class="fd-code">contract/fire-contract.json</code> lists every token a record sets (tier <code class="fd-code">input</code>) beside the scales, derived tokens and the machine-readable <code class="fd-code">cascade</code> (<code class="fd-code">dials</code> and <code class="fd-code">media</code>) tables.</li>
+      <li><code class="fd-code">contract/looks/</code> holds a record for each of the seventeen palettes, <code class="fd-code">contract/looks/named/</code> the twelve named looks (<a class="fd-link" href="looks.html">Looks</a>), and <code class="fd-code">contract/fire-contract.json</code> lists every token a record sets (tier <code class="fd-code">input</code>) beside the scales, derived tokens and the machine-readable <code class="fd-code">cascade</code> (<code class="fd-code">dials</code> and <code class="fd-code">media</code>) tables.</li>
     </ul>
   </section>
 </main>

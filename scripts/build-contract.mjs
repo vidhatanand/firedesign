@@ -340,7 +340,7 @@ for (const p of PALETTES) {
 }
 
 /* ---------- The named looks ---------- */
-const LOOK_ORDER = ['steady', 'operator', 'folio', 'hearth', 'instrument', 'marquee', 'gentle', 'clear', 'nocturne', 'frost', 'ledger'];
+const LOOK_ORDER = ['steady', 'operator', 'folio', 'hearth', 'instrument', 'marquee', 'gentle', 'clear', 'nocturne', 'frost', 'ledger', 'dune'];
 const NAMED_DIR = path.join(ROOT, 'contract/looks/named');
 const namedFiles = fs.readdirSync(NAMED_DIR).filter((f) => f.endsWith('.json')).sort();
 if (JSON.stringify(namedFiles) !== JSON.stringify([...LOOK_ORDER].sort().map((n) => `${n}.json`))) {

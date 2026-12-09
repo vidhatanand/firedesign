@@ -67,6 +67,8 @@ export const TYPEFACES = [
     spec: { display: 'Syne', sans: 'DM Sans', mono: 'DM Mono', displayWeight: 700, displayTracking: -0.03 } },
   { name: 'ledger', label: 'Ledger', note: 'Editorial serif headings over crisp DM Sans, JetBrains Mono and tabular figures.',
     spec: { display: 'Source Serif 4', sans: 'DM Sans', mono: 'JetBrains Mono', displayWeight: 600, displayTracking: -0.025, figures: 'tabular' } },
+  { name: 'precision', label: 'Precision', note: 'Tight-tracked Geist headings over Geist and tabular Geist Mono.',
+    spec: { display: 'Geist', sans: 'Geist', mono: 'Geist Mono', displayWeight: 500, displayTracking: -0.028, figures: 'tabular' } },
 ].map((t) => ({ ...t, display: t.spec.display, sans: t.spec.sans, mono: t.spec.mono }));
 export const getTypeface = (name) => TYPEFACES.find((t) => t.name === name) ?? TYPEFACES[0];
 

@@ -2,6 +2,24 @@
 
 What changed in each release, and what a product using Fire needs to do. Newest first. A product records the tag it vendors (in its `package.json`, or in its agent instructions when Fire is copied in) and reads every entry after it before refreshing.
 
+## 0.21.0 — 9 Dec 2026
+
+**First-class `dune` look (`dune` palette + `precision` type set): tactile warm pale sand ground (`#f0eae0`) with crisp warm-ivory elevated surfaces (`#fdfbf8`), `1px` hairline chrome, zero drop shadows, Mineral Verdigris (`#0f766e`) light accent, and Obsidian Amber (`#e59a38`) dark counterpart.** Drop-in minor release with zero breaking changes.
+
+### Added
+- **Palette `data-palette="dune"` (`fire/js/palettes.js`, `fire/palettes.css`, `contract/looks/dune.json`):**
+  - Light mode: tactile warm pale sand page ground (`#f0eae0`), warm recessed wells (`#e9e3d7`), crisp warm-ivory elevated cards/panels (`#fdfbf8`) lifting off the sand by pure luminance contrast, charcoal ink (`#121514`), warm hairline dividers, and Mineral Verdigris (`#0f766e`, `#ffffff` label at `5.47:1`) primary accent (pairing cleanly with `--fd-signal-warm` / `--fd-signal-warm-text` `#9a5204` at `4.90:1` on sand and `5.67:1` on ivory).
+  - Dark mode (`Obsidian Amber`): deep warm charcoal ground (`#100f0c`), elevated warm-charcoal surfaces (`#181612` / `#211f1c`), warm off-white ink (`#f3f2f0`), and luminous amber primary accent (`#e59a38`, `#1c140c` dark contrast label).
+  - Passes all WCAG contrast, CVD, status, chart, and tone sweeps across all 5 surface dials and 3 control styles (`0` violations).
+- **Type set `data-type="precision"` (`fire/js/typefaces.js`, `fire/typefaces.css`):**
+  - Tight-tracked self-hosted `Geist` headings (`500` weight, `-0.028em` tracking) over `Geist` body/UI and `Geist Mono` with `font-variant-numeric: tabular-nums` (zero additional font files).
+- **Named look `dune` (`contract/looks/named/dune.json`, `?look=dune`, `getLook('dune')`):**
+  - Combines `palette: "dune"`, `type: "precision"`, `surfaces: "objects"`, `elevation: "none"`, `controls: "outlined"`, `headings: "sentence"`, `corners: 1.125`, `lines: 1`, `texture: 0.4`, and quiet `stipple` mineral dots (`marks: "none"`).
+
+### Upgrading from 0.20.0 to 0.21.0
+
+Drop-in minor release with **zero breaking changes**. Opt into the `dune` look via `?look=dune`, `<html data-palette="dune" data-type="precision" data-elevation="none" data-controls="outlined" data-signature-field="stipple" data-signature-mark="dots" data-signature-ramp="soft" data-signature-marks="none" data-signature-intensity="0.45">` (with `--fd-radius-scale: 1.125; --fd-texture: 0.4;`), or `themeToCss(getLook('dune').record, { standalone: true })`.
+
 ## 0.20.0 — 8 Dec 2026
 
 **First-class `ledger` look (`verdigris` palette, `ledger` typeface, minimal-chrome `ledger` surfaces, and Daylight Nebula atmosphere replacing dot/character art), plus reusable provenance, comparison, quota-meter, and metadata-strip components.** Minor release with zero breaking changes for existing `0.19.x` consumers.

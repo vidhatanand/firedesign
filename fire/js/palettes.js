@@ -193,9 +193,9 @@ const EMBER = {
   '--fd-accent': ['#fa5d19', '#fb6a2a'],
   '--fd-accent-hover': ['#ff6d37', '#ff7c42'],      // lighter in both modes: away from the dark label
   '--fd-accent-contrast': ['#20120e', '#20120e'],  // white is 3.2:1 on this orange; this brown-black is 5.8
-  '--fd-accent-text': ['#be4000', '#fb6a2a'],       // the orange is 3:1 as text on the light page
+  '--fd-accent-text': ['#b13b00', '#fb6a2a'],       // the orange is 3:1 as text on the light page
   '--fd-accent-glow': ['rgb(250 60 25 / 0.28)', 'rgb(250 60 25 / 0.36)'],
-  '--fd-focus': ['#be4000', '#fb6a2a'],             // the orange is 2.9:1 on the light well, so the ring is the accent text
+  '--fd-focus': ['#b13b00', '#fb6a2a'],             // the orange is 2.9:1 on the light well, so the ring is the accent text
   // Status and chart colours: the literals of tokens.css's :root, the reference every other palette derives from.
   '--fd-success-solid': ['#2fb457', '#4ccd75'],
   '--fd-success-text': ['#1a7a3a', '#6fdc91'],
@@ -758,6 +758,13 @@ const SPECS = [
     hue: 145, tint: [0.0038, 0.0085], ink: { c: 0.005, h: 195 },
     L: { ink: [0.188, null], surface: [0.9999, null], raised: [0.9999, null] },
     accent: ['#0f766e', '#2cb5a7'], on: ['white', 'dark'] },
+  { name: 'dune', label: 'Dune', note: 'Mineral verdigris on warm pale sand in light, obsidian amber in dark.',
+    hue: 84, tint: [0.015, 0.007], ink: { c: 0.005, h: 165 },
+    L: {
+      bg: [0.939, 0.168], bgSunken: [0.916, 0.14], surface: [0.989, 0.2], raised: [0.994, 0.24],
+      ink: [0.193, 0.962], lineFaint: [0.89, 0.255], line: [0.86, 0.295], lineStrong: [0.788, 0.37],
+    },
+    surfaceTint: 0.3, accent: ['#0f766e', '#e59a38'], on: ['white', 'dark'] },
 ];
 
 /* Chroma of each neutral step relative to the page tint, [light, dark]. Lines carry a little more; the whitest

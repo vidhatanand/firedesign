@@ -24,7 +24,7 @@ Read these four tables when choosing between neighbouring Fire parts. One rule a
 |---|---|---|
 | Confirm something already done (reversible → add Undo) | `fd-toast` | A modal dialog saying "Saved" |
 | Notice tied to one section or form that needs attention now | `fd-callout` | Three callouts on one screen, or standing help text |
-| Account-wide notice (trial ending, outage, maintenance) | `fd-banner` (app) or `fd-site-announce` (website) | A toast that vanishes |
+| Account-wide notice (trial ending, outage, maintenance) | `fd-banner` (app; add `data-layout="card"` + `.fd-banner-actions` for rounded in-flow upgrade/status cards) or `fd-site-announce` (website) | A toast that vanishes |
 | Pick one action from a trigger's short list | `fd-menu` | A `fd-popover` with unstyled buttons |
 | Rich summary, picker or tiny form anchored to a trigger | `fd-popover` | A modal `fd-dialog` for 2 fields |
 | Inspect a record from a list while blocking the list | `fd-sheet` | A narrow modal `fd-dialog` for a full record |
@@ -48,7 +48,11 @@ Read these four tables when choosing between neighbouring Fire parts. One rule a
 | Labelled facts about ONE object (record hub, metadata) | `fd-kv` | 2-column borderless table |
 | 3–4 headline KPIs in one joined strip | `fd-stats` | 4 separate cards with inconsistent heights |
 | One hero metric whose breakdown sits one click away | `fd-data-card` | Dumping 10 sub-metrics onto the card |
-| Usage against a cap or multi-cap budget | `fd-meter` (group caps under one heading) | Plain text "62%" with no visual scale |
+| Usage against a cap or multi-cap budget | `fd-meter` (group caps under one heading) or `fd-meter-card` (compact card with `fd-progress` + status badge + meta) | Plain text "62%" with no visual scale |
+| Compact inline run/object metadata strip (latency, tokens, scope, model) | `fd-meta-bar` | Hand-spaced `<span>` lists with middots |
+| Revision, approval or provenance lineage with explicit edge labels | `fd-chain` (`data-current="true"` for active node, `data-tone` for drift/conflict) | Nested bullet lists or hand-drawn connector CSS |
+| Side-by-side equal-height A/B evaluation or augmented-vs-baseline diff | `fd-compare` (2-column equal-height grid, stacks below 768px) | Uneven side-by-side `fd-card` wrappers |
+| Soft daylight radial mesh atmosphere (no dot-art / ASCII grain) | `fd-nebula` or `data-signature-field="nebula"` (on `ledger` or any hero/card surface) | Raw inline `radial-gradient` `style=` attributes |
 | Reactive multi-segment composition bar with tabular legend | `fd-proportion-bar` (zero-JS declarative SVG) | Inline-styled flex `<div>` percentage bars |
 | Single-row bucketed activity or error cadence strip | `fd-tick-strip` (zero-JS declarative SVG) | Full line chart for compact row cadence |
 | Ranked comparison of 3–12 items with exact figures | `fd-bars` | Pie/donut chart with 8+ slices |
@@ -67,6 +71,6 @@ Read these four tables when choosing between neighbouring Fire parts. One rule a
 | Interactive multi-capability walkthrough (3–4 tabs) | `fd-site-showcase` (with `fd-site-shot` or looping video) | 6 stacked `fd-site-split` sections in a row |
 | One claim beside one proof visual (add `data-sticky` for long points) | `fd-site-split` | Third split in a row — break with `site-stats` or `site-quote` |
 | 3–6 capabilities of equal or lead+supporting weight | `fd-site-features` (`grid`, `bento`, `list`, `rows`) | Unruled icon-in-tinted-box cards |
-| Pricing tiers + per-call usage rate card | `fd-site-pricing` (`columns` + `table`) + `fd-site-compare` | Hand-built pricing grid |
+| Pricing tiers + per-call usage rate card | `fd-site-pricing` (`columns` + `table`, with `fd-plan[data-featured]` / `data-active` + `.fd-plan-control` for inline toggles) + `fd-site-compare` | Hand-built pricing grid |
 | Blog, changelog, resources, integrations listing | `fd-site-posts` (with `data-filter`, `data-page-size`, `data-address`) | Custom card grid without URL-backed filters |
 | Ground alternation down a page | Alternate `page → sunken → page → inverse/image → footer` (use `data-rule` when two neighbours share a ground) | Three `sunken` or `inverse` sections in a row |

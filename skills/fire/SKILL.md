@@ -28,7 +28,7 @@ Everything below is inside `$FIRE`:
 | Full reference screen entries, with when to use each | `skills/fire/screens.md` |
 | Every part, one line each | `skills/fire/parts.md` |
 | Pick-by-shape decision tables (nav, overlays, data, website) | `skills/fire/choose.md` |
-| Top 15 multi-component composition recipes | `skills/fire/recipes.md` |
+| Top 18 multi-component composition recipes | `skills/fire/recipes.md` |
 | The reference screens themselves | `templates/<id>.html` |
 | A picture of every screen and part | `contract/pictures/<kind>/<id>.png` |
 | Docs pages with live specimens and their markup | `docs/<page>.html` |
@@ -37,7 +37,7 @@ Everything below is inside `$FIRE`:
 | Zero-build Fire + Lit App Shell kit (router, `Screen`/`Section`, chrome, API, CI testing) | `packages/fire-app-shell/README.md` (`fire-design/app-shell`) |
 | CLI & MCP tools (`find`, `screen`, `snippet`, `theme`, `init`, `lint`, `lint-copy`, `review`, `propose`, `mcp`) | `scripts/fire.mjs` (`npx fire …` in a project that has installed Fire) |
 
-In a new project, run `npx fire init` to scaffold `theme.json`, `AGENTS.md` and `fire-local.css`, and `npx fire theme create` / `npx fire theme css` (add `--standalone` when `<html>` attributes cannot be set) to generate strict-CSP theme CSS. Editors and agents can also connect directly over stdio via `npx fire mcp`.
+In a new project, run `npx fire init` to scaffold `theme.json`, `AGENTS.md` and `fire-local.css`, and `npx fire theme create` / `npx fire theme css` (pick from 12 named looks including `ledger` and `dune`, 17 palettes, and 14 type sets; add `--standalone` when `<html>` attributes cannot be set) to generate strict-CSP theme CSS. Editors and agents can also connect directly over stdio via `npx fire mcp`.
 
 ## 2. Choose the reference screen, before any markup
 

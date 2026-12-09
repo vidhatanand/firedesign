@@ -115,3 +115,29 @@ Place `.fd-site-showcase-tabs[role="tablist"]` beside `.fd-site-showcase-stage`,
 
 ## 15. Sticky editorial walkthrough (`fd-site-split[data-sticky]`)
 Put `data-sticky` on `.fd-site-split-media` (desktop pins the product shot or `<video>` while `fd-site-points` scrolls beside it; stacks cleanly below 900px with zero JS).
+
+## 16. Provenance lineage chain + A/B evaluation compare (`fd-chain` + `fd-compare` + `fd-meta-bar`)
+Use `fd-chain` for revision/approval graphs with explicit edge labels (`.fd-chain-edge`), `data-current="true"` on the active node, and `data-tone="warning"|"danger"` for drift or conflicts. Pair with `fd-compare` (two equal-height `.fd-compare-card` panels; add `data-highlight="true"` to the primary/augmented run) and `fd-meta-bar` for inline latency/token/scope facts:
+```html
+<div class="fd-compare">
+  <article class="fd-compare-card" data-highlight="true">
+    <div class="fd-compare-head"><h3 class="fd-title">With workspace context</h3><span class="fd-badge" data-tone="accent">Grounded</span></div>
+    <p class="fd-small fd-muted">Answer body anchored to revision rev_9f4c.</p>
+    <div class="fd-meta-bar"><span class="fd-meta-item"><b>42 ms</b> latency</span><span class="fd-meta-item"><b>3</b> citations</span></div>
+  </article>
+  <article class="fd-compare-card">
+    <div class="fd-compare-head"><h3 class="fd-title">Baseline</h3><span class="fd-badge">Unassisted</span></div>
+    <p class="fd-small fd-muted">Unanchored baseline response.</p>
+  </article>
+</div>
+```
+
+## 17. Compact metric cards (`fd-meter-card`) + card-framed upgrade banner (`fd-banner[data-layout="card"]`)
+Use `fd-meter-card` inside `.fd-grid` when each quota or health ratio needs its own compact card with `fd-progress` and `fd-badge`. For in-flow upgrade or status callouts above a dashboard or billing table, use `<div class="fd-banner" data-layout="card">` with `.fd-banner-actions` (right-aligned CTA group).
+
+## 18. Named looks & strict-CSP theming (`dune` and `ledger`, `fd-nebula`, standalone CSS)
+Pick a named look before customizing individual tokens:
+- **Dune (`?look=dune`):** warm pale sand (`#f0eae0`) + crisp warm ivory cards (`#fdfbf8`) + `1px` hairlines + zero drop shadows + Mineral Verdigris light / Obsidian Amber dark + tight `Geist`/`Geist Mono`:
+  `<html data-palette="dune" data-type="precision" data-elevation="none" data-controls="outlined">` (with `--fd-radius-scale: 1.125; --fd-texture: 0.4;` or full standalone CSS via `themeToCss(getLook('dune').record, { standalone: true })`).
+- **Ledger (`?look=ledger`):** minimal-chrome borderless stone wells + `Source Serif 4` / `DM Sans` / `JetBrains Mono` + daylight radial nebula (`data-signature-field="nebula"` or `<div class="fd-nebula" aria-hidden="true"></div>`):
+  `<html data-palette="verdigris" data-type="ledger" data-surfaces="ledger" data-elevation="none" data-signature-field="nebula">`.

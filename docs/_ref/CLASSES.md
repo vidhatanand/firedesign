@@ -63,7 +63,7 @@ one-line markup of the required structure.
 - Root: `fd-chain`, shown at `docs/content.html#chain`
 - Parts: `fd-chain-body`, `fd-chain-desc`, `fd-chain-edge`, `fd-chain-edge-label`, `fd-chain-head`, `fd-chain-id`, `fd-chain-item`, `fd-chain-node`, `fd-chain-title`
 - On the root: `data-orientation="horizontal"`
-- On `fd-chain-node`: `data-current="true" (or bare)`, `data-icon`, `data-tone="accent|danger|info|success|violet|warning" (or bare)`
+- On `fd-chain-node`: `data-current="true" (or bare)`, `data-icon="*"`, `data-tone="accent|danger|info|success|violet|warning" (or bare)`
 
 ### Compare (`compare`, component)
 

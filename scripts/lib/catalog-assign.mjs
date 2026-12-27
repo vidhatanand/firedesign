@@ -304,7 +304,7 @@ export const FREE_ATTRIBUTES = {
  * svg.fd-icon[data-icon] (EXPORT I2), takes it on the icon's root; rules such as `.fd-badge > i[data-icon]` give it to
  * the components below, on their root or on the part a drawn icon may carry, where it would otherwise allow only the
  * bare attribute. data-icon-fill stays a presence flag (`.fd-icon[data-icon-fill]`). */
-for (const id of ['icon', 'badge', 'banner', 'feature-list', 'status', 'tag', 'tile', 'command', 'menu', 'pipeline', 'service-status', 'decision', 'draft', 'commit', 'preview']) {
+for (const id of ['icon', 'badge', 'banner', 'feature-list', 'status', 'tag', 'tile', 'command', 'menu', 'pipeline', 'service-status', 'decision', 'draft', 'commit', 'preview', 'chain']) {
   (FREE_ATTRIBUTES[id] ??= []).push('data-icon');
 }
 

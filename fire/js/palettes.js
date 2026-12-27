@@ -762,7 +762,7 @@ const SPECS = [
     hue: 84, tint: [0.015, 0.007], ink: { c: 0.005, h: 165 },
     L: {
       bg: [0.939, 0.168], bgSunken: [0.916, 0.14], surface: [0.989, 0.2], raised: [0.994, 0.24],
-      ink: [0.193, 0.962], lineFaint: [0.89, 0.255], line: [0.86, 0.295], lineStrong: [0.788, 0.37],
+      ink: [0.193, 0.962], lineFaint: [0.898, 0.255], line: [0.877, 0.295], lineStrong: [0.788, 0.37],
     },
     surfaceTint: 0.3, accent: ['#0f766e', '#e59a38'], on: ['white', 'dark'] },
 ];
